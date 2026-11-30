@@ -1,0 +1,107 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(const KitoPlayerExampleApp());
+
+/// Application de démonstration de kito_player.
+class KitoPlayerExampleApp extends StatelessWidget {
+  /// Crée l'application de démonstration.
+  const KitoPlayerExampleApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'kito_player',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        brightness: Brightness.dark,
+        colorSchemeSeed: Colors.red,
+      ),
+      home: const DemoListPage(),
+    );
+  }
+}
+
+/// Écran d'accueil : une ligne par fonctionnalité de la v1.
+///
+/// Les démos ne sont pas encore écrites : chaque ligne est grisée et marquée
+/// « bientôt ».
+class DemoListPage extends StatelessWidget {
+  /// Crée l'écran d'accueil.
+  const DemoListPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('kito_player')),
+      body: ListView(
+        children: [
+          for (final demo in _demos)
+            ListTile(
+              enabled: false,
+              leading: Icon(demo.icon),
+              title: Text(demo.title),
+              subtitle: Text(demo.detail),
+              trailing: const Text('bientôt'),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Demo {
+  const _Demo({required this.icon, required this.title, required this.detail});
+
+  final IconData icon;
+  final String title;
+  final String detail;
+}
+
+/// Les fonctionnalités « Inclus en v1 » de doc/SPEC.md.
+const _demos = <_Demo>[
+  _Demo(
+    icon: Icons.play_circle_outline,
+    title: 'Sources vidéo',
+    detail: 'Réseau (MP4, HLS), fichier local et asset',
+  ),
+  _Demo(
+    icon: Icons.touch_app_outlined,
+    title: 'Overlay de contrôles',
+    detail: 'Style YouTube, auto-masqué et animé',
+  ),
+  _Demo(
+    icon: Icons.swipe_outlined,
+    title: 'Gestes',
+    detail: 'Double-tap ±10 s, appui long ×2, luminosité, volume, recherche',
+  ),
+  _Demo(
+    icon: Icons.linear_scale,
+    title: 'Barre de progression',
+    detail: 'Buffer, chapitres et vignettes d’aperçu',
+  ),
+  _Demo(
+    icon: Icons.tune,
+    title: 'Menus',
+    detail: 'Qualité, vitesse et sous-titres en bottom sheet',
+  ),
+  _Demo(
+    icon: Icons.fullscreen,
+    title: 'Plein écran',
+    detail: 'Rotation, sortie par glissement vers le bas',
+  ),
+  _Demo(
+    icon: Icons.closed_caption_outlined,
+    title: 'Sous-titres',
+    detail: 'SRT et WebVTT stylables',
+  ),
+  _Demo(
+    icon: Icons.skip_next_outlined,
+    title: 'Reprise et vidéo suivante',
+    detail: 'Reprise de position, compte à rebours « Suivant »',
+  ),
+  _Demo(
+    icon: Icons.palette_outlined,
+    title: 'Thème et traductions',
+    detail: 'Presets youtube, minimal et cinematic ; FR et EN',
+  ),
+];

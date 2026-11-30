@@ -1,0 +1,29 @@
+name: kito_player
+description: "A beautiful, YouTube-style video player for Flutter with gestures, chapters, thumbnails and full theming."
+version: 0.0.1
+homepage: https://github.com/ValereCode/kito_player
+repository: https://github.com/ValereCode/kito_player
+issue_tracker: https://github.com/ValereCode/kito_player/issues
+topics:
+  - video
+  - video-player
+  - player
+  - youtube
+  - media
+
+environment:
+  sdk: ^3.13.2
+  flutter: ">=3.47.2"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  screen_brightness: ^2.1.12
+  video_player: ^2.14.1
+  volume_controller: ^3.7.1
+  wakelock_plus: ^1.8.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  very_good_analysis: ^11.0.0
