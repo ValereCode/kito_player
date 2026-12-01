@@ -1,22 +1,28 @@
 import 'dart:ui' show lerpDouble;
 
-import 'package:flutter/material.dart';
 import 'package:kito_player/src/ui/kito_player_scope.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Appearance of the player: its colors and sizes.
 ///
 /// Every player widget takes its values from here, never from constants, so
 /// one theme restyles all of them. [KitoPlayerTheme.of] returns the theme in
 /// effect. Provide one to a single player with `KitoPlayer.theme`, or to the
-/// whole app as a [ThemeExtension]:
+/// whole app as a [ThemeExtension] of `package:material_ui`:
 ///
 /// ```dart
+/// import 'package:material_ui/material_ui.dart';
+///
 /// MaterialApp(
 ///   theme: ThemeData(
 ///     extensions: const [KitoPlayerTheme(accent: Color(0xFF00E5FF))],
 ///   ),
 /// );
 /// ```
+///
+/// Apps still on `package:flutter/material.dart` cannot register it in their
+/// `ThemeData`, whose classes differ: they pass it with `KitoPlayer.theme`
+/// or a `KitoPlayerScope` instead.
 @immutable
 class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
   /// Creates a theme. The defaults follow the YouTube look: red accent,

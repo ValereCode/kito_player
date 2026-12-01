@@ -1,9 +1,9 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:kito_player/kito_player.dart';
 import 'package:kito_player_example/player_page.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Positions mémorisées tant que l'app tourne : rouvrir une vidéo la reprend
 /// là où on l'avait laissée.

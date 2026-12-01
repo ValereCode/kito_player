@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:kito_player/src/core/kito_player_config.dart';
 import 'package:kito_player/src/core/kito_player_controller.dart';
 import 'package:kito_player/src/core/kito_player_exception.dart';
@@ -15,6 +14,7 @@ import 'package:kito_player/src/ui/kito_value_selector.dart';
 import 'package:kito_player/src/ui/kito_video_view.dart';
 import 'package:kito_player/src/ui/overlay/kito_minimal_overlay.dart';
 import 'package:kito_player/src/ui/overlay/kito_state_views.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Builds part of a player from its controller, such as
 /// [KitoPlayer.loadingBuilder] or [KitoPlayer.errorBuilder].

@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kito_player/kito_player.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   const custom = KitoPlayerTheme(

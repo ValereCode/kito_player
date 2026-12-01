@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:kito_player/src/core/kito_player_exception.dart';
 import 'package:kito_player/src/l10n/kito_player_strings.dart';
 import 'package:kito_player/src/theme/kito_player_theme.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Thin spinner shown while the video loads or waits for data.
 class KitoLoadingIndicator extends StatelessWidget {

@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:kito_player/src/core/kito_player_controller.dart';
 import 'package:kito_player/src/core/kito_player_value.dart';
 import 'package:kito_player/src/l10n/kito_player_strings.dart';
 import 'package:kito_player/src/theme/kito_player_theme.dart';
 import 'package:kito_player/src/ui/kito_value_selector.dart';
 import 'package:kito_player/src/ui/overlay/kito_state_views.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Temporary controls of `KitoPlayer`: a central play, pause or replay
 /// button, replaced by a spinner while the video waits for data.

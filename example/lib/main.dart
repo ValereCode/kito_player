@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:kito_player_example/sources_page.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const KitoPlayerExampleApp());
 

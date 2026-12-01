@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:kito_player/kito_player.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Textes du lecteur en français, en attendant les traductions intégrées.
 const frenchStrings = KitoPlayerStrings(
