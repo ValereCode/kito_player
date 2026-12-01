@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
 /// How a player behaves. Its appearance lives in `KitoPlayerTheme`.
 ///
@@ -19,6 +20,11 @@ class KitoPlayerConfig {
     this.startAt,
     this.aspectRatio = 16 / 9,
     this.positionSaveInterval = const Duration(seconds: 5),
+    this.seekStep = const Duration(seconds: 10),
+    this.showMiniProgress = true,
+    this.keepScreenOn = true,
+    this.orientationsAfterFullscreen = const <DeviceOrientation>[],
+    this.systemUiModeAfterFullscreen = SystemUiMode.edgeToEdge,
     this.debugLogs = false,
   });
 
@@ -41,6 +47,23 @@ class KitoPlayerConfig {
   /// disposed.
   final Duration positionSaveInterval;
 
+  /// How far the backward and forward buttons move playback.
+  final Duration seekStep;
+
+  /// Shows a thin progress line at the bottom of the video while the
+  /// controls are hidden.
+  final bool showMiniProgress;
+
+  /// Keeps the screen on while the video plays.
+  final bool keepScreenOn;
+
+  /// Orientations allowed after leaving full screen. The default, an empty
+  /// list, gives the choice back to the platform and the app's settings.
+  final List<DeviceOrientation> orientationsAfterFullscreen;
+
+  /// System UI mode restored after leaving full screen.
+  final SystemUiMode systemUiModeAfterFullscreen;
+
   /// Writes diagnostic logs (loading, status changes, errors) to the debug
   /// console.
   final bool debugLogs;
@@ -51,6 +74,11 @@ class KitoPlayerConfig {
     Duration? startAt,
     double? aspectRatio,
     Duration? positionSaveInterval,
+    Duration? seekStep,
+    bool? showMiniProgress,
+    bool? keepScreenOn,
+    List<DeviceOrientation>? orientationsAfterFullscreen,
+    SystemUiMode? systemUiModeAfterFullscreen,
     bool? debugLogs,
   }) {
     return KitoPlayerConfig(
@@ -58,6 +86,13 @@ class KitoPlayerConfig {
       startAt: startAt ?? this.startAt,
       aspectRatio: aspectRatio ?? this.aspectRatio,
       positionSaveInterval: positionSaveInterval ?? this.positionSaveInterval,
+      seekStep: seekStep ?? this.seekStep,
+      showMiniProgress: showMiniProgress ?? this.showMiniProgress,
+      keepScreenOn: keepScreenOn ?? this.keepScreenOn,
+      orientationsAfterFullscreen:
+          orientationsAfterFullscreen ?? this.orientationsAfterFullscreen,
+      systemUiModeAfterFullscreen:
+          systemUiModeAfterFullscreen ?? this.systemUiModeAfterFullscreen,
       debugLogs: debugLogs ?? this.debugLogs,
     );
   }
@@ -69,6 +104,14 @@ class KitoPlayerConfig {
       other.startAt == startAt &&
       other.aspectRatio == aspectRatio &&
       other.positionSaveInterval == positionSaveInterval &&
+      other.seekStep == seekStep &&
+      other.showMiniProgress == showMiniProgress &&
+      other.keepScreenOn == keepScreenOn &&
+      listEquals(
+        other.orientationsAfterFullscreen,
+        orientationsAfterFullscreen,
+      ) &&
+      other.systemUiModeAfterFullscreen == systemUiModeAfterFullscreen &&
       other.debugLogs == debugLogs;
 
   @override
@@ -77,6 +120,11 @@ class KitoPlayerConfig {
     startAt,
     aspectRatio,
     positionSaveInterval,
+    seekStep,
+    showMiniProgress,
+    keepScreenOn,
+    Object.hashAll(orientationsAfterFullscreen),
+    systemUiModeAfterFullscreen,
     debugLogs,
   );
 }

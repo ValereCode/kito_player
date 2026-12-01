@@ -546,6 +546,46 @@ void main() {
     });
   });
 
+  group('plein écran', () {
+    test('enterFullscreen, exitFullscreen et toggleFullscreen', () {
+      final controller = create();
+      var notifications = 0;
+      controller
+        ..addListener(() => notifications++)
+        ..enterFullscreen();
+      expect(controller.value.isFullscreen, isTrue);
+      controller.enterFullscreen();
+      expect(notifications, 1);
+      controller.toggleFullscreen();
+      expect(controller.value.isFullscreen, isFalse);
+      controller.toggleFullscreen();
+      expect(controller.value.isFullscreen, isTrue);
+      controller.exitFullscreen();
+
+      expect(controller.value.isFullscreen, isFalse);
+      expect(notifications, 4);
+    });
+
+    test('le plein écran survit aux nouvelles positions du moteur', () async {
+      final controller = create();
+      await controller.initialize();
+      controller.enterFullscreen();
+
+      engines.last.emitPosition(const Duration(seconds: 12));
+
+      expect(controller.value.isFullscreen, isTrue);
+      expect(controller.value.position, const Duration(seconds: 12));
+    });
+
+    test('ne fait rien après dispose', () {
+      final controller = create()
+        ..dispose()
+        ..enterFullscreen();
+
+      expect(controller.value.isFullscreen, isFalse);
+    });
+  });
+
   group('dispose', () {
     test('libère le moteur, retire son écouteur et ferme le flux', () async {
       final controller = create();

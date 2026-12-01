@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kito_player/kito_player.dart';
+import 'package:kito_player/src/ui/fullscreen/kito_fullscreen_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/fake_player_engine.dart';
+import '../../helpers/fake_system_controls.dart';
 import '../../helpers/pump_app.dart';
 
 const _source = VideoSource.network('https://example.com/video.mp4');
@@ -12,8 +14,12 @@ const _other = VideoSource.network('https://example.com/other.m3u8');
 
 void main() {
   late FakeEngineFactory engines;
+  late FakeSystemControls system;
 
-  setUp(() => engines = FakeEngineFactory());
+  setUp(() {
+    engines = FakeEngineFactory();
+    system = FakeSystemControls();
+  });
 
   Widget player({
     VideoSource source = _source,
@@ -30,199 +36,341 @@ void main() {
     errorBuilder: errorBuilder,
     theme: theme,
     strings: strings,
+    systemControls: system,
   );
 
-  testWidgets('affiche un spinner pendant le chargement, puis la vidéo', (
-    tester,
-  ) async {
-    final gate = Completer<void>();
-    engines = FakeEngineFactory(configure: (e) => e.openGate = gate);
-    await tester.pumpApp(player());
+  const autoPlay = KitoPlayerConfig(autoPlay: true);
 
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    expect(find.byKey(FakePlayerEngine.viewKey), findsNothing);
+  group('affichage', () {
+    testWidgets('un spinner pendant le chargement, puis la vidéo', (
+      tester,
+    ) async {
+      final gate = Completer<void>();
+      engines = FakeEngineFactory(configure: (e) => e.openGate = gate);
+      await tester.pumpApp(player());
 
-    gate.complete();
-    await tester.pump();
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byKey(FakePlayerEngine.viewKey), findsNothing);
 
-    expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(find.byKey(FakePlayerEngine.viewKey), findsOneWidget);
-    expect(find.byTooltip('Play'), findsOneWidget);
-  });
-
-  testWidgets('le bouton central lance puis met en pause la lecture', (
-    tester,
-  ) async {
-    await tester.pumpApp(player());
-    await tester.pump();
-
-    await tester.tap(find.byTooltip('Play'));
-    await tester.pump();
-    expect(engines.last.calls, contains('play'));
-    expect(find.byTooltip('Pause'), findsOneWidget);
-
-    await tester.tap(find.byTooltip('Pause'));
-    await tester.pump();
-    expect(find.byTooltip('Play'), findsOneWidget);
-  });
-
-  testWidgets('autoPlay lance la lecture sans toucher l’écran', (tester) async {
-    await tester.pumpApp(
-      player(config: const KitoPlayerConfig(autoPlay: true)),
-    );
-    await tester.pump();
-
-    expect(find.byTooltip('Pause'), findsOneWidget);
-  });
-
-  testWidgets('affiche l’erreur, et Réessayer recharge la vidéo', (
-    tester,
-  ) async {
-    var attempt = 0;
-    engines = FakeEngineFactory(
-      configure: (e) {
-        if (attempt++ == 0) e.openError = const KitoNetworkException('offline');
-      },
-    );
-    await tester.pumpApp(player());
-    await tester.pump();
-
-    expect(find.text(const KitoPlayerStrings().networkError), findsOneWidget);
-    await tester.tap(find.text('Retry'));
-    await tester.pump();
-
-    expect(engines.engines, hasLength(2));
-    expect(engines.first.disposeCount, 1);
-    expect(find.byTooltip('Play'), findsOneWidget);
-  });
-
-  testWidgets('loadingBuilder et errorBuilder remplacent ces états', (
-    tester,
-  ) async {
-    final gate = Completer<void>();
-    engines = FakeEngineFactory(
-      configure: (e) => e
-        ..openGate = gate
-        ..openError = const KitoSourceNotFoundException('missing'),
-    );
-    await tester.pumpApp(
-      player(
-        loadingBuilder: (context, controller) => const Text('chargement'),
-        errorBuilder: (context, controller) =>
-            Text('erreur : ${controller.value.error?.message}'),
-      ),
-    );
-    expect(find.text('chargement'), findsOneWidget);
-
-    gate.complete();
-    await tester.pump();
-
-    expect(find.text('erreur : missing'), findsOneWidget);
-  });
-
-  testWidgets('prend le thème et les textes fournis, ou ceux du scope', (
-    tester,
-  ) async {
-    await tester.pumpApp(
-      KitoPlayerScope(
-        strings: const KitoPlayerStrings(play: 'Lecture'),
-        child: player(theme: const KitoPlayerTheme(centerIconSize: 64)),
-      ),
-    );
-    await tester.pump();
-
-    expect(find.byTooltip('Lecture'), findsOneWidget);
-    expect(tester.widget<IconButton>(find.byType(IconButton)).iconSize, 64);
-  });
-
-  testWidgets('recharge la vidéo quand la source change', (tester) async {
-    await tester.pumpApp(player());
-    await tester.pumpApp(player());
-    expect(engines.engines, hasLength(1));
-
-    await tester.pumpApp(player(source: _other));
-    await tester.pump();
-
-    expect(engines.engines, hasLength(2));
-    expect(engines.first.disposeCount, 1);
-    expect(engines.last.openedSource, _other);
-  });
-
-  testWidgets('ne libère pas un contrôleur fourni par l’app', (tester) async {
-    final controller = KitoPlayerController(
-      source: _source,
-      engineFactory: engines.create,
-    );
-    addTearDown(controller.dispose);
-
-    await tester.pumpApp(KitoPlayer(controller: controller));
-    await tester.pump();
-    expect(controller.value.status, KitoPlayerStatus.ready);
-    await tester.pumpWidget(const SizedBox());
-
-    expect(engines.last.disposeCount, 0);
-    await controller.play();
-    expect(controller.value.status, KitoPlayerStatus.playing);
-  });
-
-  testWidgets('prend une hauteur 16:9 quand le parent ne la borne pas', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: SizedBox(width: 320, child: Column(children: [player()])),
-        ),
-      ),
-    );
-
-    expect(tester.getSize(find.byType(KitoPlayer)), const Size(320, 180));
-  });
-
-  testWidgets('ne reconstruit pas la vidéo à chaque tick de position', (
-    tester,
-  ) async {
-    await tester.pumpApp(
-      player(config: const KitoPlayerConfig(autoPlay: true)),
-    );
-    await tester.pump();
-    final builds = engines.last.viewBuildCount;
-
-    for (var second = 1; second <= 10; second++) {
-      engines.last.emitPosition(Duration(seconds: second));
+      gate.complete();
       await tester.pump();
-    }
 
-    expect(engines.last.viewBuildCount, builds);
-  });
+      expect(find.byKey(FakePlayerEngine.viewKey), findsOneWidget);
+      expect(find.byType(KitoControls), findsOneWidget);
+      expect(find.byTooltip('Play'), findsOneWidget);
+    });
 
-  testWidgets('20 cycles création/libération sans fuite ni timer', (
-    tester,
-  ) async {
-    for (var i = 0; i < 20; i++) {
+    testWidgets('le bouton central lance puis met en pause la lecture', (
+      tester,
+    ) async {
+      await tester.pumpApp(player());
+      await tester.pump();
+
+      await tester.tap(find.byTooltip('Play'));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(engines.last.calls, contains('play'));
+      expect(find.byTooltip('Pause'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Pause'));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.byTooltip('Play'), findsOneWidget);
+    });
+
+    testWidgets('affiche l’erreur, et Réessayer recharge la vidéo', (
+      tester,
+    ) async {
+      var attempt = 0;
+      engines = FakeEngineFactory(
+        configure: (e) {
+          if (attempt++ == 0) {
+            e.openError = const KitoNetworkException('offline');
+          }
+        },
+      );
+      await tester.pumpApp(player());
+      await tester.pump();
+
+      expect(find.text(const KitoPlayerStrings().networkError), findsOneWidget);
+      await tester.tap(find.text('Retry'));
+      await tester.pump();
+
+      expect(engines.engines, hasLength(2));
+      expect(engines.first.disposeCount, 1);
+      expect(find.byTooltip('Play'), findsOneWidget);
+    });
+
+    testWidgets('loadingBuilder et errorBuilder remplacent ces états', (
+      tester,
+    ) async {
+      final gate = Completer<void>();
+      engines = FakeEngineFactory(
+        configure: (e) => e
+          ..openGate = gate
+          ..openError = const KitoSourceNotFoundException('missing'),
+      );
       await tester.pumpApp(
-        player(config: const KitoPlayerConfig(autoPlay: true)),
+        player(
+          loadingBuilder: (context, controller) => const Text('chargement'),
+          errorBuilder: (context, controller) =>
+              Text('erreur : ${controller.value.error?.message}'),
+        ),
+      );
+      expect(find.text('chargement'), findsOneWidget);
+
+      gate.complete();
+      await tester.pump();
+
+      expect(find.text('erreur : missing'), findsOneWidget);
+    });
+
+    testWidgets('prend le thème et les textes fournis, ou ceux du scope', (
+      tester,
+    ) async {
+      await tester.pumpApp(
+        KitoPlayerScope(
+          strings: const KitoPlayerStrings(play: 'Lecture'),
+          child: player(theme: const KitoPlayerTheme(centerIconSize: 64)),
+        ),
       );
       await tester.pump();
-      await tester.pumpWidget(const SizedBox());
-    }
 
-    expect(engines.engines, hasLength(20));
-    for (final engine in engines.engines) {
-      expect(engine.disposeCount, 1);
-      expect(engine.listenerCount, 0);
-    }
-    // À la fin du test, le framework échoue si un timer reste en attente.
+      final playButton = tester.widget<IconButton>(
+        find.ancestor(
+          of: find.byTooltip('Lecture'),
+          matching: find.byType(IconButton),
+        ),
+      );
+      expect(playButton.iconSize, 64);
+    });
+
+    testWidgets('prend une hauteur 16:9 quand le parent ne la borne pas', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SizedBox(width: 320, child: Column(children: [player()])),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(tester.getSize(find.byType(KitoPlayer)), const Size(320, 180));
+      expect(tester.takeException(), isNull);
+    });
   });
 
-  test('refuse une source et un contrôleur à la fois', () {
-    final controller = KitoPlayerController(source: _source);
-    addTearDown(controller.dispose);
+  group('contrôleur', () {
+    testWidgets('recharge la vidéo quand la source change', (tester) async {
+      await tester.pumpApp(player());
+      await tester.pumpApp(player());
+      expect(engines.engines, hasLength(1));
 
-    expect(
-      () => KitoPlayer(source: _source, controller: controller),
-      throwsAssertionError,
-    );
-    expect(KitoPlayer.new, throwsAssertionError);
+      await tester.pumpApp(player(source: _other));
+      await tester.pump();
+
+      expect(engines.engines, hasLength(2));
+      expect(engines.first.disposeCount, 1);
+      expect(engines.last.openedSource, _other);
+    });
+
+    testWidgets('ne libère pas un contrôleur fourni par l’app', (tester) async {
+      final controller = KitoPlayerController(
+        source: _source,
+        engineFactory: engines.create,
+      );
+      addTearDown(controller.dispose);
+
+      await tester.pumpApp(
+        KitoPlayer(controller: controller, systemControls: system),
+      );
+      await tester.pump();
+      expect(controller.value.status, KitoPlayerStatus.ready);
+      await tester.pumpWidget(const SizedBox());
+
+      expect(engines.last.disposeCount, 0);
+      await controller.play();
+      expect(controller.value.status, KitoPlayerStatus.playing);
+    });
+
+    test('refuse une source et un contrôleur à la fois', () {
+      final controller = KitoPlayerController(source: _source);
+      addTearDown(controller.dispose);
+
+      expect(
+        () => KitoPlayer(source: _source, controller: controller),
+        throwsAssertionError,
+      );
+      expect(KitoPlayer.new, throwsAssertionError);
+    });
+  });
+
+  group('écran allumé', () {
+    testWidgets('reste allumé pendant la lecture seulement', (tester) async {
+      await tester.pumpApp(player());
+      await tester.pump();
+
+      await tester.tap(find.byTooltip('Play'));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(system.screenKeptOn, isTrue);
+
+      await tester.tap(find.byTooltip('Pause'));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(system.screenKeptOn, isFalse);
+    });
+
+    testWidgets('est libéré quand le lecteur disparaît en pleine lecture', (
+      tester,
+    ) async {
+      await tester.pumpApp(player(config: autoPlay));
+      await tester.pump();
+      expect(system.screenKeptOn, isTrue);
+
+      await tester.pumpWidget(const SizedBox());
+
+      expect(system.screenKeptOn, isFalse);
+    });
+
+    testWidgets('keepScreenOn: false n’y touche jamais', (tester) async {
+      await tester.pumpApp(
+        player(
+          config: const KitoPlayerConfig(autoPlay: true, keepScreenOn: false),
+        ),
+      );
+      await tester.pump();
+
+      expect(
+        system.calls.where((call) => call.startsWith('keepScreenOn')),
+        isEmpty,
+      );
+    });
+  });
+
+  group('plein écran', () {
+    testWidgets('le bouton ouvre la page, tourne l’appareil, puis restaure', (
+      tester,
+    ) async {
+      await tester.pumpApp(player());
+      await tester.pump();
+
+      await tester.tap(find.byTooltip('Full screen'));
+      await tester.pumpAndSettle();
+      expect(find.byType(KitoFullscreenPage), findsOneWidget);
+      expect(find.byType(KitoVideoView), findsOneWidget);
+      expect(system.calls, contains('enterFullscreen(paysage)'));
+
+      await tester.tap(find.byTooltip('Exit full screen'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(KitoFullscreenPage), findsNothing);
+      expect(system.calls.last, 'exitFullscreen(0, edgeToEdge)');
+      expect(find.byTooltip('Full screen'), findsOneWidget);
+    });
+
+    testWidgets('le retour système quitte le plein écran', (tester) async {
+      await tester.pumpApp(player());
+      await tester.pump();
+      await tester.tap(find.byTooltip('Full screen'));
+      await tester.pumpAndSettle();
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(KitoFullscreenPage), findsNothing);
+      expect(find.byTooltip('Full screen'), findsOneWidget);
+      expect(system.calls.last, 'exitFullscreen(0, edgeToEdge)');
+    });
+
+    testWidgets('une vidéo verticale reste en portrait', (tester) async {
+      engines = FakeEngineFactory(
+        configure: (e) => e.size = const Size(1080, 1920),
+      );
+      await tester.pumpApp(player());
+      await tester.pump();
+
+      await tester.tap(find.byTooltip('Full screen'));
+      await tester.pumpAndSettle();
+
+      expect(system.calls, contains('enterFullscreen(portrait)'));
+    });
+
+    testWidgets('fermer la page du lecteur en plein écran ferme tout', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: Text('accueil'))),
+      );
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+      final playerPage = MaterialPageRoute<void>(
+        builder: (context) => Scaffold(body: Center(child: player())),
+      );
+      navigator.push(playerPage);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Full screen'));
+      await tester.pumpAndSettle();
+
+      navigator.removeRoute(playerPage);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(KitoFullscreenPage), findsNothing);
+      expect(find.text('accueil'), findsOneWidget);
+      expect(engines.last.disposeCount, 1);
+      expect(system.calls.last, 'exitFullscreen(0, edgeToEdge)');
+    });
+  });
+
+  group('performance et cycle de vie', () {
+    testWidgets('un tick de position ne reconstruit ni le lecteur, ni les '
+        'commandes, ni la vidéo', (tester) async {
+      await tester.pumpApp(player(config: autoPlay));
+      await tester.pump();
+      final videoBuilds = engines.last.viewBuildCount;
+      final rebuilt = <Type>{};
+      debugOnRebuildDirtyWidget = (element, builtOnce) =>
+          rebuilt.add(element.widget.runtimeType);
+      addTearDown(() => debugOnRebuildDirtyWidget = null);
+
+      for (var second = 1; second <= 5; second++) {
+        engines.last.emitPosition(Duration(seconds: second));
+        await tester.pump();
+      }
+      debugOnRebuildDirtyWidget = null;
+
+      expect(engines.last.viewBuildCount, videoBuilds);
+      expect(
+        rebuilt,
+        isNot(
+          anyOf(
+            contains(KitoPlayer),
+            contains(KitoControls),
+            contains(KitoPlayButton),
+            contains(KitoSeekButton),
+            contains(KitoFullscreenButton),
+            contains(KitoVideoView),
+          ),
+        ),
+      );
+      // La barre et le temps, eux, suivent la position.
+      expect(find.text('0:05 / 2:00'), findsOneWidget);
+    });
+
+    testWidgets('20 cycles création/libération sans fuite ni timer', (
+      tester,
+    ) async {
+      for (var i = 0; i < 20; i++) {
+        await tester.pumpApp(player(config: autoPlay));
+        await tester.pump();
+        await tester.pumpWidget(const SizedBox());
+      }
+
+      expect(engines.engines, hasLength(20));
+      for (final engine in engines.engines) {
+        expect(engine.disposeCount, 1);
+        expect(engine.listenerCount, 0);
+      }
+      expect(system.screenKeptOn, isFalse);
+      // À la fin du test, le framework échoue si un timer reste en attente,
+      // comme celui du masquage automatique des commandes.
+    });
   });
 }

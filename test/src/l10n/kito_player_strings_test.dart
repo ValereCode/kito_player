@@ -11,6 +11,11 @@ void main() {
     expect(strings.replay, 'Replay');
     expect(strings.retry, 'Retry');
     expect(strings.loading, 'Loading video');
+    expect(strings.seekBackward, 'Rewind');
+    expect(strings.seekForward, 'Fast forward');
+    expect(strings.seekBar, 'Video progress');
+    expect(strings.enterFullscreen, 'Full screen');
+    expect(strings.exitFullscreen, 'Exit full screen');
   });
 
   test('errorMessage donne le message de chaque type d’erreur', () {
@@ -33,32 +38,17 @@ void main() {
   });
 
   test('== et hashCode tiennent compte de chaque texte', () {
-    const french = KitoPlayerStrings(
-      play: 'Lecture',
-      pause: 'Mettre en pause',
-      replay: 'Revoir',
-      retry: 'Réessayer',
-      loading: 'Chargement',
-      networkError: 'Réseau',
-      sourceNotFoundError: 'Introuvable',
-      unsupportedFormatError: 'Format',
-      playbackError: 'Lecture impossible',
-    );
     expect(
-      KitoPlayerStrings(
-        play: french.play,
-        pause: french.pause,
-        replay: french.replay,
-        retry: french.retry,
-        loading: french.loading,
-        networkError: french.networkError,
-        sourceNotFoundError: french.sourceNotFoundError,
-        unsupportedFormatError: french.unsupportedFormatError,
-        playbackError: french.playbackError,
-      ),
-      french,
+      const KitoPlayerStrings(play: 'Lecture').hashCode,
+      isNot(strings.hashCode),
     );
-    expect(french.hashCode, isNot(strings.hashCode));
+    // Construite à l'exécution : teste vraiment `==`, pas l'identité.
+    KitoPlayerStrings withPlay(String play) => KitoPlayerStrings(play: play);
+    expect(withPlay('Lecture'), const KitoPlayerStrings(play: 'Lecture'));
+    expect(
+      withPlay('Lecture').hashCode,
+      const KitoPlayerStrings(play: 'Lecture').hashCode,
+    );
 
     const variants = [
       KitoPlayerStrings(play: '-'),
@@ -66,6 +56,11 @@ void main() {
       KitoPlayerStrings(replay: '-'),
       KitoPlayerStrings(retry: '-'),
       KitoPlayerStrings(loading: '-'),
+      KitoPlayerStrings(seekBackward: '-'),
+      KitoPlayerStrings(seekForward: '-'),
+      KitoPlayerStrings(seekBar: '-'),
+      KitoPlayerStrings(enterFullscreen: '-'),
+      KitoPlayerStrings(exitFullscreen: '-'),
       KitoPlayerStrings(networkError: '-'),
       KitoPlayerStrings(sourceNotFoundError: '-'),
       KitoPlayerStrings(unsupportedFormatError: '-'),

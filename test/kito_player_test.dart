@@ -23,8 +23,19 @@ void main() {
       KitoPlayerStrings,
       KitoPlayerScope,
       KitoVideoView,
+      KitoSystemControls,
+      KitoControls,
+      KitoPlayButton,
+      KitoSeekButton,
+      KitoSeekDirection,
+      KitoSeekBar,
+      KitoTimeLabel,
+      KitoMiniProgressBar,
+      KitoFullscreenButton,
+      KitoLoadingIndicator,
+      KitoErrorView,
     ];
 
-    expect(exported.toSet(), hasLength(17));
+    expect(exported.toSet(), hasLength(28));
   });
 }

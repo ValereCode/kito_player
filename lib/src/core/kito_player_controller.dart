@@ -201,6 +201,16 @@ class KitoPlayerController extends ChangeNotifier
     if (_value.isInitialized) await _engine?.setVolume(_volume);
   }
 
+  /// Shows the player full screen. A `KitoPlayer` displaying this controller
+  /// opens its full-screen page and turns the device to suit the video.
+  void enterFullscreen() => _setFullscreen(fullscreen: true);
+
+  /// Leaves full screen and restores the device orientation and system bars.
+  void exitFullscreen() => _setFullscreen(fullscreen: false);
+
+  /// Enters full screen, or leaves it.
+  void toggleFullscreen() => _setFullscreen(fullscreen: !_value.isFullscreen);
+
   /// Loads the video again after an error, at the last known position, and
   /// resumes playback if it was playing. Does nothing in any other status.
   Future<void> retry() {
@@ -271,6 +281,14 @@ class KitoPlayerController extends ChangeNotifier
     _onEngineState();
   }
 
+  void _setFullscreen({required bool fullscreen}) {
+    if (_disposed || fullscreen == _value.isFullscreen) return;
+    _logger.log(
+      () => fullscreen ? 'Entering full screen' : 'Leaving full screen',
+    );
+    _setValue(_value.copyWith(isFullscreen: fullscreen));
+  }
+
   bool _isCurrent(PlayerEngine engine) =>
       !_disposed && identical(engine, _engine);
 
@@ -312,6 +330,7 @@ class KitoPlayerController extends ChangeNotifier
       volume: current ? state.volume : _value.volume,
       size: current ? state.size : _value.size,
       error: _error,
+      isFullscreen: _value.isFullscreen,
     );
     if (next == _value) return;
     _value = next;

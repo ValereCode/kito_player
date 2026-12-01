@@ -11,19 +11,31 @@ Future<void> _pumpApp(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('l’accueil ouvre « Sources vidéo », les autres démos attendent', (
+  testWidgets('l’accueil ouvre les démos prêtes, les autres attendent', (
     tester,
   ) async {
     await _pumpApp(tester);
-
     expect(find.text('kito_player'), findsOneWidget);
-    final tiles = tester.widgetList<ListTile>(find.byType(ListTile)).toList();
-    expect(tiles.first.enabled, isTrue);
-    expect(tiles.skip(1).every((tile) => !tile.enabled), isTrue);
-    expect(find.text('bientôt'), findsWidgets);
 
-    await tester.scrollUntilVisible(find.text('Thème et traductions'), 200);
-    expect(find.text('Thème et traductions'), findsOneWidget);
+    // Dans l'ordre de la liste : on ne fait que descendre.
+    const demos = [
+      ('Sources vidéo', true),
+      ('Overlay de contrôles', true),
+      ('Gestes', false),
+      ('Barre de progression', true),
+      ('Menus', false),
+      ('Plein écran', true),
+      ('Sous-titres', false),
+      ('Reprise et vidéo suivante', false),
+      ('Thème et traductions', false),
+    ];
+    for (final (title, ready) in demos) {
+      await tester.scrollUntilVisible(find.text(title), 100);
+      final tile = tester.widget<ListTile>(
+        find.ancestor(of: find.text(title), matching: find.byType(ListTile)),
+      );
+      expect(tile.enabled, ready, reason: title);
+    }
   });
 
   testWidgets('« Sources vidéo » liste un exemple par type de source', (

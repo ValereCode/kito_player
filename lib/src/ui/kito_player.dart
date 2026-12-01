@@ -2,22 +2,21 @@ import 'dart:async';
 
 import 'package:kito_player/src/core/kito_player_config.dart';
 import 'package:kito_player/src/core/kito_player_controller.dart';
-import 'package:kito_player/src/core/kito_player_exception.dart';
 import 'package:kito_player/src/core/kito_player_value.dart';
 import 'package:kito_player/src/core/kito_position_store.dart';
+import 'package:kito_player/src/core/kito_system_controls.dart';
 import 'package:kito_player/src/core/video_source.dart';
 import 'package:kito_player/src/engine/player_engine.dart';
 import 'package:kito_player/src/l10n/kito_player_strings.dart';
 import 'package:kito_player/src/theme/kito_player_theme.dart';
+import 'package:kito_player/src/ui/fullscreen/kito_fullscreen_page.dart';
+import 'package:kito_player/src/ui/kito_player_body.dart';
 import 'package:kito_player/src/ui/kito_player_scope.dart';
 import 'package:kito_player/src/ui/kito_value_selector.dart';
-import 'package:kito_player/src/ui/kito_video_view.dart';
-import 'package:kito_player/src/ui/overlay/kito_minimal_overlay.dart';
-import 'package:kito_player/src/ui/overlay/kito_state_views.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Builds part of a player from its controller, such as
-/// [KitoPlayer.loadingBuilder] or [KitoPlayer.errorBuilder].
+/// [KitoPlayer.loadingBuilder] or [KitoPlayer.controlsBuilder].
 typedef KitoPlayerWidgetBuilder = Widget Function(
   BuildContext context,
   KitoPlayerController controller,
@@ -38,6 +37,10 @@ typedef KitoPlayerWidgetBuilder = Widget Function(
 /// bound its height, as in a `Column`, it takes the width and sizes itself
 /// with [KitoPlayerConfig.aspectRatio]. The video keeps its own ratio
 /// inside, on the [KitoPlayerTheme.backgroundColor].
+///
+/// It keeps the screen on while the video plays, and shows the video full
+/// screen when its controller asks for it, turning the device to suit the
+/// video.
 class KitoPlayer extends StatefulWidget {
   /// Creates a player for [source], or driven by [controller]: pass exactly
   /// one of them.
@@ -52,6 +55,10 @@ class KitoPlayer extends StatefulWidget {
     this.strings,
     this.loadingBuilder,
     this.errorBuilder,
+    this.controlsBuilder,
+    this.topBarActions = const <Widget>[],
+    this.bottomBarActions = const <Widget>[],
+    this.systemControls = KitoSystemControls.platform,
   }) : assert(
          (source == null) != (controller == null),
          'Pass either a source or a controller to KitoPlayer, not both.',
@@ -92,6 +99,20 @@ class KitoPlayer extends StatefulWidget {
   /// `value.error`; call its `retry` method to try again.
   final KitoPlayerWidgetBuilder? errorBuilder;
 
+  /// Replaces the controls shown over the loaded video, `KitoControls` by
+  /// default.
+  final KitoPlayerWidgetBuilder? controlsBuilder;
+
+  /// Buttons added to the top bar of the default controls.
+  final List<Widget> topBarActions;
+
+  /// Buttons added to the bottom bar of the default controls.
+  final List<Widget> bottomBarActions;
+
+  /// Keeps the screen on and drives full screen. The default uses the
+  /// platform; replace it to customize full screen or in tests.
+  final KitoSystemControls systemControls;
+
   @override
   State<KitoPlayer> createState() => _KitoPlayerState();
 }
@@ -99,6 +120,10 @@ class KitoPlayer extends StatefulWidget {
 class _KitoPlayerState extends State<KitoPlayer> {
   late KitoPlayerController _controller;
   bool _ownsController = false;
+  bool _playing = false;
+  bool _fullscreen = false;
+  bool _screenKeptOn = false;
+  Route<void>? _fullscreenRoute;
 
   @override
   void initState() {
@@ -138,12 +163,119 @@ class _KitoPlayerState extends State<KitoPlayer> {
       );
       _ownsController = true;
     }
+    _playing = _controller.value.isPlaying;
+    _fullscreen = _controller.value.isFullscreen;
+    _controller.addListener(_onControllerChanged);
+    _updateScreen();
     unawaited(_controller.initialize());
   }
 
   void _detach() {
-    if (_ownsController) _controller.dispose();
+    final controller = _controller;
+    final owned = _ownsController;
+    final route = _fullscreenRoute;
+    controller.removeListener(_onControllerChanged);
+    _keepScreenOn(enabled: false);
+    _fullscreenRoute = null;
+    if (route == null) {
+      if (owned) controller.dispose();
+      return;
+    }
+    _restoreSystemUi(controller);
+    // The navigator cannot change while this player is updated or disposed:
+    // close the full-screen page after this frame, then release the
+    // controller it still shows.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (route.isActive) route.navigator?.removeRoute(route);
+      controller.exitFullscreen();
+      if (owned) controller.dispose();
+    });
   }
+
+  void _onControllerChanged() {
+    final value = _controller.value;
+    if (value.isPlaying != _playing) {
+      _playing = value.isPlaying;
+      _updateScreen();
+    }
+    if (value.isFullscreen != _fullscreen) {
+      _fullscreen = value.isFullscreen;
+      if (_fullscreen) {
+        _openFullscreen();
+      } else {
+        _closeFullscreen();
+      }
+    }
+  }
+
+  void _updateScreen() =>
+      _keepScreenOn(enabled: _playing && _controller.config.keepScreenOn);
+
+  void _keepScreenOn({required bool enabled}) {
+    if (enabled == _screenKeptOn) return;
+    _screenKeptOn = enabled;
+    unawaited(widget.systemControls.keepScreenOn(enabled: enabled));
+  }
+
+  void _openFullscreen() {
+    if (_fullscreenRoute != null) return;
+    final controller = _controller;
+    final theme = widget.theme ?? KitoPlayerTheme.of(context);
+    final strings = widget.strings ?? KitoPlayerStrings.of(context);
+    final aspectRatio =
+        controller.value.aspectRatio ?? controller.config.aspectRatio;
+    unawaited(
+      widget.systemControls.enterFullscreen(landscape: aspectRatio > 1),
+    );
+    final route = PageRouteBuilder<void>(
+      transitionDuration: theme.fadeDuration,
+      reverseTransitionDuration: theme.fadeDuration,
+      pageBuilder: (context, animation, secondaryAnimation) =>
+          KitoFullscreenPage(
+            controller: controller,
+            theme: theme,
+            strings: strings,
+            loadingBuilder: widget.loadingBuilder,
+            errorBuilder: widget.errorBuilder,
+            controlsBuilder: widget.controlsBuilder,
+            topBarActions: widget.topBarActions,
+            bottomBarActions: widget.bottomBarActions,
+          ),
+      transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+          FadeTransition(opacity: animation, child: child),
+    );
+    _fullscreenRoute = route;
+    unawaited(
+      Navigator.of(
+        context,
+        rootNavigator: true,
+      ).push(route).then((_) => _onFullscreenPopped(route)),
+    );
+  }
+
+  /// The page was closed from outside, by the back button for instance.
+  void _onFullscreenPopped(Route<void> route) {
+    if (!identical(_fullscreenRoute, route)) return;
+    _fullscreenRoute = null;
+    _restoreSystemUi(_controller);
+    _controller.exitFullscreen();
+  }
+
+  /// The controller left full screen: close the page.
+  void _closeFullscreen() {
+    final route = _fullscreenRoute;
+    if (route == null) return;
+    _fullscreenRoute = null;
+    _restoreSystemUi(_controller);
+    if (route.isActive) route.navigator?.removeRoute(route);
+  }
+
+  void _restoreSystemUi(KitoPlayerController controller) => unawaited(
+    widget.systemControls.exitFullscreen(
+      orientations: controller.config.orientationsAfterFullscreen,
+      uiMode: controller.config.systemUiModeAfterFullscreen,
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -151,79 +283,20 @@ class _KitoPlayerState extends State<KitoPlayer> {
     return KitoPlayerScope(
       theme: widget.theme ?? outer?.theme,
       strings: widget.strings ?? outer?.strings,
-      child: _PlayerBody(
-        controller: _controller,
-        loadingBuilder: widget.loadingBuilder,
-        errorBuilder: widget.errorBuilder,
-      ),
-    );
-  }
-}
-
-enum _Phase { loading, error, loaded }
-
-class _PlayerBody extends StatelessWidget {
-  const new({
-    required this.controller,
-    required this.loadingBuilder,
-    required this.errorBuilder,
-  });
-
-  final KitoPlayerController controller;
-  final KitoPlayerWidgetBuilder? loadingBuilder;
-  final KitoPlayerWidgetBuilder? errorBuilder;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = KitoPlayerTheme.of(context);
-    final body = ColoredBox(
-      color: theme.backgroundColor,
-      child: Material(
-        type: MaterialType.transparency,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            KitoVideoView(controller: controller),
-            KitoValueSelector<KitoPlayerValue, _Phase>(
-              listenable: controller,
-              selector: _phaseOf,
-              builder: (context, phase) => switch (phase) {
-                _Phase.loading =>
-                  loadingBuilder?.call(context, controller) ??
-                      const Center(child: KitoLoadingIndicator()),
-                _Phase.error =>
-                  errorBuilder?.call(context, controller) ??
-                      KitoErrorView(
-                        error:
-                            controller.value.error ??
-                            const KitoPlaybackException('Unknown error'),
-                        onRetry: () => unawaited(controller.retry()),
-                      ),
-                _Phase.loaded => KitoMinimalOverlay(controller: controller),
-              },
-            ),
-          ],
+      child: KitoValueSelector<KitoPlayerValue, bool>(
+        listenable: _controller,
+        selector: (value) => value.isFullscreen,
+        // While full screen, the page shows the video: keep only the place.
+        builder: (context, fullscreen) => KitoPlayerBody(
+          controller: _controller,
+          showContent: !fullscreen,
+          loadingBuilder: widget.loadingBuilder,
+          errorBuilder: widget.errorBuilder,
+          controlsBuilder: widget.controlsBuilder,
+          topBarActions: widget.topBarActions,
+          bottomBarActions: widget.bottomBarActions,
         ),
       ),
     );
-    return LayoutBuilder(
-      builder: (context, constraints) =>
-          constraints.hasBoundedWidth && constraints.hasBoundedHeight
-          ? body
-          : AspectRatio(
-              aspectRatio: controller.config.aspectRatio,
-              child: body,
-            ),
-    );
   }
-
-  static _Phase _phaseOf(KitoPlayerValue value) => switch (value.status) {
-    KitoPlayerStatus.idle || KitoPlayerStatus.loading => _Phase.loading,
-    KitoPlayerStatus.error => _Phase.error,
-    KitoPlayerStatus.ready ||
-    KitoPlayerStatus.playing ||
-    KitoPlayerStatus.paused ||
-    KitoPlayerStatus.buffering ||
-    KitoPlayerStatus.completed => _Phase.loaded,
-  };
 }

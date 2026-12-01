@@ -23,6 +23,11 @@ class KitoPlayerStrings {
     this.replay = 'Replay',
     this.retry = 'Retry',
     this.loading = 'Loading video',
+    this.seekBackward = 'Rewind',
+    this.seekForward = 'Fast forward',
+    this.seekBar = 'Video progress',
+    this.enterFullscreen = 'Full screen',
+    this.exitFullscreen = 'Exit full screen',
     this.networkError = 'Unable to load the video. Check your connection.',
     this.sourceNotFoundError = 'This video is unavailable.',
     this.unsupportedFormatError =
@@ -49,6 +54,21 @@ class KitoPlayerStrings {
 
   /// Announced while the video loads.
   final String loading;
+
+  /// Label of the button that moves playback backward.
+  final String seekBackward;
+
+  /// Label of the button that moves playback forward.
+  final String seekForward;
+
+  /// Label of the progress bar.
+  final String seekBar;
+
+  /// Label of the button that enters full screen.
+  final String enterFullscreen;
+
+  /// Label of the button that leaves full screen.
+  final String exitFullscreen;
 
   /// Message for a [KitoNetworkException].
   final String networkError;
@@ -78,6 +98,11 @@ class KitoPlayerStrings {
       other.replay == replay &&
       other.retry == retry &&
       other.loading == loading &&
+      other.seekBackward == seekBackward &&
+      other.seekForward == seekForward &&
+      other.seekBar == seekBar &&
+      other.enterFullscreen == enterFullscreen &&
+      other.exitFullscreen == exitFullscreen &&
       other.networkError == networkError &&
       other.sourceNotFoundError == sourceNotFoundError &&
       other.unsupportedFormatError == unsupportedFormatError &&
@@ -90,6 +115,11 @@ class KitoPlayerStrings {
     replay,
     retry,
     loading,
+    seekBackward,
+    seekForward,
+    seekBar,
+    enterFullscreen,
+    exitFullscreen,
     networkError,
     sourceNotFoundError,
     unsupportedFormatError,

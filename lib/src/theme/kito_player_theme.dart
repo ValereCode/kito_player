@@ -1,9 +1,9 @@
-import 'dart:ui' show lerpDouble;
+import 'dart:ui' show FontFeature, lerpDouble;
 
 import 'package:kito_player/src/ui/kito_player_scope.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Appearance of the player: its colors and sizes.
+/// Appearance of the player: its colors, sizes, text styles and timings.
 ///
 /// Every player widget takes its values from here, never from constants, so
 /// one theme restyles all of them. [KitoPlayerTheme.of] returns the theme in
@@ -26,17 +26,51 @@ import 'package:material_ui/material_ui.dart';
 @immutable
 class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
   /// Creates a theme. The defaults follow the YouTube look: red accent,
-  /// white icons, black background.
+  /// white icons, black gradients over the video.
   const new({
     this.accent = const Color(0xFFFF0000),
     this.iconColor = const Color(0xFFFFFFFF),
     this.textColor = const Color(0xFFFFFFFF),
     this.backgroundColor = const Color(0xFF000000),
     this.centerButtonColor = const Color(0x66000000),
+    this.trackColor = const Color(0x4DFFFFFF),
+    this.bufferColor = const Color(0x80FFFFFF),
+    this.scrimGradient = const LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [
+        Color(0x99000000),
+        Color(0x00000000),
+        Color(0x00000000),
+        Color(0xB3000000),
+      ],
+      stops: [0, 0.3, 0.6, 1],
+    ),
     this.iconSize = 24,
     this.centerIconSize = 48,
+    this.seekIconSize = 32,
+    this.trackHeight = 3,
+    this.trackHeightActive = 5,
+    this.thumbRadius = 6,
+    this.thumbRadiusActive = 9,
+    this.miniProgressHeight = 2,
     this.spinnerStrokeWidth = 3,
     this.spacing = 12,
+    this.buttonPadding = const EdgeInsets.all(8),
+    this.barPadding = const EdgeInsets.symmetric(horizontal: 8),
+    this.timeTextStyle = const TextStyle(
+      color: Color(0xFFFFFFFF),
+      fontSize: 13,
+      fontFeatures: [FontFeature.tabularFigures()],
+    ),
+    this.titleTextStyle = const TextStyle(
+      color: Color(0xFFFFFFFF),
+      fontSize: 16,
+      fontWeight: FontWeight.w500,
+    ),
+    this.fadeDuration = const Duration(milliseconds: 200),
+    this.autoHideDelay = const Duration(seconds: 3),
+    this.curve = Curves.easeOutCubic,
   });
 
   /// Theme in effect at [context]: the one of the nearest `KitoPlayerScope`
@@ -47,7 +81,7 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       Theme.of(context).extension<KitoPlayerTheme>() ??
       const KitoPlayerTheme();
 
-  /// Accent color, used by the loading spinner.
+  /// Accent color: progress, thumb, loading spinner.
   final Color accent;
 
   /// Color of the control icons.
@@ -63,18 +97,68 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
   /// light frames.
   final Color centerButtonColor;
 
+  /// Color of the progress bar's track.
+  final Color trackColor;
+
+  /// Color of the loaded part of the progress bar.
+  final Color bufferColor;
+
+  /// Darkens the top and bottom of the video behind the controls, so that
+  /// they stay readable without veiling the whole picture.
+  final Gradient scrimGradient;
+
   /// Size of the control icons.
   final double iconSize;
 
   /// Size of the central play, pause and replay icon, and of the spinner.
   final double centerIconSize;
 
+  /// Size of the backward and forward icons.
+  final double seekIconSize;
+
+  /// Height of the progress bar's track at rest.
+  final double trackHeight;
+
+  /// Height of the progress bar's track while it is touched.
+  final double trackHeightActive;
+
+  /// Radius of the progress bar's thumb at rest.
+  final double thumbRadius;
+
+  /// Radius of the progress bar's thumb while it is dragged.
+  final double thumbRadiusActive;
+
+  /// Height of the progress line shown while the controls are hidden.
+  final double miniProgressHeight;
+
   /// Width of the loading spinner's stroke.
   final double spinnerStrokeWidth;
 
-  /// Space between stacked elements, such as an error message and its
-  /// button.
+  /// Space between stacked or neighboring elements.
   final double spacing;
+
+  /// Padding inside the control buttons.
+  final EdgeInsetsGeometry buttonPadding;
+
+  /// Padding of the top and bottom bars of the controls.
+  final EdgeInsetsGeometry barPadding;
+
+  /// Style of the time, `1:23 / 10:45`. Tabular figures keep it from
+  /// shaking as it changes.
+  final TextStyle timeTextStyle;
+
+  /// Style of the video title in the top bar.
+  final TextStyle titleTextStyle;
+
+  /// Duration of the controls' fade and of the progress bar's animations.
+  final Duration fadeDuration;
+
+  /// How long the controls stay visible during playback without a touch.
+  /// They never hide while the video is paused.
+  final Duration autoHideDelay;
+
+  /// Easing curve of the player's animations.
+  final Curve curve;
 
   @override
   KitoPlayerTheme copyWith({
@@ -83,10 +167,26 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
     Color? textColor,
     Color? backgroundColor,
     Color? centerButtonColor,
+    Color? trackColor,
+    Color? bufferColor,
+    Gradient? scrimGradient,
     double? iconSize,
     double? centerIconSize,
+    double? seekIconSize,
+    double? trackHeight,
+    double? trackHeightActive,
+    double? thumbRadius,
+    double? thumbRadiusActive,
+    double? miniProgressHeight,
     double? spinnerStrokeWidth,
     double? spacing,
+    EdgeInsetsGeometry? buttonPadding,
+    EdgeInsetsGeometry? barPadding,
+    TextStyle? timeTextStyle,
+    TextStyle? titleTextStyle,
+    Duration? fadeDuration,
+    Duration? autoHideDelay,
+    Curve? curve,
   }) {
     return KitoPlayerTheme(
       accent: accent ?? this.accent,
@@ -94,34 +194,75 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       textColor: textColor ?? this.textColor,
       backgroundColor: backgroundColor ?? this.backgroundColor,
       centerButtonColor: centerButtonColor ?? this.centerButtonColor,
+      trackColor: trackColor ?? this.trackColor,
+      bufferColor: bufferColor ?? this.bufferColor,
+      scrimGradient: scrimGradient ?? this.scrimGradient,
       iconSize: iconSize ?? this.iconSize,
       centerIconSize: centerIconSize ?? this.centerIconSize,
+      seekIconSize: seekIconSize ?? this.seekIconSize,
+      trackHeight: trackHeight ?? this.trackHeight,
+      trackHeightActive: trackHeightActive ?? this.trackHeightActive,
+      thumbRadius: thumbRadius ?? this.thumbRadius,
+      thumbRadiusActive: thumbRadiusActive ?? this.thumbRadiusActive,
+      miniProgressHeight: miniProgressHeight ?? this.miniProgressHeight,
       spinnerStrokeWidth: spinnerStrokeWidth ?? this.spinnerStrokeWidth,
       spacing: spacing ?? this.spacing,
+      buttonPadding: buttonPadding ?? this.buttonPadding,
+      barPadding: barPadding ?? this.barPadding,
+      timeTextStyle: timeTextStyle ?? this.timeTextStyle,
+      titleTextStyle: titleTextStyle ?? this.titleTextStyle,
+      fadeDuration: fadeDuration ?? this.fadeDuration,
+      autoHideDelay: autoHideDelay ?? this.autoHideDelay,
+      curve: curve ?? this.curve,
     );
   }
 
   @override
   KitoPlayerTheme lerp(covariant KitoPlayerTheme? other, double t) {
-    if (other == null) return this;
+    // Blending gradients or text styles rebuilds them: return the end themes
+    // themselves, so that an animation lands exactly on its target.
+    if (other == null || t <= 0) return this;
+    if (t >= 1) return other;
+    Color color(Color a, Color b) => Color.lerp(a, b, t) ?? b;
+    double size(double a, double b) => lerpDouble(a, b, t) ?? b;
+    // Durations and curves cannot be blended: they switch halfway.
+    final second = t >= 0.5;
     return KitoPlayerTheme(
-      accent: Color.lerp(accent, other.accent, t) ?? other.accent,
-      iconColor: Color.lerp(iconColor, other.iconColor, t) ?? other.iconColor,
-      textColor: Color.lerp(textColor, other.textColor, t) ?? other.textColor,
-      backgroundColor:
-          Color.lerp(backgroundColor, other.backgroundColor, t) ??
-          other.backgroundColor,
-      centerButtonColor:
-          Color.lerp(centerButtonColor, other.centerButtonColor, t) ??
-          other.centerButtonColor,
-      iconSize: lerpDouble(iconSize, other.iconSize, t) ?? other.iconSize,
-      centerIconSize:
-          lerpDouble(centerIconSize, other.centerIconSize, t) ??
-          other.centerIconSize,
-      spinnerStrokeWidth:
-          lerpDouble(spinnerStrokeWidth, other.spinnerStrokeWidth, t) ??
-          other.spinnerStrokeWidth,
-      spacing: lerpDouble(spacing, other.spacing, t) ?? other.spacing,
+      accent: color(accent, other.accent),
+      iconColor: color(iconColor, other.iconColor),
+      textColor: color(textColor, other.textColor),
+      backgroundColor: color(backgroundColor, other.backgroundColor),
+      centerButtonColor: color(centerButtonColor, other.centerButtonColor),
+      trackColor: color(trackColor, other.trackColor),
+      bufferColor: color(bufferColor, other.bufferColor),
+      scrimGradient:
+          Gradient.lerp(scrimGradient, other.scrimGradient, t) ??
+          other.scrimGradient,
+      iconSize: size(iconSize, other.iconSize),
+      centerIconSize: size(centerIconSize, other.centerIconSize),
+      seekIconSize: size(seekIconSize, other.seekIconSize),
+      trackHeight: size(trackHeight, other.trackHeight),
+      trackHeightActive: size(trackHeightActive, other.trackHeightActive),
+      thumbRadius: size(thumbRadius, other.thumbRadius),
+      thumbRadiusActive: size(thumbRadiusActive, other.thumbRadiusActive),
+      miniProgressHeight: size(miniProgressHeight, other.miniProgressHeight),
+      spinnerStrokeWidth: size(spinnerStrokeWidth, other.spinnerStrokeWidth),
+      spacing: size(spacing, other.spacing),
+      buttonPadding:
+          EdgeInsetsGeometry.lerp(buttonPadding, other.buttonPadding, t) ??
+          other.buttonPadding,
+      barPadding:
+          EdgeInsetsGeometry.lerp(barPadding, other.barPadding, t) ??
+          other.barPadding,
+      timeTextStyle:
+          TextStyle.lerp(timeTextStyle, other.timeTextStyle, t) ??
+          other.timeTextStyle,
+      titleTextStyle:
+          TextStyle.lerp(titleTextStyle, other.titleTextStyle, t) ??
+          other.titleTextStyle,
+      fadeDuration: second ? other.fadeDuration : fadeDuration,
+      autoHideDelay: second ? other.autoHideDelay : autoHideDelay,
+      curve: second ? other.curve : curve,
     );
   }
 
@@ -133,21 +274,53 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       other.textColor == textColor &&
       other.backgroundColor == backgroundColor &&
       other.centerButtonColor == centerButtonColor &&
+      other.trackColor == trackColor &&
+      other.bufferColor == bufferColor &&
+      other.scrimGradient == scrimGradient &&
       other.iconSize == iconSize &&
       other.centerIconSize == centerIconSize &&
+      other.seekIconSize == seekIconSize &&
+      other.trackHeight == trackHeight &&
+      other.trackHeightActive == trackHeightActive &&
+      other.thumbRadius == thumbRadius &&
+      other.thumbRadiusActive == thumbRadiusActive &&
+      other.miniProgressHeight == miniProgressHeight &&
       other.spinnerStrokeWidth == spinnerStrokeWidth &&
-      other.spacing == spacing;
+      other.spacing == spacing &&
+      other.buttonPadding == buttonPadding &&
+      other.barPadding == barPadding &&
+      other.timeTextStyle == timeTextStyle &&
+      other.titleTextStyle == titleTextStyle &&
+      other.fadeDuration == fadeDuration &&
+      other.autoHideDelay == autoHideDelay &&
+      other.curve == curve;
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     accent,
     iconColor,
     textColor,
     backgroundColor,
     centerButtonColor,
+    trackColor,
+    bufferColor,
+    scrimGradient,
     iconSize,
     centerIconSize,
+    seekIconSize,
+    trackHeight,
+    trackHeightActive,
+    thumbRadius,
+    thumbRadiusActive,
+    miniProgressHeight,
     spinnerStrokeWidth,
     spacing,
-  );
+    buttonPadding,
+    barPadding,
+    timeTextStyle,
+    titleTextStyle,
+    fadeDuration,
+    autoHideDelay,
+    curve,
+  ]);
 }

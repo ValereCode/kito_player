@@ -1,3 +1,6 @@
+import 'package:kito_player_example/fullscreen_page.dart';
+import 'package:kito_player_example/overlay_page.dart';
+import 'package:kito_player_example/progress_page.dart';
 import 'package:kito_player_example/sources_page.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -74,6 +77,12 @@ class _Demo {
 
 Widget _sourcesPage(BuildContext context) => const SourcesPage();
 
+Widget _overlayPage(BuildContext context) => const OverlayPage();
+
+Widget _progressPage(BuildContext context) => const ProgressPage();
+
+Widget _fullscreenPage(BuildContext context) => const FullscreenPage();
+
 /// Les fonctionnalités « Inclus en v1 » de doc/SPEC.md.
 const _demos = <_Demo>[
   _Demo(
@@ -86,6 +95,7 @@ const _demos = <_Demo>[
     icon: Icons.touch_app_outlined,
     title: 'Overlay de contrôles',
     detail: 'Style YouTube, auto-masqué et animé',
+    page: _overlayPage,
   ),
   _Demo(
     icon: Icons.swipe_outlined,
@@ -96,6 +106,7 @@ const _demos = <_Demo>[
     icon: Icons.linear_scale,
     title: 'Barre de progression',
     detail: 'Buffer, chapitres et vignettes d’aperçu',
+    page: _progressPage,
   ),
   _Demo(
     icon: Icons.tune,
@@ -106,6 +117,7 @@ const _demos = <_Demo>[
     icon: Icons.fullscreen,
     title: 'Plein écran',
     detail: 'Rotation, sortie par glissement vers le bas',
+    page: _fullscreenPage,
   ),
   _Demo(
     icon: Icons.closed_caption_outlined,
