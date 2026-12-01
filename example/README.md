@@ -1,6 +1,19 @@
 # kito_player_example
 
-Application de démonstration de [kito_player](../README.md). Chaque fonctionnalité du lecteur y aura son écran ; pour l'instant, l'accueil liste les démos à venir.
+Application de démonstration de [kito_player](../README.md). Chaque fonctionnalité du lecteur y a son écran ; celles qui ne sont pas encore écrites sont grisées et marquées « bientôt ».
+
+## Démos disponibles
+
+**Sources vidéo** : une vidéo par type de source. Chacune s'ouvre dans une page qui affiche le lecteur, son statut et ses derniers événements ; quitter puis rouvrir une vidéo la reprend là où on l'avait laissée.
+
+| Exemple | Ce qu'il montre |
+| --- | --- |
+| MP4 en réseau | Lecture progressive d'un fichier MP4 |
+| HLS en réseau | Flux adaptatif `.m3u8` |
+| MP4 avec en-têtes HTTP | `VideoSource.network(url, headers: …)` |
+| Asset de l'app | `VideoSource.asset('assets/butterfly.mp4')` |
+| Fichier local | `VideoSource.file(chemin)`, avec l'asset copié dans le stockage de l'app |
+| Erreur réseau | Une adresse injoignable : message localisé et bouton « Réessayer » |
 
 ## Prérequis
 
@@ -25,3 +38,8 @@ Pour seulement construire l'APK de debug :
 cd example
 flutter build apk --debug
 ```
+
+## Crédits des vidéos
+
+- `assets/butterfly.mp4` et le MP4 en réseau : vidéo de l'exemple du package [video_player](https://pub.dev/packages/video_player), © The Flutter Authors, licence BSD-3-Clause.
+- Flux HLS : *Big Buck Bunny*, © Blender Foundation, licence CC BY 3.0, servi par les flux de test publics de Mux.

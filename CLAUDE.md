@@ -29,13 +29,15 @@
 
 | But | Commande |
 | --- | --- |
-| Formater | `dart format .` |
+| Formater | `dart format lib test example/lib example/test` |
 | Analyser (racine et `example/`) | `flutter analyze` |
 | Tester sans les goldens | `flutter test --exclude-tags golden` |
 | Vérifier la publication | `dart pub publish --dry-run` |
 | Lancer l'app d'exemple | `cd example && flutter run` |
 
 Les tests golden portent le tag `golden` : leurs références sont générées et comparées sur la CI Linux, qui fait foi. En local, on les exclut.
+
+On formate les dossiers de sources plutôt que `.` : sous Windows, `dart format .` échoue dès qu'un build Android a créé `example/build/`, dont certains chemins dépassent 260 caractères. La CI Linux, sur un dépôt fraîchement cloné, garde `dart format --set-exit-if-changed .`.
 
 ## Skills
 

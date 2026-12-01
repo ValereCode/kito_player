@@ -170,7 +170,13 @@ Un seul objet, `KitoPlayerTheme`, porte toute l'apparence. Il est récupérable 
 
 Cinq jalons mènent à la 0.1.0 sur pub.dev. Claude Code s'arrête à chaque porte et attend ta validation avant de continuer.
 
-&#91;embedded content: feuille de route · 5 jalons, 5 portes\]
+| Jalon | Périmètre | Porte de validation |
+| --- | --- | --- |
+| J1 · Fondations | `KitoPlayerController`, `KitoPlayerValue` immuable, `VideoSource`, `PlayerEngine` + `VideoPlayerEngine`, `FakePlayerEngine` de test ; lecture réseau MP4/HLS, fichier et asset ; en-têtes HTTP ; erreurs typées ; `positionStore` pour la reprise ; flux `KitoPlayerEvent` ; widget `KitoPlayer` qui affiche la vidéo avec un overlay minimal temporaire | MP4 et HLS lus dans `example/` ; tests du contrôleur verts ; 20 cycles création/libération sans fuite ni timer en attente ; aucun import de `video_player` hors de `src/engine/` |
+| J2 · Overlay et barre de progression | Overlay auto-masqué, dégradés, lecture/pause animée, ±10 s ; barre avec buffer et drag ; temps ; plein écran avec rotation et mode immersif ; ligne de progression fine | 20 cycles sans fuite mémoire ; aucun rebuild global par tick de position |
+| J3 · Gestes | Double-tap cumulatif avec ondulation, appui long ×2, glissements luminosité/volume, recherche avec aperçu, pincer pour zoomer, sortie du plein écran par glissement | Tests de widgets des gestes ; gestes validés sur un vrai appareil |
+| J4 · Menus et médias | Bottom sheets qualité, vitesse, sous-titres ; parseurs SRT/WebVTT et rendu ; chapitres ; vignettes (sprite ou builder) ; écran de fin avec carte Suivant | Changer de qualité conserve position, vitesse et sous-titre |
+| J5 · Thème, l10n et publication 0.1.0 | 3 presets, `KitoPlayerTheme` complet, `KitoIcons`, FR/EN via `KitoPlayerStrings`, golden tests, dartdoc complète, README avec GIFs, CI | 160/160 pub points (dry-run) ; puis intégration dans une de tes apps |
 
 Les gestes (J3) viennent après l'overlay parce qu'ils réutilisent ses animations et son auto-masquage. Le J5 ne démarre que si les quatre portes précédentes sont passées sur un vrai téléphone Android d'entrée de gamme, pas seulement sur l'émulateur.
 

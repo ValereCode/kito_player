@@ -1,0 +1,172 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:kito_player/src/core/kito_player_exception.dart';
+import 'package:kito_player/src/core/video_source.dart';
+import 'package:kito_player/src/engine/player_engine.dart';
+import 'package:kito_player/src/engine/video_player_error_classifier.dart';
+import 'package:video_player/video_player.dart';
+
+/// The default [PlayerEngine], built on the `video_player` plugin: ExoPlayer
+/// on Android, AVPlayer on iOS.
+///
+/// `KitoPlayerController` uses it unless it is given another
+/// `engineFactory`, so you rarely create one yourself.
+///
+/// Like `video_player`, it pauses when the app goes to the background and
+/// resumes when it comes back.
+class VideoPlayerEngine extends PlayerEngine {
+  final ValueNotifier<PlayerEngineState> _state = ValueNotifier(
+    const PlayerEngineState(),
+  );
+
+  VideoPlayerController? _controller;
+  VideoSource? _source;
+  KitoPlayerException? _error;
+  String? _errorDescription;
+  bool _disposed = false;
+
+  @override
+  ValueListenable<PlayerEngineState> get state => _state;
+
+  @override
+  Future<void> open(VideoSource source) async {
+    if (_disposed || _source != null) {
+      throw StateError('A VideoPlayerEngine opens a single source, once.');
+    }
+    _source = source;
+    final VideoPlayerController controller;
+    try {
+      controller = _createController(source);
+    } on FormatException catch (error) {
+      throw _fail(
+        KitoSourceNotFoundException(
+          'Invalid video address: ${error.message}',
+          cause: error,
+        ),
+      );
+    }
+    _controller = controller;
+    controller.addListener(_onControllerChanged);
+    try {
+      await controller.initialize();
+    } on PlatformException catch (error) {
+      throw _fail(
+        classifyVideoPlayerError(error.message, source, cause: error),
+        description: error.message,
+      );
+    } on Exception catch (error) {
+      throw _fail(KitoPlaybackException('$error', cause: error));
+    }
+    _onControllerChanged();
+  }
+
+  @override
+  Future<void> play() async {
+    await _activeController?.play();
+  }
+
+  @override
+  Future<void> pause() async {
+    await _activeController?.pause();
+  }
+
+  @override
+  Future<void> seekTo(Duration position) async {
+    await _activeController?.seekTo(position);
+  }
+
+  @override
+  Future<void> setSpeed(double speed) async {
+    await _activeController?.setPlaybackSpeed(speed);
+  }
+
+  @override
+  Future<void> setVolume(double volume) async {
+    await _activeController?.setVolume(volume);
+  }
+
+  @override
+  Widget buildView(BuildContext context) {
+    final controller = _activeController;
+    return controller == null
+        ? const SizedBox.shrink()
+        : VideoPlayer(controller);
+  }
+
+  @override
+  Future<void> dispose() async {
+    if (_disposed) return;
+    _disposed = true;
+    final controller = _controller;
+    _controller = null;
+    controller?.removeListener(_onControllerChanged);
+    _state.dispose();
+    await controller?.dispose();
+  }
+
+  VideoPlayerController? get _activeController =>
+      _disposed ? null : _controller;
+
+  static VideoPlayerController _createController(VideoSource source) {
+    return switch (source) {
+      NetworkVideoSource(:final url, :final headers) =>
+        VideoPlayerController.networkUrl(Uri.parse(url), httpHeaders: headers),
+      FileVideoSource(:final path) => VideoPlayerController.file(File(path)),
+      AssetVideoSource(:final name, :final package) =>
+        VideoPlayerController.asset(name, package: package),
+    };
+  }
+
+  KitoPlayerException _fail(KitoPlayerException error, {String? description}) {
+    _error = error;
+    _errorDescription = description;
+    _publish(_state.value.copyWith(error: error));
+    return error;
+  }
+
+  void _onControllerChanged() {
+    final controller = _activeController;
+    final source = _source;
+    if (controller == null || source == null) return;
+    final value = controller.value;
+    _publish(
+      PlayerEngineState(
+        isInitialized: value.isInitialized,
+        isPlaying: value.isPlaying,
+        isBuffering: value.isBuffering,
+        isCompleted: value.isCompleted,
+        position: value.position,
+        duration: value.duration,
+        buffered: _bufferedEnd(value.buffered, value.position),
+        size: value.size,
+        speed: value.playbackSpeed,
+        volume: value.volume,
+        error: _errorFor(value.errorDescription, source),
+      ),
+    );
+  }
+
+  /// Classifies each new error description once, so that the reported error
+  /// keeps its identity while `video_player` repeats it.
+  KitoPlayerException? _errorFor(String? description, VideoSource source) {
+    if (description == null || description == _errorDescription) {
+      return _error;
+    }
+    _errorDescription = description;
+    return _error = classifyVideoPlayerError(description, source);
+  }
+
+  void _publish(PlayerEngineState state) {
+    if (!_disposed) _state.value = state;
+  }
+
+  static Duration _bufferedEnd(List<DurationRange> ranges, Duration position) {
+    for (final range in ranges) {
+      if (range.start <= position && position <= range.end) return range.end;
+    }
+    return position;
+  }
+}

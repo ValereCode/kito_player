@@ -1,12 +1,30 @@
 import 'package:flutter_test/flutter_test.dart';
-// La bibliothèque publique n'exporte encore rien (J0) : l'analyseur signale
-// donc tout import comme inutilisé. L'import différé vérifie qu'elle se
-// charge ; retirer cet ignore dès qu'elle exporte un symbole (J1).
-// ignore: unused_import
-import 'package:kito_player/kito_player.dart' deferred as kito_player;
+import 'package:kito_player/kito_player.dart';
 
 void main() {
-  test('la bibliothèque publique se charge', () async {
-    await expectLater(kito_player.loadLibrary(), completes);
+  test('la bibliothèque publique exporte l’API du lecteur', () {
+    // Chaque type est référencé : la compilation échoue s'il n'est plus
+    // exporté par lib/kito_player.dart.
+    const exported = <Type>[
+      KitoPlayer,
+      KitoPlayerController,
+      KitoPlayerValue,
+      KitoPlayerStatus,
+      KitoPlayerConfig,
+      KitoPlayerEvent,
+      KitoPlayerException,
+      KitoPositionStore,
+      KitoMemoryPositionStore,
+      VideoSource,
+      PlayerEngine,
+      PlayerEngineState,
+      VideoPlayerEngine,
+      KitoPlayerTheme,
+      KitoPlayerStrings,
+      KitoPlayerScope,
+      KitoVideoView,
+    ];
+
+    expect(exported.toSet(), hasLength(17));
   });
 }

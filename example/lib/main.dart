@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:kito_player_example/sources_page.dart';
 
 void main() => runApp(const KitoPlayerExampleApp());
 
 /// Application de démonstration de kito_player.
 class KitoPlayerExampleApp extends StatelessWidget {
   /// Crée l'application de démonstration.
-  const KitoPlayerExampleApp({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -23,11 +24,10 @@ class KitoPlayerExampleApp extends StatelessWidget {
 
 /// Écran d'accueil : une ligne par fonctionnalité de la v1.
 ///
-/// Les démos ne sont pas encore écrites : chaque ligne est grisée et marquée
-/// « bientôt ».
+/// Les démos pas encore écrites sont grisées et marquées « bientôt ».
 class DemoListPage extends StatelessWidget {
   /// Crée l'écran d'accueil.
-  const DemoListPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -37,11 +37,18 @@ class DemoListPage extends StatelessWidget {
         children: [
           for (final demo in _demos)
             ListTile(
-              enabled: false,
+              enabled: demo.page != null,
               leading: Icon(demo.icon),
               title: Text(demo.title),
               subtitle: Text(demo.detail),
-              trailing: const Text('bientôt'),
+              trailing: demo.page == null
+                  ? const Text('bientôt')
+                  : const Icon(Icons.chevron_right),
+              onTap: demo.page == null
+                  ? null
+                  : () =>
+                        Navigator.of(context)
+                            .push(MaterialPageRoute<void>(builder: demo.page!)),
             ),
         ],
       ),
@@ -50,12 +57,22 @@ class DemoListPage extends StatelessWidget {
 }
 
 class _Demo {
-  const _Demo({required this.icon, required this.title, required this.detail});
+  const new({
+    required this.icon,
+    required this.title,
+    required this.detail,
+    this.page,
+  });
 
   final IconData icon;
   final String title;
   final String detail;
+
+  /// Écran de la démo, ou `null` tant qu'elle n'existe pas.
+  final WidgetBuilder? page;
 }
+
+Widget _sourcesPage(BuildContext context) => const SourcesPage();
 
 /// Les fonctionnalités « Inclus en v1 » de doc/SPEC.md.
 const _demos = <_Demo>[
@@ -63,6 +80,7 @@ const _demos = <_Demo>[
     icon: Icons.play_circle_outline,
     title: 'Sources vidéo',
     detail: 'Réseau (MP4, HLS), fichier local et asset',
+    page: _sourcesPage,
   ),
   _Demo(
     icon: Icons.touch_app_outlined,
