@@ -28,6 +28,10 @@ class KitoPlayerStrings {
     this.seekBar = 'Video progress',
     this.enterFullscreen = 'Full screen',
     this.exitFullscreen = 'Exit full screen',
+    this.seekSeconds = _seekSeconds,
+    this.speedValue = _speedValue,
+    this.zoomToFill = 'Zoomed to fill',
+    this.zoomToFit = 'Original',
     this.networkError = 'Unable to load the video. Check your connection.',
     this.sourceNotFoundError = 'This video is unavailable.',
     this.unsupportedFormatError =
@@ -39,6 +43,16 @@ class KitoPlayerStrings {
   /// `KitoPlayerScope` (set by `KitoPlayer.strings`), else the defaults.
   factory of(BuildContext context) =>
       KitoPlayerScope.maybeOf(context)?.strings ?? const KitoPlayerStrings();
+
+  static String _seekSeconds(int seconds) =>
+      seconds < 0 ? '−${-seconds} s' : '+$seconds s';
+
+  static String _speedValue(double speed) {
+    final value = speed == speed.roundToDouble()
+        ? speed.round().toString()
+        : speed.toString();
+    return '${value}x';
+  }
 
   /// Label of the play button.
   final String play;
@@ -69,6 +83,20 @@ class KitoPlayerStrings {
 
   /// Label of the button that leaves full screen.
   final String exitFullscreen;
+
+  /// How far double taps moved playback, from the seconds skipped, negative
+  /// backward. Shown beside the ripple: `+10 s`, `−20 s`…
+  final String Function(int seconds) seekSeconds;
+
+  /// A playback speed, as shown while the video is long pressed: `2x`,
+  /// `1.5x`…
+  final String Function(double speed) speedValue;
+
+  /// Shown when a pinch makes the video fill the screen.
+  final String zoomToFill;
+
+  /// Shown when a pinch makes the whole video fit the screen again.
+  final String zoomToFit;
 
   /// Message for a [KitoNetworkException].
   final String networkError;
@@ -103,6 +131,10 @@ class KitoPlayerStrings {
       other.seekBar == seekBar &&
       other.enterFullscreen == enterFullscreen &&
       other.exitFullscreen == exitFullscreen &&
+      other.seekSeconds == seekSeconds &&
+      other.speedValue == speedValue &&
+      other.zoomToFill == zoomToFill &&
+      other.zoomToFit == zoomToFit &&
       other.networkError == networkError &&
       other.sourceNotFoundError == sourceNotFoundError &&
       other.unsupportedFormatError == unsupportedFormatError &&
@@ -120,6 +152,10 @@ class KitoPlayerStrings {
     seekBar,
     enterFullscreen,
     exitFullscreen,
+    seekSeconds,
+    speedValue,
+    zoomToFill,
+    zoomToFit,
     networkError,
     sourceNotFoundError,
     unsupportedFormatError,

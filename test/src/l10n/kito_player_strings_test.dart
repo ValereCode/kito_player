@@ -2,6 +2,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kito_player/kito_player.dart';
 
+String _otherSeconds(int seconds) => '$seconds';
+
+String _otherSpeed(double speed) => '×$speed';
+
 void main() {
   const strings = KitoPlayerStrings();
 
@@ -16,6 +20,17 @@ void main() {
     expect(strings.seekBar, 'Video progress');
     expect(strings.enterFullscreen, 'Full screen');
     expect(strings.exitFullscreen, 'Exit full screen');
+    expect(strings.zoomToFill, 'Zoomed to fill');
+    expect(strings.zoomToFit, 'Original');
+  });
+
+  test('seekSeconds et speedValue mettent en forme les valeurs des gestes', () {
+    expect(strings.seekSeconds(10), '+10 s');
+    expect(strings.seekSeconds(30), '+30 s');
+    expect(strings.seekSeconds(-20), '−20 s');
+    expect(strings.speedValue(2), '2x');
+    expect(strings.speedValue(1.5), '1.5x');
+    expect(strings.speedValue(0.25), '0.25x');
   });
 
   test('errorMessage donne le message de chaque type d’erreur', () {
@@ -61,6 +76,10 @@ void main() {
       KitoPlayerStrings(seekBar: '-'),
       KitoPlayerStrings(enterFullscreen: '-'),
       KitoPlayerStrings(exitFullscreen: '-'),
+      KitoPlayerStrings(seekSeconds: _otherSeconds),
+      KitoPlayerStrings(speedValue: _otherSpeed),
+      KitoPlayerStrings(zoomToFill: '-'),
+      KitoPlayerStrings(zoomToFit: '-'),
       KitoPlayerStrings(networkError: '-'),
       KitoPlayerStrings(sourceNotFoundError: '-'),
       KitoPlayerStrings(unsupportedFormatError: '-'),

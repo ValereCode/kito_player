@@ -319,6 +319,67 @@ void main() {
     });
   });
 
+  group('gestes', () {
+    testWidgets('glisser vers le haut ouvre le plein écran ; vers le bas, la '
+        'vidéo suit le doigt puis le referme', (tester) async {
+      await tester.pumpApp(player());
+      await tester.pump();
+      final inline = tester.getRect(find.byType(KitoPlayer));
+
+      // En haut à gauche, loin des boutons.
+      var gesture = await tester.startGesture(
+        inline.topLeft + const Offset(40, 30),
+      );
+      await gesture.moveBy(const Offset(0, -20));
+      await gesture.moveBy(const Offset(0, -60));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(find.byType(KitoFullscreenPage), findsOneWidget);
+      expect(system.calls, contains('enterFullscreen(paysage)'));
+
+      final video = find.descendant(
+        of: find.byType(KitoFullscreenPage),
+        matching: find.byType(KitoVideoView),
+      );
+      final top = tester.getTopLeft(video).dy;
+      gesture = await tester.startGesture(const Offset(180, 100));
+      await gesture.moveBy(const Offset(0, 20));
+      await gesture.moveBy(const Offset(0, 200));
+      await tester.pump();
+      expect(tester.getTopLeft(video).dy, top + 200);
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(find.byType(KitoFullscreenPage), findsNothing);
+      expect(system.calls.last, 'exitFullscreen(0, edgeToEdge)');
+    });
+
+    testWidgets('en plein écran, la luminosité passe par les services du '
+        'lecteur et revient au système à la sortie', (tester) async {
+      await tester.pumpApp(player());
+      await tester.pump();
+      await tester.tap(find.byTooltip('Full screen'));
+      await tester.pumpAndSettle();
+
+      // Tiers gauche de l'écran, au-dessus des boutons du centre.
+      final gesture = await tester.startGesture(const Offset(40, 100));
+      await gesture.moveBy(const Offset(0, -20));
+      await tester.pump();
+      await gesture.moveBy(const Offset(0, -64));
+      await tester.pump();
+      await gesture.up();
+      await tester.pump();
+      // 64 px sur les 640 de l'écran : un dixième de la plage.
+      expect(system.brightnessLevel, closeTo(0.6, 1e-9));
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(KitoFullscreenPage), findsNothing);
+      expect(system.calls, contains('resetBrightness'));
+    });
+  });
+
   group('performance et cycle de vie', () {
     testWidgets('un tick de position ne reconstruit ni le lecteur, ni les '
         'commandes, ni la vidéo', (tester) async {
@@ -347,6 +408,7 @@ void main() {
             contains(KitoSeekButton),
             contains(KitoFullscreenButton),
             contains(KitoVideoView),
+            contains(KitoGestureLayer),
           ),
         ),
       );

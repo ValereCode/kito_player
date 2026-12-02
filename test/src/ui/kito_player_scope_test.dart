@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kito_player/kito_player.dart';
 
+import '../../helpers/fake_system_controls.dart';
+
 void main() {
   testWidgets('maybeOf trouve le scope le plus proche', (tester) async {
     const outer = KitoPlayerTheme(centerIconSize: 40);
@@ -70,5 +72,49 @@ void main() {
       ),
       isTrue,
     );
+    expect(
+      scope.updateShouldNotify(
+        KitoPlayerScope(
+          theme: theme,
+          strings: strings,
+          systemControls: FakeSystemControls(),
+          child: child,
+        ),
+      ),
+      isTrue,
+    );
+  });
+
+  testWidgets('systemControlsOf donne ceux du scope, sinon la plateforme', (
+    tester,
+  ) async {
+    final fake = FakeSystemControls();
+    late KitoSystemControls outside;
+    late KitoSystemControls inside;
+
+    await tester.pumpWidget(
+      Column(
+        children: [
+          Builder(
+            builder: (context) {
+              outside = KitoPlayerScope.systemControlsOf(context);
+              return const SizedBox();
+            },
+          ),
+          KitoPlayerScope(
+            systemControls: fake,
+            child: Builder(
+              builder: (context) {
+                inside = KitoPlayerScope.systemControlsOf(context);
+                return const SizedBox();
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+
+    expect(outside, same(KitoSystemControls.platform));
+    expect(inside, same(fake));
   });
 }

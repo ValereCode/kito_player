@@ -584,6 +584,44 @@ void main() {
 
       expect(controller.value.isFullscreen, isFalse);
     });
+
+    test('zoomToFill et zoomToFit, une notification par changement', () async {
+      final controller = create();
+      await controller.initialize();
+      var notifications = 0;
+      controller
+        ..addListener(() => notifications++)
+        ..zoomToFill();
+      expect(controller.value.isZoomed, isTrue);
+      controller.zoomToFill();
+      expect(notifications, 1);
+
+      engines.last.emitPosition(const Duration(seconds: 3));
+      expect(controller.value.isZoomed, isTrue);
+
+      controller.zoomToFit();
+      expect(controller.value.isZoomed, isFalse);
+      expect(notifications, 3);
+    });
+
+    test('quitter le plein écran rend la vidéo entière', () {
+      final controller = create()
+        ..enterFullscreen()
+        ..zoomToFill()
+        ..exitFullscreen();
+      expect(controller.value.isZoomed, isFalse);
+
+      controller.enterFullscreen();
+      expect(controller.value.isZoomed, isFalse);
+    });
+
+    test('le zoom ne fait rien après dispose', () {
+      final controller = create()
+        ..dispose()
+        ..zoomToFill();
+
+      expect(controller.value.isZoomed, isFalse);
+    });
   });
 
   group('dispose', () {

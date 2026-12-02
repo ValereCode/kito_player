@@ -100,7 +100,8 @@ class KitoPlayer extends StatefulWidget {
   final KitoPlayerWidgetBuilder? errorBuilder;
 
   /// Replaces the controls shown over the loaded video, `KitoControls` by
-  /// default.
+  /// default. The gestures on the video come with `KitoControls`: add a
+  /// `KitoGestureLayer` under your own controls to keep them.
   final KitoPlayerWidgetBuilder? controlsBuilder;
 
   /// Buttons added to the top bar of the default controls.
@@ -109,8 +110,9 @@ class KitoPlayer extends StatefulWidget {
   /// Buttons added to the bottom bar of the default controls.
   final List<Widget> bottomBarActions;
 
-  /// Keeps the screen on and drives full screen. The default uses the
-  /// platform; replace it to customize full screen or in tests.
+  /// Keeps the screen on, drives full screen, and changes the brightness
+  /// and volume for the gestures. The default uses the platform; replace it
+  /// to customize these or in tests.
   final KitoSystemControls systemControls;
 
   @override
@@ -235,6 +237,7 @@ class _KitoPlayerState extends State<KitoPlayer> {
             controller: controller,
             theme: theme,
             strings: strings,
+            systemControls: widget.systemControls,
             loadingBuilder: widget.loadingBuilder,
             errorBuilder: widget.errorBuilder,
             controlsBuilder: widget.controlsBuilder,
@@ -283,6 +286,7 @@ class _KitoPlayerState extends State<KitoPlayer> {
     return KitoPlayerScope(
       theme: widget.theme ?? outer?.theme,
       strings: widget.strings ?? outer?.strings,
+      systemControls: widget.systemControls,
       child: KitoValueSelector<KitoPlayerValue, bool>(
         listenable: _controller,
         selector: (value) => value.isFullscreen,

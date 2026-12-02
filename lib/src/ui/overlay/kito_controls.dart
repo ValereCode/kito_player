@@ -4,6 +4,7 @@ import 'package:kito_player/src/core/kito_player_controller.dart';
 import 'package:kito_player/src/core/kito_player_value.dart';
 import 'package:kito_player/src/theme/kito_player_theme.dart';
 import 'package:kito_player/src/ui/fullscreen/kito_fullscreen_button.dart';
+import 'package:kito_player/src/ui/gestures/kito_gesture_layer.dart';
 import 'package:kito_player/src/ui/kito_value_selector.dart';
 import 'package:kito_player/src/ui/overlay/kito_play_button.dart';
 import 'package:kito_player/src/ui/overlay/kito_seek_button.dart';
@@ -22,6 +23,9 @@ import 'package:material_ui/material_ui.dart';
 /// visible while the video is paused. While hidden, a thin progress line
 /// remains (see `KitoPlayerConfig.showMiniProgress`). They never hide while
 /// a screen reader is on.
+///
+/// Under the buttons, a `KitoGestureLayer` handles the gestures on the
+/// video; the controls hide while a gesture shows its own feedback.
 ///
 /// Wrap them to add your own layer, with `KitoPlayer.controlsBuilder`:
 ///
@@ -135,6 +139,13 @@ class _KitoControlsState extends State<KitoControls> {
     _scheduleHide();
   }
 
+  /// A gesture shows its own feedback: get out of the way.
+  void _hide() {
+    _hideTimer?.cancel();
+    _hideTimer = null;
+    if (_visible && !_alwaysVisible) setState(() => _visible = false);
+  }
+
   void _onPointerDown(PointerDownEvent event) {
     if (_visible) _scheduleHide();
   }
@@ -155,50 +166,60 @@ class _KitoControlsState extends State<KitoControls> {
     final controller = widget.controller;
     return Listener(
       onPointerDown: _onPointerDown,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: _toggle,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            AnimatedOpacity(
-              opacity: _visible ? 1 : 0,
-              duration: theme.fadeDuration,
-              curve: theme.curve,
-              child: IgnorePointer(
-                ignoring: !_visible,
-                child: ExcludeSemantics(
-                  excluding: !_visible,
-                  // Hidden controls run no animation.
-                  child: TickerMode(
-                    enabled: _visible,
-                    child: _ControlsLayout(
-                      controller: controller,
-                      topBarActions: widget.topBarActions,
-                      bottomBarActions: widget.bottomBarActions,
-                      onDragStart: _onDragStart,
-                      onDragEnd: _onDragEnd,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Under everything else: the buttons keep their touches, and the
+          // rest of the video belongs to the gestures.
+          KitoGestureLayer(
+            controller: controller,
+            onTap: _toggle,
+            onGestureStart: _hide,
+          ),
+          if (!_visible)
+            IgnorePointer(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  KitoValueSelector<KitoPlayerValue, bool>(
+                    listenable: controller,
+                    selector: (value) =>
+                        value.status == KitoPlayerStatus.buffering,
+                    builder: (context, buffering) => buffering
+                        ? const Center(child: KitoLoadingIndicator())
+                        : const SizedBox.shrink(),
+                  ),
+                  if (controller.config.showMiniProgress)
+                    Align(
+                      alignment: Alignment.bottomCenter,
+                      child: KitoMiniProgressBar(controller: controller),
                     ),
+                ],
+              ),
+            ),
+          AnimatedOpacity(
+            opacity: _visible ? 1 : 0,
+            duration: theme.fadeDuration,
+            curve: theme.curve,
+            child: IgnorePointer(
+              ignoring: !_visible,
+              child: ExcludeSemantics(
+                excluding: !_visible,
+                // Hidden controls run no animation.
+                child: TickerMode(
+                  enabled: _visible,
+                  child: _ControlsLayout(
+                    controller: controller,
+                    topBarActions: widget.topBarActions,
+                    bottomBarActions: widget.bottomBarActions,
+                    onDragStart: _onDragStart,
+                    onDragEnd: _onDragEnd,
                   ),
                 ),
               ),
             ),
-            if (!_visible) ...[
-              KitoValueSelector<KitoPlayerValue, bool>(
-                listenable: controller,
-                selector: (value) => value.status == KitoPlayerStatus.buffering,
-                builder: (context, buffering) => buffering
-                    ? const Center(child: KitoLoadingIndicator())
-                    : const SizedBox.shrink(),
-              ),
-              if (controller.config.showMiniProgress)
-                Align(
-                  alignment: Alignment.bottomCenter,
-                  child: KitoMiniProgressBar(controller: controller),
-                ),
-            ],
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -236,11 +257,13 @@ class _ControlsLayout extends StatelessWidget {
                   Expanded(
                     child: title == null
                         ? const SizedBox.shrink()
-                        : Text(
-                            title,
-                            style: theme.titleTextStyle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                        : IgnorePointer(
+                            child: Text(
+                              title,
+                              style: theme.titleTextStyle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                   ),
                   ...topBarActions,
@@ -276,7 +299,7 @@ class _ControlsLayout extends StatelessWidget {
             padding: theme.barPadding,
             child: Row(
               children: [
-                KitoTimeLabel(controller: controller),
+                IgnorePointer(child: KitoTimeLabel(controller: controller)),
                 const Spacer(),
                 ...bottomBarActions,
                 KitoFullscreenButton(controller: controller),
@@ -296,27 +319,37 @@ class _ControlsLayout extends StatelessWidget {
         theme.centerIconSize +
         theme.buttonPadding.vertical +
         2 * kMinInteractiveDimension;
-    return DecoratedBox(
-      decoration: BoxDecoration(gradient: theme.scrimGradient),
-      child: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            if (!constraints.hasBoundedHeight ||
-                constraints.maxHeight >= minHeight) {
-              return layout;
-            }
-            // In a small player, scale the controls down rather than
-            // letting them overflow.
-            return FittedBox(
-              child: SizedBox(
-                width: constraints.maxWidth * minHeight / constraints.maxHeight,
-                height: minHeight,
-                child: layout,
-              ),
-            );
-          },
+    // Only the buttons and the bar take touches: the gradient and the texts
+    // let them through to the gestures below.
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(gradient: theme.scrimGradient),
+          ),
         ),
-      ),
+        SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              if (!constraints.hasBoundedHeight ||
+                  constraints.maxHeight >= minHeight) {
+                return layout;
+              }
+              // In a small player, scale the controls down rather than
+              // letting them overflow.
+              return FittedBox(
+                child: SizedBox(
+                  width:
+                      constraints.maxWidth * minHeight / constraints.maxHeight,
+                  height: minHeight,
+                  child: layout,
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }

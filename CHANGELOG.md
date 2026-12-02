@@ -1,5 +1,16 @@
 ## Non publié
 
+- J3 · Gestes, par la nouvelle pièce publique `KitoGestureLayer`, placée sous les boutons de `KitoControls` :
+  - Double-tap à gauche ou à droite : −/+ `seekStep`, cumulable (20 s, 30 s…) pendant `KitoPlayerConfig.doubleTapWindow` (600 ms), avec ondulation en demi-cercle, trois chevrons en cascade et « +10 s ». Un tap simple attend `kDoubleTapTimeout` pour ne jamais être confondu avec un double-tap.
+  - Appui long pendant la lecture : vitesse `longPressSpeed` (×2) tant que le doigt reste posé, pastille « 2x » et retour haptique.
+  - Glisser horizontal : recherche avec le temps cible et l'écart (« +0:45 »), sur `dragSeekRange` (90 s) pour toute la largeur ; le seek part au relâchement.
+  - Glisser vertical sur le tiers gauche : luminosité, sur le tiers droit : volume, avec une jauge ; en plein écran seulement, sauf `volumeBrightnessInline`. La luminosité revient au réglage système en quittant le plein écran.
+  - Glisser vers le haut : plein écran ; vers le bas en plein écran : la vidéo suit le doigt, puis sort ou revient selon `swipeFullscreenThreshold` (`swipeToToggleFullscreen`).
+  - Pincer en plein écran : la vidéo remplit l'écran ou y tient entière, avec un toast ; `zoomToFill()` et `zoomToFit()` sur le contrôleur, `KitoPlayerValue.isZoomed`, remis à zéro en quittant le plein écran.
+  - Les glissements démarrent au-delà de `dragStartDistance` (12 px) ; `enableGestures: false` ne garde que le tap.
+  - `KitoSystemControls` gère aussi la luminosité, le volume (sans panneau système) et le retour haptique, et `KitoPlayerScope` le transmet aux pièces.
+  - `KitoPlayerTheme` : `rippleColor`, `gaugeLength`, `gaugeThickness`, `gestureLabelStyle` et `toastDuration`. `KitoPlayerStrings` : `seekSeconds`, `speedValue`, `zoomToFill` et `zoomToFit`.
+  - Le dégradé, le titre et le temps des commandes laissent passer les touchers vers les gestes.
 - J2 · Overlay et barre de progression :
   - Commandes par défaut `KitoControls` : dégradés noirs, auto-masquage après 3 s de lecture (jamais en pause ni avec un lecteur d'écran), toucher pour afficher ou masquer, ligne de progression fine quand elles sont masquées.
   - Pièces publiques pour recomposer son propre lecteur : `KitoPlayButton` (icône lecture/pause animée, spinner pendant l'attente, « Revoir » à la fin), `KitoSeekButton` (±10 s), `KitoSeekBar` (buffer, glisser avec seek au relâchement, curseur accessible), `KitoTimeLabel`, `KitoMiniProgressBar`, `KitoFullscreenButton`, `KitoLoadingIndicator` et `KitoErrorView`.

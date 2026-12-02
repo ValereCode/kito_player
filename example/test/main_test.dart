@@ -21,7 +21,7 @@ void main() {
     const demos = [
       ('Sources vidéo', true),
       ('Overlay de contrôles', true),
-      ('Gestes', false),
+      ('Gestes', true),
       ('Barre de progression', true),
       ('Menus', false),
       ('Plein écran', true),

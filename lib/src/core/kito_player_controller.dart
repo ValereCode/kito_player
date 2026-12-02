@@ -211,6 +211,14 @@ class KitoPlayerController extends ChangeNotifier
   /// Enters full screen, or leaves it.
   void toggleFullscreen() => _setFullscreen(fullscreen: !_value.isFullscreen);
 
+  /// Makes the video fill the player, cropping its edges. Pinching out in
+  /// full screen does the same.
+  void zoomToFill() => _setZoomed(zoomed: true);
+
+  /// Makes the whole video fit inside the player again. Leaving full screen
+  /// does the same.
+  void zoomToFit() => _setZoomed(zoomed: false);
+
   /// Loads the video again after an error, at the last known position, and
   /// resumes playback if it was playing. Does nothing in any other status.
   Future<void> retry() {
@@ -286,7 +294,19 @@ class KitoPlayerController extends ChangeNotifier
     _logger.log(
       () => fullscreen ? 'Entering full screen' : 'Leaving full screen',
     );
-    _setValue(_value.copyWith(isFullscreen: fullscreen));
+    // Zooming only makes sense full screen: leaving it fits the video again.
+    _setValue(
+      _value.copyWith(
+        isFullscreen: fullscreen,
+        isZoomed: fullscreen && _value.isZoomed,
+      ),
+    );
+  }
+
+  void _setZoomed({required bool zoomed}) {
+    if (_disposed || zoomed == _value.isZoomed) return;
+    _logger.log(() => zoomed ? 'Zoomed to fill' : 'Zoomed to fit');
+    _setValue(_value.copyWith(isZoomed: zoomed));
   }
 
   bool _isCurrent(PlayerEngine engine) =>
@@ -331,6 +351,7 @@ class KitoPlayerController extends ChangeNotifier
       size: current ? state.size : _value.size,
       error: _error,
       isFullscreen: _value.isFullscreen,
+      isZoomed: _value.isZoomed,
     );
     if (next == _value) return;
     _value = next;

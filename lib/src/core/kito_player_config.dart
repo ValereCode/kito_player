@@ -25,6 +25,15 @@ class KitoPlayerConfig {
     this.keepScreenOn = true,
     this.orientationsAfterFullscreen = const <DeviceOrientation>[],
     this.systemUiModeAfterFullscreen = SystemUiMode.edgeToEdge,
+    this.enableGestures = true,
+    this.doubleTapWindow = const Duration(milliseconds: 600),
+    this.longPressSpeed = 2,
+    this.dragStartDistance = 12,
+    this.dragSeekRange = const Duration(seconds: 90),
+    this.volumeBrightnessInline = false,
+    this.swipeToToggleFullscreen = true,
+    this.swipeFullscreenThreshold = 0.2,
+    this.pinchToZoom = true,
     this.debugLogs = false,
   });
 
@@ -47,7 +56,8 @@ class KitoPlayerConfig {
   /// disposed.
   final Duration positionSaveInterval;
 
-  /// How far the backward and forward buttons move playback.
+  /// How far the backward and forward buttons, and each double tap, move
+  /// playback.
   final Duration seekStep;
 
   /// Shows a thin progress line at the bottom of the video while the
@@ -64,6 +74,42 @@ class KitoPlayerConfig {
   /// System UI mode restored after leaving full screen.
   final SystemUiMode systemUiModeAfterFullscreen;
 
+  /// Turns on the gestures on the video: double tap, long press, swipes and
+  /// pinch. A single tap shows or hides the controls either way.
+  final bool enableGestures;
+
+  /// After a double tap, each tap on the same side within this window adds
+  /// another [seekStep]: 10 s, 20 s, 30 s…
+  final Duration doubleTapWindow;
+
+  /// Playback speed while the video is long pressed.
+  final double longPressSpeed;
+
+  /// How far a finger must move on the video, in logical pixels, before a
+  /// swipe starts. A swipe more horizontal than vertical seeks.
+  final double dragStartDistance;
+
+  /// How far a horizontal swipe across the whole width of the video moves
+  /// playback.
+  final Duration dragSeekRange;
+
+  /// Turns on the brightness and volume swipes outside full screen too. In
+  /// full screen, swiping up or down on the left side changes the
+  /// brightness, on the right side the volume.
+  final bool volumeBrightnessInline;
+
+  /// Swiping up on the video enters full screen; swiping down in full screen
+  /// leaves it, the video following the finger.
+  final bool swipeToToggleFullscreen;
+
+  /// Share of the player's height a vertical swipe must cover to enter or
+  /// leave full screen. A shorter swipe puts the video back in place.
+  final double swipeFullscreenThreshold;
+
+  /// In full screen, pinching switches the video between fitting the screen
+  /// and filling it.
+  final bool pinchToZoom;
+
   /// Writes diagnostic logs (loading, status changes, errors) to the debug
   /// console.
   final bool debugLogs;
@@ -79,6 +125,15 @@ class KitoPlayerConfig {
     bool? keepScreenOn,
     List<DeviceOrientation>? orientationsAfterFullscreen,
     SystemUiMode? systemUiModeAfterFullscreen,
+    bool? enableGestures,
+    Duration? doubleTapWindow,
+    double? longPressSpeed,
+    double? dragStartDistance,
+    Duration? dragSeekRange,
+    bool? volumeBrightnessInline,
+    bool? swipeToToggleFullscreen,
+    double? swipeFullscreenThreshold,
+    bool? pinchToZoom,
     bool? debugLogs,
   }) {
     return KitoPlayerConfig(
@@ -93,6 +148,18 @@ class KitoPlayerConfig {
           orientationsAfterFullscreen ?? this.orientationsAfterFullscreen,
       systemUiModeAfterFullscreen:
           systemUiModeAfterFullscreen ?? this.systemUiModeAfterFullscreen,
+      enableGestures: enableGestures ?? this.enableGestures,
+      doubleTapWindow: doubleTapWindow ?? this.doubleTapWindow,
+      longPressSpeed: longPressSpeed ?? this.longPressSpeed,
+      dragStartDistance: dragStartDistance ?? this.dragStartDistance,
+      dragSeekRange: dragSeekRange ?? this.dragSeekRange,
+      volumeBrightnessInline:
+          volumeBrightnessInline ?? this.volumeBrightnessInline,
+      swipeToToggleFullscreen:
+          swipeToToggleFullscreen ?? this.swipeToToggleFullscreen,
+      swipeFullscreenThreshold:
+          swipeFullscreenThreshold ?? this.swipeFullscreenThreshold,
+      pinchToZoom: pinchToZoom ?? this.pinchToZoom,
       debugLogs: debugLogs ?? this.debugLogs,
     );
   }
@@ -112,10 +179,19 @@ class KitoPlayerConfig {
         orientationsAfterFullscreen,
       ) &&
       other.systemUiModeAfterFullscreen == systemUiModeAfterFullscreen &&
+      other.enableGestures == enableGestures &&
+      other.doubleTapWindow == doubleTapWindow &&
+      other.longPressSpeed == longPressSpeed &&
+      other.dragStartDistance == dragStartDistance &&
+      other.dragSeekRange == dragSeekRange &&
+      other.volumeBrightnessInline == volumeBrightnessInline &&
+      other.swipeToToggleFullscreen == swipeToToggleFullscreen &&
+      other.swipeFullscreenThreshold == swipeFullscreenThreshold &&
+      other.pinchToZoom == pinchToZoom &&
       other.debugLogs == debugLogs;
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     autoPlay,
     startAt,
     aspectRatio,
@@ -125,6 +201,15 @@ class KitoPlayerConfig {
     keepScreenOn,
     Object.hashAll(orientationsAfterFullscreen),
     systemUiModeAfterFullscreen,
+    enableGestures,
+    doubleTapWindow,
+    longPressSpeed,
+    dragStartDistance,
+    dragSeekRange,
+    volumeBrightnessInline,
+    swipeToToggleFullscreen,
+    swipeFullscreenThreshold,
+    pinchToZoom,
     debugLogs,
-  );
+  ]);
 }

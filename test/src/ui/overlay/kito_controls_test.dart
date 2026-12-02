@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kito_player/kito_player.dart';
 import 'package:material_ui/material_ui.dart';
@@ -64,13 +65,78 @@ void main() {
     await pumpControls(tester);
     final empty = controlsRect(tester).centerLeft + const Offset(20, 0);
 
+    // Un tap simple attend qu'aucun double-tap ne suive.
     await tester.tapAt(empty);
-    await tester.pump();
+    await tester.pump(kDoubleTapTimeout);
     expect(opacity(tester), 0);
 
     await tester.tapAt(empty);
-    await tester.pump();
+    await tester.pump(kDoubleTapTimeout);
     expect(opacity(tester), 1);
+  });
+
+  testWidgets('un geste sur la vidéo les masque', (tester) async {
+    final controller = await pumpControls(tester);
+    final empty = controlsRect(tester).centerRight - const Offset(20, 0);
+
+    await tester.tapAt(empty);
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tapAt(empty);
+    await tester.pump();
+
+    expect(opacity(tester), 0);
+    expect(controller.value.position, const Duration(seconds: 10));
+  });
+
+  testWidgets('avec un lecteur d’écran, un geste ne les masque pas', (
+    tester,
+  ) async {
+    await pumpControls(
+      tester,
+      wrap: (controls) => Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(accessibleNavigation: true),
+          child: controls,
+        ),
+      ),
+    );
+    final empty = controlsRect(tester).centerRight - const Offset(20, 0);
+
+    await tester.tapAt(empty);
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tapAt(empty);
+    await tester.pump();
+
+    expect(opacity(tester), 1);
+  });
+
+  testWidgets('le dégradé et les textes laissent passer les touchers', (
+    tester,
+  ) async {
+    await pumpControls(
+      tester,
+      source: const VideoSource.network(
+        'https://example.com/video.mp4',
+        title: 'Épisode 1',
+      ),
+    );
+
+    final title = tester.getCenter(find.text('Épisode 1'));
+    final time = tester.getCenter(find.byType(KitoTimeLabel));
+
+    // Contrôles visibles : le titre transmet le tap aux gestes, qui les
+    // masquent.
+    await tester.tapAt(title);
+    await tester.pump(kDoubleTapTimeout);
+    expect(opacity(tester), 0);
+    await tester.tapAt(title);
+    await tester.pump(kDoubleTapTimeout);
+    expect(opacity(tester), 1);
+
+    // De nouveau visibles : le temps fait de même.
+    await tester.tapAt(time);
+    await tester.pump(kDoubleTapTimeout);
+    expect(opacity(tester), 0);
   });
 
   testWidgets('toucher un bouton relance le délai sans les masquer', (

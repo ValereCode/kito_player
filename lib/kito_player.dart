@@ -19,6 +19,7 @@ export 'package:kito_player/src/engine/video_player_engine.dart';
 export 'package:kito_player/src/l10n/kito_player_strings.dart';
 export 'package:kito_player/src/theme/kito_player_theme.dart';
 export 'package:kito_player/src/ui/fullscreen/kito_fullscreen_button.dart';
+export 'package:kito_player/src/ui/gestures/kito_gesture_layer.dart';
 export 'package:kito_player/src/ui/kito_player.dart';
 export 'package:kito_player/src/ui/kito_player_scope.dart';
 export 'package:kito_player/src/ui/kito_video_view.dart';

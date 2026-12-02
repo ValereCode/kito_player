@@ -49,6 +49,7 @@ class KitoPlayerValue {
     this.size = Size.zero,
     this.error,
     this.isFullscreen = false,
+    this.isZoomed = false,
   });
 
   /// Lifecycle status of the player.
@@ -77,6 +78,10 @@ class KitoPlayerValue {
 
   /// Whether the player is shown full screen.
   final bool isFullscreen;
+
+  /// Whether the video fills the player, cropping its edges, instead of
+  /// fitting inside it.
+  final bool isZoomed;
 
   /// Whether the video is loaded and can be played or sought.
   bool get isInitialized => switch (status) {
@@ -115,6 +120,7 @@ class KitoPlayerValue {
     KitoPlayerException? error,
     bool clearError = false,
     bool? isFullscreen,
+    bool? isZoomed,
   }) {
     return KitoPlayerValue(
       status: status ?? this.status,
@@ -126,6 +132,7 @@ class KitoPlayerValue {
       size: size ?? this.size,
       error: clearError ? null : error ?? this.error,
       isFullscreen: isFullscreen ?? this.isFullscreen,
+      isZoomed: isZoomed ?? this.isZoomed,
     );
   }
 
@@ -140,7 +147,8 @@ class KitoPlayerValue {
       other.volume == volume &&
       other.size == size &&
       other.error == error &&
-      other.isFullscreen == isFullscreen;
+      other.isFullscreen == isFullscreen &&
+      other.isZoomed == isZoomed;
 
   @override
   int get hashCode => Object.hash(
@@ -153,6 +161,7 @@ class KitoPlayerValue {
     size,
     error,
     isFullscreen,
+    isZoomed,
   );
 
   @override
@@ -160,5 +169,5 @@ class KitoPlayerValue {
       'KitoPlayerValue(status: ${status.name}, position: $position, '
       'duration: $duration, buffered: $buffered, speed: $speed, '
       'volume: $volume, size: $size, error: $error, '
-      'isFullscreen: $isFullscreen)';
+      'isFullscreen: $isFullscreen, isZoomed: $isZoomed)';
 }

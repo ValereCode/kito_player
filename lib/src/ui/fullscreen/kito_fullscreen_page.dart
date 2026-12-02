@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:kito_player/src/core/kito_player_controller.dart';
+import 'package:kito_player/src/core/kito_system_controls.dart';
 import 'package:kito_player/src/l10n/kito_player_strings.dart';
 import 'package:kito_player/src/theme/kito_player_theme.dart';
+import 'package:kito_player/src/ui/fullscreen/kito_fullscreen_drag.dart';
 import 'package:kito_player/src/ui/kito_player.dart';
 import 'package:kito_player/src/ui/kito_player_body.dart';
 import 'package:kito_player/src/ui/kito_player_scope.dart';
@@ -8,12 +12,17 @@ import 'package:material_ui/material_ui.dart';
 
 /// Page that a `KitoPlayer` opens for full screen: the same controller,
 /// filling the screen, with the player's theme, texts and builders.
-class KitoFullscreenPage extends StatelessWidget {
+///
+/// A swipe down moves the video with the finger: past
+/// `KitoPlayerConfig.swipeFullscreenThreshold`, it slides out and full
+/// screen closes; otherwise it goes back in place.
+class KitoFullscreenPage extends StatefulWidget {
   /// Creates the full-screen page of [controller].
   const new({
     required this.controller,
     required this.theme,
     required this.strings,
+    this.systemControls = KitoSystemControls.platform,
     this.loadingBuilder,
     this.errorBuilder,
     this.controlsBuilder,
@@ -31,6 +40,9 @@ class KitoFullscreenPage extends StatelessWidget {
   /// Texts of the player that opened the page.
   final KitoPlayerStrings strings;
 
+  /// Device services of the player that opened the page.
+  final KitoSystemControls systemControls;
+
   /// See `KitoPlayer.loadingBuilder`.
   final KitoPlayerWidgetBuilder? loadingBuilder;
 
@@ -47,19 +59,76 @@ class KitoFullscreenPage extends StatelessWidget {
   final List<Widget> bottomBarActions;
 
   @override
+  State<KitoFullscreenPage> createState() => _KitoFullscreenPageState();
+}
+
+class _KitoFullscreenPageState extends State<KitoFullscreenPage>
+    with SingleTickerProviderStateMixin
+    implements KitoFullscreenDrag {
+  late final AnimationController _offset = AnimationController.unbounded(
+    vsync: this,
+  );
+
+  @override
+  void dispose() {
+    _offset.dispose();
+    super.dispose();
+  }
+
+  @override
+  void update(double offset) {
+    _offset
+      ..stop()
+      ..value = offset;
+  }
+
+  @override
+  void end({required bool close}) {
+    final theme = widget.theme;
+    if (!close) {
+      _offset.animateTo(0, duration: theme.fadeDuration, curve: theme.curve);
+      return;
+    }
+    final height = MediaQuery.sizeOf(context).height;
+    final controller = widget.controller;
+    // Full screen closes once the video has left the screen. The future
+    // never completes if the animation stops first: when a new swipe
+    // catches the video, or when the page closes some other way.
+    unawaited(
+      _offset
+          .animateTo(height, duration: theme.fadeDuration, curve: theme.curve)
+          .then((_) {
+            if (mounted) controller.exitFullscreen();
+          }),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final theme = widget.theme;
     return KitoPlayerScope(
       theme: theme,
-      strings: strings,
-      child: ColoredBox(
-        color: theme.backgroundColor,
-        child: KitoPlayerBody(
-          controller: controller,
-          loadingBuilder: loadingBuilder,
-          errorBuilder: errorBuilder,
-          controlsBuilder: controlsBuilder,
-          topBarActions: topBarActions,
-          bottomBarActions: bottomBarActions,
+      strings: widget.strings,
+      systemControls: widget.systemControls,
+      child: KitoFullscreenDragScope(
+        drag: this,
+        child: ColoredBox(
+          color: theme.backgroundColor,
+          child: AnimatedBuilder(
+            animation: _offset,
+            builder: (context, child) => Transform.translate(
+              offset: Offset(0, _offset.value),
+              child: child,
+            ),
+            child: KitoPlayerBody(
+              controller: widget.controller,
+              loadingBuilder: widget.loadingBuilder,
+              errorBuilder: widget.errorBuilder,
+              controlsBuilder: widget.controlsBuilder,
+              topBarActions: widget.topBarActions,
+              bottomBarActions: widget.bottomBarActions,
+            ),
+          ),
         ),
       ),
     );

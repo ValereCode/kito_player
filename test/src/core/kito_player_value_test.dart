@@ -14,6 +14,7 @@ void main() {
     size: Size(1280, 720),
     error: error,
     isFullscreen: true,
+    isZoomed: true,
   );
 
   test('décrit par défaut un lecteur pas encore initialisé', () {
@@ -29,6 +30,7 @@ void main() {
     expect(value.error, isNull);
     expect(value.hasError, isFalse);
     expect(value.isFullscreen, isFalse);
+    expect(value.isZoomed, isFalse);
   });
 
   test('isInitialized vaut vrai dès que la vidéo est chargée', () {
@@ -77,6 +79,7 @@ void main() {
       size: full.size,
       error: full.error,
       isFullscreen: full.isFullscreen,
+      isZoomed: full.isZoomed,
     );
 
     expect(copy, full);
@@ -99,6 +102,7 @@ void main() {
       size: Size(1280, 720),
       error: error,
       isFullscreen: true,
+      isZoomed: true,
     );
     expect(copy, full);
     expect(copy.hashCode, full.hashCode);
@@ -113,14 +117,16 @@ void main() {
       full.copyWith(size: const Size(640, 360)),
       full.copyWith(clearError: true),
       full.copyWith(isFullscreen: false),
+      full.copyWith(isZoomed: false),
     ];
     for (final variant in variants) {
       expect(variant, isNot(full), reason: '$variant');
     }
   });
 
-  test('toString cite le statut et le plein écran', () {
+  test('toString cite le statut, le plein écran et le zoom', () {
     expect(full.toString(), contains('status: playing'));
     expect(full.toString(), contains('isFullscreen: true'));
+    expect(full.toString(), contains('isZoomed: true'));
   });
 }

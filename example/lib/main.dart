@@ -1,4 +1,5 @@
 import 'package:kito_player_example/fullscreen_page.dart';
+import 'package:kito_player_example/gestures_page.dart';
 import 'package:kito_player_example/overlay_page.dart';
 import 'package:kito_player_example/progress_page.dart';
 import 'package:kito_player_example/sources_page.dart';
@@ -79,6 +80,8 @@ Widget _sourcesPage(BuildContext context) => const SourcesPage();
 
 Widget _overlayPage(BuildContext context) => const OverlayPage();
 
+Widget _gesturesPage(BuildContext context) => const GesturesPage();
+
 Widget _progressPage(BuildContext context) => const ProgressPage();
 
 Widget _fullscreenPage(BuildContext context) => const FullscreenPage();
@@ -101,6 +104,7 @@ const _demos = <_Demo>[
     icon: Icons.swipe_outlined,
     title: 'Gestes',
     detail: 'Double-tap ±10 s, appui long ×2, luminosité, volume, recherche',
+    page: _gesturesPage,
   ),
   _Demo(
     icon: Icons.linear_scale,

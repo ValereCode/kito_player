@@ -34,8 +34,9 @@ void main() {
       KitoFullscreenButton,
       KitoLoadingIndicator,
       KitoErrorView,
+      KitoGestureLayer,
     ];
 
-    expect(exported.toSet(), hasLength(28));
+    expect(exported.toSet(), hasLength(29));
   });
 }

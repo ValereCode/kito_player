@@ -46,6 +46,7 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       ],
       stops: [0, 0.3, 0.6, 1],
     ),
+    this.rippleColor = const Color(0x33FFFFFF),
     this.iconSize = 24,
     this.centerIconSize = 48,
     this.seekIconSize = 32,
@@ -54,6 +55,8 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
     this.thumbRadius = 6,
     this.thumbRadiusActive = 9,
     this.miniProgressHeight = 2,
+    this.gaugeLength = 120,
+    this.gaugeThickness = 4,
     this.spinnerStrokeWidth = 3,
     this.spacing = 12,
     this.buttonPadding = const EdgeInsets.all(8),
@@ -68,8 +71,15 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       fontSize: 16,
       fontWeight: FontWeight.w500,
     ),
+    this.gestureLabelStyle = const TextStyle(
+      color: Color(0xFFFFFFFF),
+      fontSize: 14,
+      fontWeight: FontWeight.w600,
+      fontFeatures: [FontFeature.tabularFigures()],
+    ),
     this.fadeDuration = const Duration(milliseconds: 200),
     this.autoHideDelay = const Duration(seconds: 3),
+    this.toastDuration = const Duration(seconds: 1),
     this.curve = Curves.easeOutCubic,
   });
 
@@ -107,6 +117,9 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
   /// they stay readable without veiling the whole picture.
   final Gradient scrimGradient;
 
+  /// Color of the half-circle ripple shown on the side of a double tap.
+  final Color rippleColor;
+
   /// Size of the control icons.
   final double iconSize;
 
@@ -131,6 +144,12 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
   /// Height of the progress line shown while the controls are hidden.
   final double miniProgressHeight;
 
+  /// Length of the brightness and volume gauges.
+  final double gaugeLength;
+
+  /// Thickness of the brightness and volume gauges.
+  final double gaugeThickness;
+
   /// Width of the loading spinner's stroke.
   final double spinnerStrokeWidth;
 
@@ -150,12 +169,19 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
   /// Style of the video title in the top bar.
   final TextStyle titleTextStyle;
 
+  /// Style of the labels shown by gestures: seconds skipped, speed, target
+  /// time, zoom.
+  final TextStyle gestureLabelStyle;
+
   /// Duration of the controls' fade and of the progress bar's animations.
   final Duration fadeDuration;
 
   /// How long the controls stay visible during playback without a touch.
   /// They never hide while the video is paused.
   final Duration autoHideDelay;
+
+  /// How long a short message, such as the zoom mode, stays on screen.
+  final Duration toastDuration;
 
   /// Easing curve of the player's animations.
   final Curve curve;
@@ -170,6 +196,7 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
     Color? trackColor,
     Color? bufferColor,
     Gradient? scrimGradient,
+    Color? rippleColor,
     double? iconSize,
     double? centerIconSize,
     double? seekIconSize,
@@ -178,14 +205,18 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
     double? thumbRadius,
     double? thumbRadiusActive,
     double? miniProgressHeight,
+    double? gaugeLength,
+    double? gaugeThickness,
     double? spinnerStrokeWidth,
     double? spacing,
     EdgeInsetsGeometry? buttonPadding,
     EdgeInsetsGeometry? barPadding,
     TextStyle? timeTextStyle,
     TextStyle? titleTextStyle,
+    TextStyle? gestureLabelStyle,
     Duration? fadeDuration,
     Duration? autoHideDelay,
+    Duration? toastDuration,
     Curve? curve,
   }) {
     return KitoPlayerTheme(
@@ -197,6 +228,7 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       trackColor: trackColor ?? this.trackColor,
       bufferColor: bufferColor ?? this.bufferColor,
       scrimGradient: scrimGradient ?? this.scrimGradient,
+      rippleColor: rippleColor ?? this.rippleColor,
       iconSize: iconSize ?? this.iconSize,
       centerIconSize: centerIconSize ?? this.centerIconSize,
       seekIconSize: seekIconSize ?? this.seekIconSize,
@@ -205,14 +237,18 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       thumbRadius: thumbRadius ?? this.thumbRadius,
       thumbRadiusActive: thumbRadiusActive ?? this.thumbRadiusActive,
       miniProgressHeight: miniProgressHeight ?? this.miniProgressHeight,
+      gaugeLength: gaugeLength ?? this.gaugeLength,
+      gaugeThickness: gaugeThickness ?? this.gaugeThickness,
       spinnerStrokeWidth: spinnerStrokeWidth ?? this.spinnerStrokeWidth,
       spacing: spacing ?? this.spacing,
       buttonPadding: buttonPadding ?? this.buttonPadding,
       barPadding: barPadding ?? this.barPadding,
       timeTextStyle: timeTextStyle ?? this.timeTextStyle,
       titleTextStyle: titleTextStyle ?? this.titleTextStyle,
+      gestureLabelStyle: gestureLabelStyle ?? this.gestureLabelStyle,
       fadeDuration: fadeDuration ?? this.fadeDuration,
       autoHideDelay: autoHideDelay ?? this.autoHideDelay,
+      toastDuration: toastDuration ?? this.toastDuration,
       curve: curve ?? this.curve,
     );
   }
@@ -238,6 +274,7 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       scrimGradient:
           Gradient.lerp(scrimGradient, other.scrimGradient, t) ??
           other.scrimGradient,
+      rippleColor: color(rippleColor, other.rippleColor),
       iconSize: size(iconSize, other.iconSize),
       centerIconSize: size(centerIconSize, other.centerIconSize),
       seekIconSize: size(seekIconSize, other.seekIconSize),
@@ -246,6 +283,8 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       thumbRadius: size(thumbRadius, other.thumbRadius),
       thumbRadiusActive: size(thumbRadiusActive, other.thumbRadiusActive),
       miniProgressHeight: size(miniProgressHeight, other.miniProgressHeight),
+      gaugeLength: size(gaugeLength, other.gaugeLength),
+      gaugeThickness: size(gaugeThickness, other.gaugeThickness),
       spinnerStrokeWidth: size(spinnerStrokeWidth, other.spinnerStrokeWidth),
       spacing: size(spacing, other.spacing),
       buttonPadding:
@@ -260,8 +299,12 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       titleTextStyle:
           TextStyle.lerp(titleTextStyle, other.titleTextStyle, t) ??
           other.titleTextStyle,
+      gestureLabelStyle:
+          TextStyle.lerp(gestureLabelStyle, other.gestureLabelStyle, t) ??
+          other.gestureLabelStyle,
       fadeDuration: second ? other.fadeDuration : fadeDuration,
       autoHideDelay: second ? other.autoHideDelay : autoHideDelay,
+      toastDuration: second ? other.toastDuration : toastDuration,
       curve: second ? other.curve : curve,
     );
   }
@@ -277,6 +320,7 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       other.trackColor == trackColor &&
       other.bufferColor == bufferColor &&
       other.scrimGradient == scrimGradient &&
+      other.rippleColor == rippleColor &&
       other.iconSize == iconSize &&
       other.centerIconSize == centerIconSize &&
       other.seekIconSize == seekIconSize &&
@@ -285,14 +329,18 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       other.thumbRadius == thumbRadius &&
       other.thumbRadiusActive == thumbRadiusActive &&
       other.miniProgressHeight == miniProgressHeight &&
+      other.gaugeLength == gaugeLength &&
+      other.gaugeThickness == gaugeThickness &&
       other.spinnerStrokeWidth == spinnerStrokeWidth &&
       other.spacing == spacing &&
       other.buttonPadding == buttonPadding &&
       other.barPadding == barPadding &&
       other.timeTextStyle == timeTextStyle &&
       other.titleTextStyle == titleTextStyle &&
+      other.gestureLabelStyle == gestureLabelStyle &&
       other.fadeDuration == fadeDuration &&
       other.autoHideDelay == autoHideDelay &&
+      other.toastDuration == toastDuration &&
       other.curve == curve;
 
   @override
@@ -305,6 +353,7 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
     trackColor,
     bufferColor,
     scrimGradient,
+    rippleColor,
     iconSize,
     centerIconSize,
     seekIconSize,
@@ -313,14 +362,18 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
     thumbRadius,
     thumbRadiusActive,
     miniProgressHeight,
+    gaugeLength,
+    gaugeThickness,
     spinnerStrokeWidth,
     spacing,
     buttonPadding,
     barPadding,
     timeTextStyle,
     titleTextStyle,
+    gestureLabelStyle,
     fadeDuration,
     autoHideDelay,
+    toastDuration,
     curve,
   ]);
 }

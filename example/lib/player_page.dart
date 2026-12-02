@@ -10,6 +10,8 @@ const frenchStrings = KitoPlayerStrings(
   replay: 'Revoir',
   retry: 'Réessayer',
   loading: 'Chargement de la vidéo',
+  zoomToFill: 'Zoom pour remplir',
+  zoomToFit: 'Taille d’origine',
   networkError: 'Impossible de charger la vidéo. Vérifie ta connexion.',
   sourceNotFoundError: 'Cette vidéo est indisponible.',
   unsupportedFormatError:

@@ -79,6 +79,38 @@ void main() {
     expect(aspectRatioOf(tester), 4 / 3);
   });
 
+  testWidgets('zoomée, la vidéo grandit pour remplir la vue, puis revient', (
+    tester,
+  ) async {
+    final engines = FakeEngineFactory();
+    final controller = create(engines);
+    await controller.initialize();
+    await tester.pumpApp(
+      KitoVideoView(controller: controller),
+      size: const Size(300, 300),
+    );
+    double scale() =>
+        tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale;
+    expect(scale(), 1);
+
+    controller.zoomToFill();
+    await tester.pump();
+    // Une vidéo 16:9 dans un carré : elle grandit de 16/9 pour le remplir,
+    // et ce qui dépasse est rogné.
+    expect(scale(), closeTo(16 / 9, 1e-9));
+    expect(
+      find.ancestor(
+        of: find.byType(AnimatedScale),
+        matching: find.byType(ClipRect),
+      ),
+      findsOneWidget,
+    );
+
+    controller.zoomToFit();
+    await tester.pump();
+    expect(scale(), 1);
+  });
+
   testWidgets('ne reconstruit pas la vidéo à chaque tick de position', (
     tester,
   ) async {

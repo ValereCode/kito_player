@@ -13,6 +13,15 @@ void main() {
     keepScreenOn: false,
     orientationsAfterFullscreen: [DeviceOrientation.portraitUp],
     systemUiModeAfterFullscreen: SystemUiMode.manual,
+    enableGestures: false,
+    doubleTapWindow: Duration(seconds: 1),
+    longPressSpeed: 3,
+    dragStartDistance: 20,
+    dragSeekRange: Duration(minutes: 2),
+    volumeBrightnessInline: true,
+    swipeToToggleFullscreen: false,
+    swipeFullscreenThreshold: 0.5,
+    pinchToZoom: false,
     debugLogs: true,
   );
 
@@ -31,6 +40,20 @@ void main() {
     expect(config.debugLogs, isFalse);
   });
 
+  test('les gestes suivent par défaut les standards UI du lecteur', () {
+    const config = KitoPlayerConfig();
+
+    expect(config.enableGestures, isTrue);
+    expect(config.doubleTapWindow, const Duration(milliseconds: 600));
+    expect(config.longPressSpeed, 2);
+    expect(config.dragStartDistance, 12);
+    expect(config.dragSeekRange, const Duration(seconds: 90));
+    expect(config.volumeBrightnessInline, isFalse);
+    expect(config.swipeToToggleFullscreen, isTrue);
+    expect(config.swipeFullscreenThreshold, 0.2);
+    expect(config.pinchToZoom, isTrue);
+  });
+
   test('copyWith remplace chaque champ', () {
     final copy = const KitoPlayerConfig().copyWith(
       autoPlay: custom.autoPlay,
@@ -42,6 +65,15 @@ void main() {
       keepScreenOn: custom.keepScreenOn,
       orientationsAfterFullscreen: custom.orientationsAfterFullscreen,
       systemUiModeAfterFullscreen: custom.systemUiModeAfterFullscreen,
+      enableGestures: custom.enableGestures,
+      doubleTapWindow: custom.doubleTapWindow,
+      longPressSpeed: custom.longPressSpeed,
+      dragStartDistance: custom.dragStartDistance,
+      dragSeekRange: custom.dragSeekRange,
+      volumeBrightnessInline: custom.volumeBrightnessInline,
+      swipeToToggleFullscreen: custom.swipeToToggleFullscreen,
+      swipeFullscreenThreshold: custom.swipeFullscreenThreshold,
+      pinchToZoom: custom.pinchToZoom,
       debugLogs: custom.debugLogs,
     );
 
@@ -69,6 +101,15 @@ void main() {
       custom.copyWith(keepScreenOn: true),
       custom.copyWith(orientationsAfterFullscreen: const []),
       custom.copyWith(systemUiModeAfterFullscreen: SystemUiMode.edgeToEdge),
+      custom.copyWith(enableGestures: true),
+      custom.copyWith(doubleTapWindow: Duration.zero),
+      custom.copyWith(longPressSpeed: 2),
+      custom.copyWith(dragStartDistance: 12),
+      custom.copyWith(dragSeekRange: Duration.zero),
+      custom.copyWith(volumeBrightnessInline: false),
+      custom.copyWith(swipeToToggleFullscreen: true),
+      custom.copyWith(swipeFullscreenThreshold: 0.2),
+      custom.copyWith(pinchToZoom: true),
       custom.copyWith(debugLogs: false),
     ];
     for (final variant in variants) {

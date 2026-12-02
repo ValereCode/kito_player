@@ -14,6 +14,7 @@ void main() {
     scrimGradient: LinearGradient(
       colors: [Color(0x11000000), Color(0x22000000)],
     ),
+    rippleColor: Color(0x77777777),
     iconSize: 20,
     centerIconSize: 64,
     seekIconSize: 40,
@@ -22,14 +23,18 @@ void main() {
     thumbRadius: 5,
     thumbRadiusActive: 10,
     miniProgressHeight: 3,
+    gaugeLength: 160,
+    gaugeThickness: 6,
     spinnerStrokeWidth: 2,
     spacing: 8,
     buttonPadding: EdgeInsets.all(4),
     barPadding: EdgeInsets.all(2),
     timeTextStyle: TextStyle(fontSize: 11),
     titleTextStyle: TextStyle(fontSize: 18),
+    gestureLabelStyle: TextStyle(fontSize: 12),
     fadeDuration: Duration(milliseconds: 300),
     autoHideDelay: Duration(seconds: 5),
+    toastDuration: Duration(seconds: 2),
     curve: Curves.linear,
   );
 
@@ -52,6 +57,14 @@ void main() {
       theme.timeTextStyle.fontFeatures,
       contains(const FontFeature.tabularFigures()),
     );
+    expect(theme.rippleColor, const Color(0x33FFFFFF));
+    expect(theme.gaugeLength, 120);
+    expect(theme.gaugeThickness, 4);
+    expect(theme.toastDuration, const Duration(seconds: 1));
+    expect(
+      theme.gestureLabelStyle.fontFeatures,
+      contains(const FontFeature.tabularFigures()),
+    );
   });
 
   test('copyWith remplace chaque champ', () {
@@ -64,6 +77,7 @@ void main() {
       trackColor: custom.trackColor,
       bufferColor: custom.bufferColor,
       scrimGradient: custom.scrimGradient,
+      rippleColor: custom.rippleColor,
       iconSize: custom.iconSize,
       centerIconSize: custom.centerIconSize,
       seekIconSize: custom.seekIconSize,
@@ -72,14 +86,18 @@ void main() {
       thumbRadius: custom.thumbRadius,
       thumbRadiusActive: custom.thumbRadiusActive,
       miniProgressHeight: custom.miniProgressHeight,
+      gaugeLength: custom.gaugeLength,
+      gaugeThickness: custom.gaugeThickness,
       spinnerStrokeWidth: custom.spinnerStrokeWidth,
       spacing: custom.spacing,
       buttonPadding: custom.buttonPadding,
       barPadding: custom.barPadding,
       timeTextStyle: custom.timeTextStyle,
       titleTextStyle: custom.titleTextStyle,
+      gestureLabelStyle: custom.gestureLabelStyle,
       fadeDuration: custom.fadeDuration,
       autoHideDelay: custom.autoHideDelay,
+      toastDuration: custom.toastDuration,
       curve: custom.curve,
     );
 
@@ -100,6 +118,7 @@ void main() {
       custom.copyWith(
         scrimGradient: const LinearGradient(colors: [color, color]),
       ),
+      custom.copyWith(rippleColor: color),
       custom.copyWith(iconSize: 1),
       custom.copyWith(centerIconSize: 1),
       custom.copyWith(seekIconSize: 1),
@@ -108,14 +127,18 @@ void main() {
       custom.copyWith(thumbRadius: 1),
       custom.copyWith(thumbRadiusActive: 1),
       custom.copyWith(miniProgressHeight: 1),
+      custom.copyWith(gaugeLength: 1),
+      custom.copyWith(gaugeThickness: 1),
       custom.copyWith(spinnerStrokeWidth: 1),
       custom.copyWith(spacing: 1),
       custom.copyWith(buttonPadding: EdgeInsets.zero),
       custom.copyWith(barPadding: EdgeInsets.zero),
       custom.copyWith(timeTextStyle: const TextStyle(fontSize: 1)),
       custom.copyWith(titleTextStyle: const TextStyle(fontSize: 1)),
+      custom.copyWith(gestureLabelStyle: const TextStyle(fontSize: 1)),
       custom.copyWith(fadeDuration: Duration.zero),
       custom.copyWith(autoHideDelay: Duration.zero),
+      custom.copyWith(toastDuration: Duration.zero),
       custom.copyWith(curve: Curves.easeIn),
     ];
     for (final variant in variants) {
@@ -132,8 +155,13 @@ void main() {
     final middle = base.lerp(custom, 0.5);
     expect(middle.centerIconSize, 56);
     expect(middle.trackHeight, 3.5);
+    expect(middle.gaugeLength, 140);
+    expect(middle.gaugeThickness, 5);
+    expect(middle.gestureLabelStyle.fontSize, 13);
     expect(base.lerp(custom, 0.4).fadeDuration, base.fadeDuration);
+    expect(base.lerp(custom, 0.4).toastDuration, base.toastDuration);
     expect(middle.fadeDuration, custom.fadeDuration);
+    expect(middle.toastDuration, custom.toastDuration);
     expect(middle.curve, custom.curve);
   });
 
