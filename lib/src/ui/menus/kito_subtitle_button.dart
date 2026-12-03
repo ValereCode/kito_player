@@ -52,8 +52,8 @@ class _KitoSubtitleButtonState extends State<KitoSubtitleButton> {
           color: theme.iconColor,
           iconSize: theme.iconSize,
           padding: theme.buttonPadding,
-          icon: const Icon(Icons.closed_caption_off_outlined),
-          selectedIcon: const Icon(Icons.closed_caption),
+          icon: Icon(theme.icons.subtitlesOff),
+          selectedIcon: Icon(theme.icons.subtitlesOn),
         );
       },
     );

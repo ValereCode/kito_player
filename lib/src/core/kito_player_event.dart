@@ -32,6 +32,14 @@ sealed class KitoPlayerEvent {
 }
 
 /// Playback started, or went on after a pause.
+///
+/// ```dart
+/// controller.events.listen((event) {
+///   if (event case KitoPlayEvent(isFirstPlay: true, :final position)) {
+///     analytics.log('video_start', position.inSeconds);
+///   }
+/// });
+/// ```
 final class KitoPlayEvent extends KitoPlayerEvent {
   /// Creates a play event at [position].
   const new({required super.position, required this.isFirstPlay});
@@ -46,6 +54,14 @@ final class KitoPlayEvent extends KitoPlayerEvent {
 }
 
 /// The playback position was moved from [from] to [to].
+///
+/// ```dart
+/// controller.events.listen((event) {
+///   if (event case KitoSeekEvent(:final from, :final to)) {
+///     analytics.log('seek', (to - from).inSeconds);
+///   }
+/// });
+/// ```
 final class KitoSeekEvent extends KitoPlayerEvent {
   /// Creates a seek event from [from] to [to].
   const new({required this.from, required Duration to}) : super(position: to);
@@ -61,6 +77,12 @@ final class KitoSeekEvent extends KitoPlayerEvent {
 }
 
 /// Playback reached the end of the video.
+///
+/// ```dart
+/// controller.events.listen((event) {
+///   if (event is KitoCompletedEvent) analytics.log('video_complete');
+/// });
+/// ```
 final class KitoCompletedEvent extends KitoPlayerEvent {
   /// Creates a completion event at [position], the end of the video.
   const new({required super.position});
@@ -75,6 +97,14 @@ final class KitoCompletedEvent extends KitoPlayerEvent {
 /// holds the same [error]. After a failed quality change, playback goes on
 /// in the previous quality; after a [KitoSubtitleException], without
 /// subtitles.
+///
+/// ```dart
+/// controller.events.listen((event) {
+///   if (event case KitoErrorEvent(:final error)) {
+///     crashReporter.log(error.message, error.cause);
+///   }
+/// });
+/// ```
 final class KitoErrorEvent extends KitoPlayerEvent {
   /// Creates an error event for [error], at the last known [position].
   const new({required super.position, required this.error});
@@ -87,6 +117,14 @@ final class KitoErrorEvent extends KitoPlayerEvent {
 }
 
 /// The user, or your code, switched the video to another quality.
+///
+/// ```dart
+/// controller.events.listen((event) {
+///   if (event case KitoQualityChangeEvent(:final to)) {
+///     analytics.log('quality', to?.label ?? 'auto');
+///   }
+/// });
+/// ```
 final class KitoQualityChangeEvent extends KitoPlayerEvent {
   /// Creates a quality change from [from] to [to], at [position].
   const new({required super.position, required this.from, required this.to});
@@ -105,6 +143,14 @@ final class KitoQualityChangeEvent extends KitoPlayerEvent {
 /// Playback stopped to wait for data, then went on.
 ///
 /// Sent when the buffering ends, with how long it lasted.
+///
+/// ```dart
+/// controller.events.listen((event) {
+///   if (event case KitoBufferingEvent(:final duration)) {
+///     analytics.log('rebuffer_ms', duration.inMilliseconds);
+///   }
+/// });
+/// ```
 final class KitoBufferingEvent extends KitoPlayerEvent {
   /// Creates a buffering event that lasted [duration], ending at
   /// [position].

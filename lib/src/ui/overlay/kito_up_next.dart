@@ -101,7 +101,7 @@ class _KitoUpNextState extends State<KitoUpNext>
                 color: theme.iconColor,
                 iconSize: theme.centerIconSize,
                 padding: EdgeInsets.zero,
-                icon: const Icon(Icons.skip_next_rounded),
+                icon: Icon(theme.icons.next),
               ),
             ],
           ),

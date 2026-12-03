@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:kito_player/kito_player.dart';
 import 'package:kito_player_example/demo_media.dart';
-import 'package:kito_player_example/player_page.dart' show frenchStrings;
 import 'package:material_ui/material_ui.dart';
 
 /// Démo « Barre de progression » : un lecteur recomposé avec les pièces
@@ -43,7 +42,6 @@ class _ProgressPageState extends State<ProgressPage> {
       appBar: AppBar(title: const Text('Barre de progression')),
       body: KitoPlayerScope(
         theme: const KitoPlayerTheme(accent: Color(0xFF00BFA5)),
-        strings: frenchStrings,
         child: Material(
           type: MaterialType.transparency,
           child: ListView(

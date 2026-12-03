@@ -349,15 +349,17 @@ class _ControlsLayout extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     spacing: theme.spacing * 2,
                     children: [
-                      KitoSeekButton(
-                        controller: controller,
-                        direction: KitoSeekDirection.backward,
-                      ),
+                      if (theme.showSeekButtons)
+                        KitoSeekButton(
+                          controller: controller,
+                          direction: KitoSeekDirection.backward,
+                        ),
                       KitoPlayButton(controller: controller),
-                      KitoSeekButton(
-                        controller: controller,
-                        direction: KitoSeekDirection.forward,
-                      ),
+                      if (theme.showSeekButtons)
+                        KitoSeekButton(
+                          controller: controller,
+                          direction: KitoSeekDirection.forward,
+                        ),
                     ],
                   ),
             ),

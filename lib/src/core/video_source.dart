@@ -110,6 +110,14 @@ sealed class VideoSource {
 }
 
 /// A [VideoSource] streamed over HTTP(S). See [VideoSource.network].
+///
+/// ```dart
+/// final source = VideoSource.network(
+///   'https://example.com/courses/42/index.m3u8',
+///   headers: {'Authorization': 'Bearer $token'},
+///   title: 'Lesson 42',
+/// );
+/// ```
 final class NetworkVideoSource extends VideoSource {
   /// Creates a source for the video at [url].
   const new(
@@ -159,6 +167,11 @@ final class NetworkVideoSource extends VideoSource {
 }
 
 /// A [VideoSource] read from a file on the device. See [VideoSource.file].
+///
+/// ```dart
+/// // A video the app downloaded earlier.
+/// final source = VideoSource.file(download.path, title: download.title);
+/// ```
 final class FileVideoSource extends VideoSource {
   /// Creates a source for the video file at [path].
   const new(
@@ -188,6 +201,11 @@ final class FileVideoSource extends VideoSource {
 }
 
 /// A [VideoSource] bundled as a Flutter asset. See [VideoSource.asset].
+///
+/// ```dart
+/// // Declared under flutter: assets: in pubspec.yaml.
+/// const source = VideoSource.asset('assets/videos/onboarding.mp4');
+/// ```
 final class AssetVideoSource extends VideoSource {
   /// Creates a source for the asset [name], optionally from [package].
   const new(

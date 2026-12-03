@@ -1,0 +1,5 @@
+# Les tests golden comparent des captures du lecteur. Le rendu des polices
+# varie selon l'OS : leurs références sont générées et comparées sur la CI
+# Linux. En local : flutter test --exclude-tags golden.
+tags:
+  golden: {}

@@ -23,6 +23,7 @@ class KitoPlayerConfig {
     this.seekStep = const Duration(seconds: 10),
     this.showMiniProgress = true,
     this.keepScreenOn = true,
+    this.pauseInBackground = true,
     this.orientationsAfterFullscreen = const <DeviceOrientation>[],
     this.systemUiModeAfterFullscreen = SystemUiMode.edgeToEdge,
     this.enableGestures = true,
@@ -68,6 +69,11 @@ class KitoPlayerConfig {
 
   /// Keeps the screen on while the video plays.
   final bool keepScreenOn;
+
+  /// Pauses the video when the app goes to the background
+  /// (`AppLifecycleState.paused`), while a `KitoPlayer` shows it. It stays
+  /// paused when the app comes back.
+  final bool pauseInBackground;
 
   /// Orientations allowed after leaving full screen. The default, an empty
   /// list, gives the choice back to the platform and the app's settings.
@@ -133,6 +139,7 @@ class KitoPlayerConfig {
     Duration? seekStep,
     bool? showMiniProgress,
     bool? keepScreenOn,
+    bool? pauseInBackground,
     List<DeviceOrientation>? orientationsAfterFullscreen,
     SystemUiMode? systemUiModeAfterFullscreen,
     bool? enableGestures,
@@ -156,6 +163,7 @@ class KitoPlayerConfig {
       seekStep: seekStep ?? this.seekStep,
       showMiniProgress: showMiniProgress ?? this.showMiniProgress,
       keepScreenOn: keepScreenOn ?? this.keepScreenOn,
+      pauseInBackground: pauseInBackground ?? this.pauseInBackground,
       orientationsAfterFullscreen:
           orientationsAfterFullscreen ?? this.orientationsAfterFullscreen,
       systemUiModeAfterFullscreen:
@@ -188,6 +196,7 @@ class KitoPlayerConfig {
       other.seekStep == seekStep &&
       other.showMiniProgress == showMiniProgress &&
       other.keepScreenOn == keepScreenOn &&
+      other.pauseInBackground == pauseInBackground &&
       listEquals(
         other.orientationsAfterFullscreen,
         orientationsAfterFullscreen,
@@ -215,6 +224,7 @@ class KitoPlayerConfig {
     seekStep,
     showMiniProgress,
     keepScreenOn,
+    pauseInBackground,
     Object.hashAll(orientationsAfterFullscreen),
     systemUiModeAfterFullscreen,
     enableGestures,

@@ -1,5 +1,22 @@
 ## Non publié
 
+- J5 · Thème, l10n et publication :
+  - Trois presets, chacun réglable par `copyWith` :
+    - `KitoPlayerTheme.youtube()`, le défaut ;
+    - `KitoPlayerTheme.minimal()` : sans boutons ±10 s, barre fine, curseur visible au toucher seulement, accent blanc ;
+    - `KitoPlayerTheme.cinematic()` : menus translucides qui floutent la vidéo, bordure fine claire, accent néon.
+  - `KitoIcons` : les 31 icônes du lecteur, remplaçables par `KitoPlayerTheme.icons`. Lecture/pause garde son morphing avec les icônes par défaut, et passe en fondu enchaîné avec les vôtres.
+  - Nouveaux jetons de `KitoPlayerTheme` : `sheetBorder`, `sheetBlurSigma`, `showSeekButtons` et `icons`.
+  - Français intégré :
+    - `KitoPlayerStrings.fr` (vitesses à virgule, « 1,5x »), `KitoPlayerStrings.en`, `forLocale()` et `builtIn` ;
+    - sans `strings`, le lecteur suit la langue de l'app via `Localizations`, plein écran et menus compris.
+  - `KitoPlayerConfig.pauseInBackground`, vrai par défaut : la vidéo se met en pause quand l'app passe en arrière-plan (`AppLifecycleState.paused`).
+  - Dartdoc : un exemple de code sur chaque type public.
+  - README : fonctionnalités, installation Android et iOS, thème, langues, composition des commandes, comparaison avec chewie et better_player.
+  - Tests golden des trois presets (commandes en pause, menu de vitesse), générés et comparés sur la CI Linux. Le workflow « Goldens » régénère leurs références. La CI lance aussi les tests de l'exemple et pana.
+  - Exemple :
+    - démo « Thème et traductions » ;
+    - l'app suit la langue du téléphone, et les démos utilisent les textes intégrés.
 - J4 · Menus et médias :
   - `VideoSource` accepte des `qualities` (`VideoQuality`, réseau), des `subtitles` (`SubtitleTrack`), des `chapters` (`Chapter`) et des `thumbnails` (`ThumbnailSprite`).
   - Qualité : `setQuality()` et `KitoPlayerValue.quality`. Le changement garde la position, la vitesse, le volume, le sous-titre et l'état lecture/pause ; l'ancienne version reste affichée, en `buffering`, jusqu'à ce que la nouvelle soit prête, et reste en place si la nouvelle échoue. Événement `KitoQualityChangeEvent`.

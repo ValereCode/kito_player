@@ -1,6 +1,5 @@
 import 'package:kito_player/kito_player.dart';
 import 'package:kito_player_example/demo_media.dart';
-import 'package:kito_player_example/player_page.dart' show frenchStrings;
 import 'package:material_ui/material_ui.dart';
 
 /// Démo « Sous-titres » : une piste WebVTT, une piste SubRip, et leur style
@@ -46,7 +45,6 @@ class _SubtitlesPageState extends State<SubtitlesPage> {
         children: [
           KitoPlayer(
             controller: _controller,
-            strings: frenchStrings,
             theme: _custom ? _customStyle : null,
           ),
           ValueListenableBuilder<KitoPlayerValue>(

@@ -4,6 +4,19 @@ import 'package:kito_player/src/theme/kito_player_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Thin spinner shown while the video loads or waits for data.
+///
+/// ```dart
+/// KitoPlayer(
+///   controller: controller,
+///   loadingBuilder: (context, controller) => Stack(
+///     fit: StackFit.expand,
+///     children: [
+///       Image.network(posterUrl, fit: BoxFit.cover),
+///       const Center(child: KitoLoadingIndicator()),
+///     ],
+///   ),
+/// );
+/// ```
 class KitoLoadingIndicator extends StatelessWidget {
   /// Creates the spinner, styled by the [KitoPlayerTheme] in effect.
   const new({super.key});
@@ -25,6 +38,22 @@ class KitoLoadingIndicator extends StatelessWidget {
 /// Default error screen: what went wrong, and a button to try again.
 ///
 /// It scales down to fit small players instead of overflowing.
+///
+/// ```dart
+/// KitoPlayer(
+///   controller: controller,
+///   errorBuilder: (context, controller) => Column(
+///     mainAxisAlignment: MainAxisAlignment.center,
+///     children: [
+///       KitoErrorView(
+///         error: controller.value.error!,
+///         onRetry: controller.retry,
+///       ),
+///       TextButton(onPressed: reportProblem, child: const Text('Report')),
+///     ],
+///   ),
+/// );
+/// ```
 class KitoErrorView extends StatelessWidget {
   /// Describes [error], and calls [onRetry] when the user asks to try again.
   const new({required this.error, required this.onRetry, super.key});
@@ -46,7 +75,7 @@ class KitoErrorView extends StatelessWidget {
         spacing: theme.spacing,
         children: [
           Icon(
-            Icons.error_outline_rounded,
+            theme.icons.error,
             color: theme.iconColor,
             size: theme.centerIconSize,
           ),
@@ -58,7 +87,7 @@ class KitoErrorView extends StatelessWidget {
           TextButton.icon(
             onPressed: onRetry,
             style: TextButton.styleFrom(foregroundColor: theme.textColor),
-            icon: Icon(Icons.refresh_rounded, size: theme.iconSize),
+            icon: Icon(theme.icons.retry, size: theme.iconSize),
             label: Text(strings.retry),
           ),
         ],

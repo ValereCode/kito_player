@@ -1,5 +1,4 @@
 import 'package:kito_player/kito_player.dart';
-import 'package:kito_player_example/player_page.dart' show frenchStrings;
 import 'package:kito_player_example/sources_page.dart' show demoPositionStore;
 import 'package:material_ui/material_ui.dart';
 
@@ -42,7 +41,6 @@ class _NextPageState extends State<NextPage> {
             source: _playlist[_index],
             positionStore: demoPositionStore,
             config: const KitoPlayerConfig(autoPlay: true),
-            strings: frenchStrings,
             onNext: hasNext ? () => setState(() => _index++) : null,
           ),
           for (var i = 0; i < _playlist.length; i++)

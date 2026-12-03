@@ -11,6 +11,7 @@ void main() {
     seekStep: Duration(seconds: 15),
     showMiniProgress: false,
     keepScreenOn: false,
+    pauseInBackground: false,
     orientationsAfterFullscreen: [DeviceOrientation.portraitUp],
     systemUiModeAfterFullscreen: SystemUiMode.manual,
     enableGestures: false,
@@ -37,6 +38,7 @@ void main() {
     expect(config.seekStep, const Duration(seconds: 10));
     expect(config.showMiniProgress, isTrue);
     expect(config.keepScreenOn, isTrue);
+    expect(config.pauseInBackground, isTrue);
     expect(config.orientationsAfterFullscreen, isEmpty);
     expect(config.systemUiModeAfterFullscreen, SystemUiMode.edgeToEdge);
     expect(config.debugLogs, isFalse);
@@ -73,6 +75,7 @@ void main() {
       seekStep: custom.seekStep,
       showMiniProgress: custom.showMiniProgress,
       keepScreenOn: custom.keepScreenOn,
+      pauseInBackground: custom.pauseInBackground,
       orientationsAfterFullscreen: custom.orientationsAfterFullscreen,
       systemUiModeAfterFullscreen: custom.systemUiModeAfterFullscreen,
       enableGestures: custom.enableGestures,
@@ -112,6 +115,7 @@ void main() {
       custom.copyWith(seekStep: const Duration(seconds: 5)),
       custom.copyWith(showMiniProgress: true),
       custom.copyWith(keepScreenOn: true),
+      custom.copyWith(pauseInBackground: true),
       custom.copyWith(orientationsAfterFullscreen: const []),
       custom.copyWith(systemUiModeAfterFullscreen: SystemUiMode.edgeToEdge),
       custom.copyWith(enableGestures: true),

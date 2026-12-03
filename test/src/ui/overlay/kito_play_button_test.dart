@@ -29,6 +29,50 @@ void main() {
     expect(controller.value.status, KitoPlayerStatus.paused);
   });
 
+  testWidgets('avec ses propres icônes, passe de l’une à l’autre en fondu', (
+    tester,
+  ) async {
+    const icons = KitoIcons(
+      play: Icons.play_circle_rounded,
+      pause: Icons.pause_circle_rounded,
+      replay: Icons.restart_alt_rounded,
+    );
+    final controller = fakeController(engines);
+    await controller.initialize();
+    await tester.pumpApp(
+      KitoPlayerScope(
+        theme: const KitoPlayerTheme(icons: icons),
+        child: Center(child: KitoPlayButton(controller: controller)),
+      ),
+    );
+    // Le fondu le plus proche de l'icône : la route a aussi les siens.
+    double opacity(IconData icon) => tester
+        .widget<FadeTransition>(
+          find
+              .ancestor(
+                of: find.byIcon(icon),
+                matching: find.byType(FadeTransition),
+              )
+              .first,
+        )
+        .opacity
+        .value;
+
+    expect(find.byType(AnimatedIcon), findsNothing);
+    expect(opacity(Icons.play_circle_rounded), 1);
+    expect(opacity(Icons.pause_circle_rounded), 0);
+
+    await tester.tap(find.byTooltip('Play'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(opacity(Icons.play_circle_rounded), 0);
+    expect(opacity(Icons.pause_circle_rounded), 1);
+
+    engines.last.emitCompleted();
+    await tester.pump();
+    expect(find.byIcon(Icons.restart_alt_rounded), findsOneWidget);
+  });
+
   testWidgets('un spinner remplace le bouton pendant l’attente', (
     tester,
   ) async {

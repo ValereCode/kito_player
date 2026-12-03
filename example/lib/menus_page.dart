@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:kito_player/kito_player.dart';
 import 'package:kito_player_example/demo_media.dart';
-import 'package:kito_player_example/player_page.dart' show frenchStrings;
 import 'package:material_ui/material_ui.dart';
 
 /// Démo « Menus » : qualité, vitesse et sous-titres dans le menu des
@@ -62,14 +61,14 @@ class _MenusPageState extends State<MenusPage> {
       appBar: AppBar(title: const Text('Menus')),
       body: ListView(
         children: [
-          KitoPlayer(controller: _controller, strings: frenchStrings),
+          KitoPlayer(controller: _controller),
           ValueListenableBuilder<KitoPlayerValue>(
             valueListenable: _controller,
             builder: (context, value, _) => ListTile(
               title: const Text('Réglages en cours'),
               subtitle: Text(
                 'Qualité ${value.quality?.label ?? 'Auto'} · '
-                'vitesse ${frenchStrings.speedValue(value.speed)} · '
+                'vitesse ${KitoPlayerStrings.of(context).speedValue(value.speed)} · '
                 'sous-titres ${value.subtitle?.label ?? 'désactivés'}',
               ),
             ),

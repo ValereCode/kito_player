@@ -5,13 +5,20 @@ import 'package:kito_player/src/ui/kito_player_scope.dart';
 /// Texts of the player: messages, and the labels that screen readers
 /// announce for each button.
 ///
-/// The player widgets take every text from here. Pass your own to
-/// `KitoPlayer.strings` to reword or translate them:
+/// The player widgets take every text from here. English and French are
+/// built in, as [KitoPlayerStrings.en] and [KitoPlayerStrings.fr]: the
+/// player picks the language of the app's `Localizations`, and English for
+/// any other. Pass your own texts to `KitoPlayer.strings` to reword or
+/// translate them:
 ///
 /// ```dart
 /// KitoPlayer(
 ///   source: source,
-///   strings: const KitoPlayerStrings(play: 'Lecture', retry: 'Réessayer'),
+///   strings: const KitoPlayerStrings(
+///     play: 'Reproducir',
+///     pause: 'Pausa',
+///     retry: 'Reintentar',
+///   ),
 /// );
 /// ```
 @immutable
@@ -57,9 +64,61 @@ class KitoPlayerStrings {
   });
 
   /// Texts in effect at [context]: the ones of the nearest
-  /// `KitoPlayerScope` (set by `KitoPlayer.strings`), else the defaults.
+  /// `KitoPlayerScope` (set by `KitoPlayer.strings`), else the built-in
+  /// texts for the language of the app's `Localizations`.
   factory of(BuildContext context) =>
-      KitoPlayerScope.maybeOf(context)?.strings ?? const KitoPlayerStrings();
+      KitoPlayerScope.maybeOf(context)?.strings ??
+      forLocale(Localizations.maybeLocaleOf(context));
+
+  /// The English texts, the defaults.
+  static const KitoPlayerStrings en = KitoPlayerStrings();
+
+  /// The French texts.
+  static const KitoPlayerStrings fr = KitoPlayerStrings(
+    // `pause` is the same word in French: it keeps the English default.
+    play: 'Lecture',
+    replay: 'Revoir',
+    retry: 'Réessayer',
+    loading: 'Chargement de la vidéo',
+    seekBackward: 'Retour rapide',
+    seekForward: 'Avance rapide',
+    seekBar: 'Progression de la vidéo',
+    enterFullscreen: 'Plein écran',
+    exitFullscreen: 'Quitter le plein écran',
+    speedValue: _frenchSpeedValue,
+    zoomToFill: 'Zoom pour remplir',
+    zoomToFit: 'Taille d’origine',
+    settings: 'Paramètres',
+    quality: 'Qualité',
+    speed: 'Vitesse de lecture',
+    speedNormal: 'Normale',
+    speedOption: _frenchSpeedOption,
+    speedDown: 'Plus lent',
+    speedUp: 'Plus rapide',
+    subtitles: 'Sous-titres',
+    subtitlesOff: 'Désactivés',
+    back: 'Retour',
+    closeMenu: 'Fermer',
+    chapters: 'Chapitres',
+    upNext: 'À suivre',
+    playNext: 'Lancer la vidéo suivante',
+    cancel: 'Annuler',
+    subtitleError: 'Impossible de charger les sous-titres.',
+    networkError: 'Impossible de charger la vidéo. Vérifiez votre connexion.',
+    sourceNotFoundError: 'Cette vidéo n’est pas disponible.',
+    unsupportedFormatError:
+        'Ce format vidéo n’est pas pris en charge sur cet appareil.',
+    playbackError: 'Un problème est survenu pendant la lecture de la vidéo.',
+  );
+
+  /// The built-in texts, by language code. To contribute a language, add
+  /// its texts beside [en] and [fr], and list them here.
+  static const Map<String, KitoPlayerStrings> builtIn = {'en': en, 'fr': fr};
+
+  /// The built-in texts for the language of [locale], or [en] when that
+  /// language is not built in.
+  static KitoPlayerStrings forLocale(Locale? locale) =>
+      builtIn[locale?.languageCode] ?? en;
 
   static String _seekSeconds(int seconds) =>
       seconds < 0 ? '−${-seconds} s' : '+$seconds s';
@@ -77,6 +136,13 @@ class KitoPlayerStrings {
         : speed.toString();
     return '${value}x';
   }
+
+  // French writes decimals with a comma: 1,5x, 0,25.
+  static String _frenchSpeedOption(double speed) =>
+      _speedOption(speed).replaceAll('.', ',');
+
+  static String _frenchSpeedValue(double speed) =>
+      _speedValue(speed).replaceAll('.', ',');
 
   /// Label of the play button.
   final String play;

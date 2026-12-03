@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:kito_player/src/l10n/kito_player_strings.dart';
 import 'package:kito_player/src/theme/kito_player_theme.dart';
@@ -143,41 +144,47 @@ class _SheetFrameState extends State<_SheetFrame>
               offset: Offset(0, _pull.value),
               child: child,
             ),
-            child: Material(
-              key: _card,
-              color: theme.sheetBackground,
-              clipBehavior: Clip.antiAlias,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(theme.sheetRadius),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onVerticalDragUpdate: _onPullUpdate,
-                    onVerticalDragEnd: _onPullEnd,
-                    child: SizedBox(
-                      width: double.infinity,
-                      height: theme.spacing * 2,
-                      child: Center(
-                        child: DecoratedBox(
-                          decoration: ShapeDecoration(
-                            color: theme.trackColor,
-                            shape: const StadiumBorder(),
+            child: _blur(
+              theme,
+              Material(
+                key: _card,
+                color: theme.sheetBackground,
+                clipBehavior: Clip.antiAlias,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(theme.sheetRadius),
+                  side: theme.sheetBorder,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onVerticalDragUpdate: _onPullUpdate,
+                      onVerticalDragEnd: _onPullEnd,
+                      child: SizedBox(
+                        width: double.infinity,
+                        height: theme.spacing * 2,
+                        child: Center(
+                          child: DecoratedBox(
+                            decoration: ShapeDecoration(
+                              color: theme.trackColor,
+                              shape: const StadiumBorder(),
+                            ),
+                            child: SizedBox.fromSize(
+                              size: theme.sheetHandleSize,
+                            ),
                           ),
-                          child: SizedBox.fromSize(size: theme.sheetHandleSize),
                         ),
                       ),
                     ),
-                  ),
-                  Flexible(
-                    child: Padding(
-                      padding: EdgeInsets.only(bottom: theme.spacing),
-                      child: widget.child,
+                    Flexible(
+                      child: Padding(
+                        padding: EdgeInsets.only(bottom: theme.spacing),
+                        child: widget.child,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -185,10 +192,35 @@ class _SheetFrameState extends State<_SheetFrame>
       ),
     );
   }
+
+  /// Blurs what is behind [card], within its rounded shape, when the theme
+  /// asks for it.
+  static Widget _blur(KitoPlayerTheme theme, Widget card) {
+    final sigma = theme.sheetBlurSigma;
+    if (sigma <= 0) return card;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(theme.sheetRadius),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+        child: card,
+      ),
+    );
+  }
 }
 
 /// A row of a menu: an icon or a check mark, a label, and on the right the
-/// current value or a chevron.
+/// current value or a chevron. Rows and [KitoSheetHeader] let your own
+/// menus look like the player's:
+///
+/// ```dart
+/// KitoSheetRow(
+///   leading: Icons.download_rounded,
+///   label: 'Download',
+///   value: '720p',
+///   showChevron: true,
+///   onTap: () => setState(() => page = MenuPage.download),
+/// );
+/// ```
 class KitoSheetRow extends StatelessWidget {
   /// Creates a menu row showing [label].
   const new({
@@ -222,7 +254,7 @@ class KitoSheetRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = KitoPlayerTheme.of(context);
-    final icon = selected ? Icons.check_rounded : leading;
+    final icon = selected ? theme.icons.selected : leading;
     final value = this.value;
     return Semantics(
       selected: selected,
@@ -260,7 +292,7 @@ class KitoSheetRow extends StatelessWidget {
                   Text(value, style: theme.sheetValueTextStyle, maxLines: 1),
                 if (showChevron)
                   Icon(
-                    Icons.chevron_right_rounded,
+                    theme.icons.more,
                     color: theme.sheetValueTextStyle.color,
                     size: theme.iconSize,
                   ),
@@ -274,6 +306,13 @@ class KitoSheetRow extends StatelessWidget {
 }
 
 /// Title row of a sub-menu, with a back button when [onBack] is set.
+///
+/// ```dart
+/// KitoSheetHeader(
+///   title: 'Download',
+///   onBack: () => setState(() => page = MenuPage.main),
+/// );
+/// ```
 class KitoSheetHeader extends StatelessWidget {
   /// Creates a header titled [title].
   const new({required this.title, this.onBack, super.key});
@@ -300,7 +339,7 @@ class KitoSheetHeader extends StatelessWidget {
               tooltip: KitoPlayerStrings.of(context).back,
               color: theme.iconColor,
               iconSize: theme.iconSize,
-              icon: const Icon(Icons.arrow_back_rounded),
+              icon: Icon(theme.icons.back),
             ),
           Expanded(
             child: Text(

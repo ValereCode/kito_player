@@ -1,21 +1,35 @@
 import 'dart:ui' show FontFeature, lerpDouble;
 
+import 'package:kito_player/src/theme/kito_icons.dart';
 import 'package:kito_player/src/ui/kito_player_scope.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Appearance of the player: its colors, sizes, text styles and timings.
+/// Appearance of the player: its colors, sizes, text styles, icons and
+/// timings.
 ///
 /// Every player widget takes its values from here, never from constants, so
 /// one theme restyles all of them. [KitoPlayerTheme.of] returns the theme in
-/// effect. Provide one to a single player with `KitoPlayer.theme`, or to the
-/// whole app as a [ThemeExtension] of `package:material_ui`:
+/// effect. Three presets are ready: [KitoPlayerTheme.youtube], the default,
+/// [KitoPlayerTheme.minimal] for players in lists, and
+/// [KitoPlayerTheme.cinematic]. Start from one and adjust it with
+/// [copyWith]:
+///
+/// ```dart
+/// KitoPlayer(
+///   source: source,
+///   theme: const KitoPlayerTheme.cinematic().copyWith(sheetRadius: 28),
+/// );
+/// ```
+///
+/// Provide a theme to a single player with `KitoPlayer.theme`, as above, or
+/// to the whole app as a [ThemeExtension] of `package:material_ui`:
 ///
 /// ```dart
 /// import 'package:material_ui/material_ui.dart';
 ///
 /// MaterialApp(
 ///   theme: ThemeData(
-///     extensions: const [KitoPlayerTheme(accent: Color(0xFF00E5FF))],
+///     extensions: const [KitoPlayerTheme.youtube(accent: Color(0xFF3EA6FF))],
 ///   ),
 /// );
 /// ```
@@ -25,8 +39,8 @@ import 'package:material_ui/material_ui.dart';
 /// or a `KitoPlayerScope` instead.
 @immutable
 class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
-  /// Creates a theme. The defaults follow the YouTube look: red accent,
-  /// white icons, black gradients over the video.
+  /// Creates a theme. The defaults are those of [KitoPlayerTheme.youtube]:
+  /// red accent, white rounded icons, black gradients over the video.
   const new({
     this.accent = const Color(0xFFFF0000),
     this.iconColor = const Color(0xFFFFFFFF),
@@ -50,6 +64,7 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
     this.sheetBackground = const Color(0xFF212121),
     this.sheetBarrierColor = const Color(0x80000000),
     this.sheetControlColor = const Color(0xFF3D3D3D),
+    this.sheetBorder = BorderSide.none,
     this.subtitleBackgroundColor = const Color(0xBF000000),
     this.thumbnailBorderColor = const Color(0xFFFFFFFF),
     this.iconSize = 24,
@@ -66,6 +81,7 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
     this.sheetRadius = 16,
     this.sheetMaxWidth = 560,
     this.sheetHandleSize = const Size(36, 4),
+    this.sheetBlurSigma = 0,
     this.subtitleRadius = 4,
     this.thumbnailWidth = 160,
     this.thumbnailBorderWidth = 2,
@@ -117,7 +133,105 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
     this.autoHideDelay = const Duration(seconds: 3),
     this.toastDuration = const Duration(seconds: 1),
     this.curve = Curves.easeOutCubic,
+    this.showSeekButtons = true,
+    this.icons = const KitoIcons(),
   });
+
+  /// The YouTube look, and the default: white rounded icons, black gradients
+  /// over the video, backward and forward buttons around the play button,
+  /// and an [accent], red unless set, on the progress bar.
+  ///
+  /// ```dart
+  /// KitoPlayer(
+  ///   source: source,
+  ///   theme: const KitoPlayerTheme.youtube(accent: Color(0xFF3EA6FF)),
+  /// );
+  /// ```
+  const new youtube({Color accent = const Color(0xFFFF0000)})
+    : this(accent: accent);
+
+  /// A light look for players embedded in lists and feeds: no backward and
+  /// forward buttons, a thin progress bar whose thumb shows only while it is
+  /// touched, smaller icons and softer gradients. The [accent] is white
+  /// unless set.
+  ///
+  /// ```dart
+  /// ListView(
+  ///   children: [
+  ///     for (final source in sources)
+  ///       KitoPlayer(source: source, theme: const KitoPlayerTheme.minimal()),
+  ///   ],
+  /// );
+  /// ```
+  const new minimal({Color accent = const Color(0xFFFFFFFF)})
+    : this(
+        accent: accent,
+        scrimGradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0x66000000),
+            Color(0x00000000),
+            Color(0x00000000),
+            Color(0x8C000000),
+          ],
+          stops: [0, 0.25, 0.65, 1],
+        ),
+        iconSize: 20,
+        centerIconSize: 40,
+        trackHeight: 2,
+        trackHeightActive: 4,
+        thumbRadius: 0,
+        thumbRadiusActive: 7,
+        titleTextStyle: const TextStyle(
+          color: Color(0xFFFFFFFF),
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+        ),
+        showSeekButtons: false,
+      );
+
+  /// A glassy look with a neon [accent], cyan unless set: the menus blur the
+  /// video behind them and get a thin light border, the central button
+  /// turns translucent, deeper gradients frame the picture and the preview
+  /// images take the accent as border.
+  ///
+  /// ```dart
+  /// KitoPlayer(
+  ///   source: source,
+  ///   theme: const KitoPlayerTheme.cinematic(accent: Color(0xFFFF2BD6)),
+  /// );
+  /// ```
+  const new cinematic({Color accent = const Color(0xFF00E5FF)})
+    : this(
+        accent: accent,
+        centerButtonColor: const Color(0x33FFFFFF),
+        scrimGradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xB3000000),
+            Color(0x00000000),
+            Color(0x00000000),
+            Color(0xD9000000),
+          ],
+          stops: [0, 0.35, 0.55, 1],
+        ),
+        rippleColor: const Color(0x26FFFFFF),
+        sheetBackground: const Color(0x8C16161E),
+        sheetBarrierColor: const Color(0x26000000),
+        sheetControlColor: const Color(0x1FFFFFFF),
+        sheetBorder: const BorderSide(color: Color(0x40FFFFFF)),
+        thumbnailBorderColor: accent,
+        sheetRadius: 24,
+        sheetBlurSigma: 24,
+        titleTextStyle: const TextStyle(
+          color: Color(0xFFFFFFFF),
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.4,
+        ),
+      );
 
   /// Theme in effect at [context]: the one of the nearest `KitoPlayerScope`
   /// (set by `KitoPlayer.theme`), else the app's theme extension, else the
@@ -166,6 +280,10 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
   /// shortcuts.
   final Color sheetControlColor;
 
+  /// Outline of the menus, none by default. The cinematic preset draws a
+  /// thin light one.
+  final BorderSide sheetBorder;
+
   /// Box behind the subtitles.
   final Color subtitleBackgroundColor;
 
@@ -213,6 +331,11 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
 
   /// Size of the handle at the top of the menus.
   final Size sheetHandleSize;
+
+  /// How much the menus blur what is behind them, as the standard deviation
+  /// of the blur in logical pixels. `0`, the default, blurs nothing; with a
+  /// blur, give [sheetBackground] some transparency so that it shows.
+  final double sheetBlurSigma;
 
   /// Corner radius of the box behind the subtitles.
   final double subtitleRadius;
@@ -279,6 +402,13 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
   /// Easing curve of the player's animations.
   final Curve curve;
 
+  /// Whether the controls show the backward and forward buttons around the
+  /// play button. Double taps still seek without them.
+  final bool showSeekButtons;
+
+  /// Icons of the player.
+  final KitoIcons icons;
+
   @override
   KitoPlayerTheme copyWith({
     Color? accent,
@@ -293,6 +423,7 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
     Color? sheetBackground,
     Color? sheetBarrierColor,
     Color? sheetControlColor,
+    BorderSide? sheetBorder,
     Color? subtitleBackgroundColor,
     Color? thumbnailBorderColor,
     double? iconSize,
@@ -309,6 +440,7 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
     double? sheetRadius,
     double? sheetMaxWidth,
     Size? sheetHandleSize,
+    double? sheetBlurSigma,
     double? subtitleRadius,
     double? thumbnailWidth,
     double? thumbnailBorderWidth,
@@ -329,6 +461,8 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
     Duration? autoHideDelay,
     Duration? toastDuration,
     Curve? curve,
+    bool? showSeekButtons,
+    KitoIcons? icons,
   }) {
     return KitoPlayerTheme(
       accent: accent ?? this.accent,
@@ -343,6 +477,7 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       sheetBackground: sheetBackground ?? this.sheetBackground,
       sheetBarrierColor: sheetBarrierColor ?? this.sheetBarrierColor,
       sheetControlColor: sheetControlColor ?? this.sheetControlColor,
+      sheetBorder: sheetBorder ?? this.sheetBorder,
       subtitleBackgroundColor:
           subtitleBackgroundColor ?? this.subtitleBackgroundColor,
       thumbnailBorderColor: thumbnailBorderColor ?? this.thumbnailBorderColor,
@@ -360,6 +495,7 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       sheetRadius: sheetRadius ?? this.sheetRadius,
       sheetMaxWidth: sheetMaxWidth ?? this.sheetMaxWidth,
       sheetHandleSize: sheetHandleSize ?? this.sheetHandleSize,
+      sheetBlurSigma: sheetBlurSigma ?? this.sheetBlurSigma,
       subtitleRadius: subtitleRadius ?? this.subtitleRadius,
       thumbnailWidth: thumbnailWidth ?? this.thumbnailWidth,
       thumbnailBorderWidth: thumbnailBorderWidth ?? this.thumbnailBorderWidth,
@@ -381,6 +517,8 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       autoHideDelay: autoHideDelay ?? this.autoHideDelay,
       toastDuration: toastDuration ?? this.toastDuration,
       curve: curve ?? this.curve,
+      showSeekButtons: showSeekButtons ?? this.showSeekButtons,
+      icons: icons ?? this.icons,
     );
   }
 
@@ -392,7 +530,8 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
     if (t >= 1) return other;
     Color color(Color a, Color b) => Color.lerp(a, b, t) ?? b;
     double size(double a, double b) => lerpDouble(a, b, t) ?? b;
-    // Durations and curves cannot be blended: they switch halfway.
+    // Durations, curves, switches and icons cannot be blended: they switch
+    // halfway.
     final second = t >= 0.5;
     return KitoPlayerTheme(
       accent: color(accent, other.accent),
@@ -409,6 +548,7 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       sheetBackground: color(sheetBackground, other.sheetBackground),
       sheetBarrierColor: color(sheetBarrierColor, other.sheetBarrierColor),
       sheetControlColor: color(sheetControlColor, other.sheetControlColor),
+      sheetBorder: BorderSide.lerp(sheetBorder, other.sheetBorder, t),
       subtitleBackgroundColor: color(
         subtitleBackgroundColor,
         other.subtitleBackgroundColor,
@@ -433,6 +573,7 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       sheetHandleSize:
           Size.lerp(sheetHandleSize, other.sheetHandleSize, t) ??
           other.sheetHandleSize,
+      sheetBlurSigma: size(sheetBlurSigma, other.sheetBlurSigma),
       subtitleRadius: size(subtitleRadius, other.subtitleRadius),
       thumbnailWidth: size(thumbnailWidth, other.thumbnailWidth),
       thumbnailBorderWidth: size(
@@ -480,6 +621,8 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       autoHideDelay: second ? other.autoHideDelay : autoHideDelay,
       toastDuration: second ? other.toastDuration : toastDuration,
       curve: second ? other.curve : curve,
+      showSeekButtons: second ? other.showSeekButtons : showSeekButtons,
+      icons: second ? other.icons : icons,
     );
   }
 
@@ -498,6 +641,7 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       other.sheetBackground == sheetBackground &&
       other.sheetBarrierColor == sheetBarrierColor &&
       other.sheetControlColor == sheetControlColor &&
+      other.sheetBorder == sheetBorder &&
       other.subtitleBackgroundColor == subtitleBackgroundColor &&
       other.thumbnailBorderColor == thumbnailBorderColor &&
       other.iconSize == iconSize &&
@@ -514,6 +658,7 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       other.sheetRadius == sheetRadius &&
       other.sheetMaxWidth == sheetMaxWidth &&
       other.sheetHandleSize == sheetHandleSize &&
+      other.sheetBlurSigma == sheetBlurSigma &&
       other.subtitleRadius == subtitleRadius &&
       other.thumbnailWidth == thumbnailWidth &&
       other.thumbnailBorderWidth == thumbnailBorderWidth &&
@@ -533,7 +678,9 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       other.fadeDuration == fadeDuration &&
       other.autoHideDelay == autoHideDelay &&
       other.toastDuration == toastDuration &&
-      other.curve == curve;
+      other.curve == curve &&
+      other.showSeekButtons == showSeekButtons &&
+      other.icons == icons;
 
   @override
   int get hashCode => Object.hashAll([
@@ -549,6 +696,7 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
     sheetBackground,
     sheetBarrierColor,
     sheetControlColor,
+    sheetBorder,
     subtitleBackgroundColor,
     thumbnailBorderColor,
     iconSize,
@@ -565,6 +713,7 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
     sheetRadius,
     sheetMaxWidth,
     sheetHandleSize,
+    sheetBlurSigma,
     subtitleRadius,
     thumbnailWidth,
     thumbnailBorderWidth,
@@ -585,5 +734,7 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
     autoHideDelay,
     toastDuration,
     curve,
+    showSeekButtons,
+    icons,
   ]);
 }

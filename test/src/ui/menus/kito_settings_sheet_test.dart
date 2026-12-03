@@ -23,13 +23,17 @@ void main() {
   Future<KitoPlayerController> pumpButton(
     WidgetTester tester, {
     VideoSource source = _full,
+    KitoPlayerTheme? theme,
   }) async {
     final controller = fakeController(engines, source: source);
     await controller.initialize();
     await tester.pumpApp(
-      Align(
-        alignment: Alignment.topRight,
-        child: KitoSettingsButton(controller: controller),
+      KitoPlayerScope(
+        theme: theme,
+        child: Align(
+          alignment: Alignment.topRight,
+          child: KitoSettingsButton(controller: controller),
+        ),
       ),
     );
     return controller;
@@ -53,6 +57,42 @@ void main() {
     expect(find.text('Normal'), findsOneWidget);
     expect(find.text('Subtitles'), findsOneWidget);
     expect(find.text('Off'), findsOneWidget);
+  });
+
+  testWidgets('le preset cinematic floute la vidéo derrière le menu et le '
+      'borde ; par défaut, ni flou ni bordure', (tester) async {
+    RoundedRectangleBorder cardShape() =>
+        tester
+                .widget<Material>(
+                  find
+                      .ancestor(
+                        of: find.text('Quality'),
+                        matching: find.byType(Material),
+                      )
+                      .first,
+                )
+                .shape!
+            as RoundedRectangleBorder;
+
+    await pumpButton(tester);
+    await open(tester);
+    expect(find.byType(BackdropFilter), findsNothing);
+    expect(cardShape().side, BorderSide.none);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+
+    const cinematic = KitoPlayerTheme.cinematic();
+    await pumpButton(tester, theme: cinematic);
+    await open(tester);
+    expect(find.byType(BackdropFilter), findsOneWidget);
+    expect(cardShape().side, cinematic.sheetBorder);
+    expect(cardShape().borderRadius, BorderRadius.circular(24));
+
+    // La pastille choisie reste lisible sur le menu translucide.
+    await tester.tap(find.text('Playback speed'));
+    await tester.pumpAndSettle();
+    final selected = tester.widget<Text>(find.text('1.0'));
+    expect(selected.style?.color?.a, 1);
   });
 
   testWidgets('sans qualités ni sous-titres, seule la vitesse reste', (

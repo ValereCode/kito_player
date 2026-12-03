@@ -1,7 +1,318 @@
 # kito_player
 
 [![pub package](https://img.shields.io/pub/v/kito_player.svg)](https://pub.dev/packages/kito_player)
+[![CI](https://github.com/ValereCode/kito_player/actions/workflows/ci.yml/badge.svg)](https://github.com/ValereCode/kito_player/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/ValereCode/kito_player/blob/main/LICENSE)
 
 A beautiful, YouTube-style video player for Flutter with gestures, chapters, thumbnails and full theming.
 
-🚧 En cours de développement — pas encore publié.
+```dart
+KitoPlayer(source: VideoSource.network('https://example.com/video.m3u8'))
+```
+
+One line gives you a complete player: animated controls that hide by themselves, double-tap to seek, long press for 2×, a progress bar with chapters and thumbnail previews, settings menus, full screen with rotation, subtitles, and texts in English or French.
+
+<!--
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ValereCode/kito_player/main/doc/images/double_tap.gif" width="250" alt="Double-tap on the right to skip 10 seconds">
+  <img src="https://raw.githubusercontent.com/ValereCode/kito_player/main/doc/images/long_press.gif" width="250" alt="Long press to play at 2x">
+  <img src="https://raw.githubusercontent.com/ValereCode/kito_player/main/doc/images/seek_preview.gif" width="250" alt="Drag to seek with a thumbnail preview">
+</p>
+-->
+
+## Features
+
+| Area | What you get |
+| --- | --- |
+| Sources | Network MP4 and HLS with HTTP headers, local files, assets |
+| Controls | Black gradients instead of a flat veil, play/pause morph, ±10 s buttons, auto-hide after 3 s of playback, thin progress line while hidden |
+| Gestures | Double-tap ±10 s that adds up (20 s, 30 s…) with a ripple and chevrons · long press for 2× with a haptic tick · drag to seek with the target time, the offset and a thumbnail · in full screen, vertical swipes for brightness (left) and volume (right) · swipe up for full screen, down to leave it · pinch in full screen to fill the screen |
+| Progress bar | Buffered range, a track that thickens under the finger, chapters as segments, a 16:9 thumbnail bubble with time and chapter |
+| Menus | YouTube-style settings sheet: quality « Auto (720p) », speed with presets and a fine slider from 0.25× to 2× in steps of 0.05, subtitles; a chapters list |
+| Full screen | Landscape or portrait from the video's ratio, immersive mode, system bars and orientation restored on exit |
+| Subtitles | SRT and WebVTT, parsed in Dart, from the network, an asset, a file or memory, fully styled by the theme |
+| End of video | Replay button, or an « Up next » card with a 5 s circular countdown you can cancel |
+| Resume | Playback resumes where it was left, through your own storage (`KitoPositionStore`) |
+| Theme | Three presets — `youtube`, `minimal`, `cinematic` — and every color, size, duration and icon in `KitoPlayerTheme` |
+| Languages | English and French built in, following the app's locale; any text can be replaced |
+| System | Screen kept on while playing, pause when the app goes to the background, a Semantics label on every button |
+| Analytics | A `Stream` of typed events: play, seek, quality change, buffering time, end, error. The package never sends anything anywhere |
+
+## Getting started
+
+```sh
+flutter pub add kito_player
+```
+
+kito_player plays videos with [video_player](https://pub.dev/packages/video_player) (ExoPlayer on Android, AVPlayer on iOS). It supports **Android 7.0+ (API 24)** and **iOS 13+**. Web and desktop compile, but are not tested yet.
+
+### Android
+
+In `android/app/build.gradle.kts`, make sure `minSdk` is at least 24:
+
+```kotlin
+defaultConfig {
+    minSdk = 24
+}
+```
+
+Network videos need the internet permission in `android/app/src/main/AndroidManifest.xml`. Debug builds have it already; release builds need it:
+
+```xml
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <application ...>
+```
+
+Prefer `https://` URLs. For plain `http://`, add `android:usesCleartextTraffic="true"` to `<application>`.
+
+### iOS
+
+Nothing to add for `https://` videos. For plain `http://`, allow it in `ios/Runner/Info.plist`:
+
+```xml
+<key>NSAppTransportSecurity</key>
+<dict>
+    <key>NSAllowsArbitraryLoads</key>
+    <true/>
+</dict>
+```
+
+Full screen turns the device to landscape: keep the landscape orientations in `UISupportedInterfaceOrientations`, as Flutter's template does.
+
+## Usage
+
+### One line
+
+`KitoPlayer` creates its controller, plays the video, and releases everything when it leaves the screen:
+
+```dart
+KitoPlayer(source: VideoSource.network('https://example.com/video.m3u8'))
+```
+
+### With your own controller
+
+Create a `KitoPlayerController` when your code needs to drive playback, read its state or listen to its events. You own it: dispose it.
+
+```dart
+final controller = KitoPlayerController(
+  source: VideoSource.network(
+    url,
+    headers: {'Authorization': 'Bearer $token'},
+    title: 'Episode 1',
+    qualities: [
+      VideoQuality(label: '1080p', url: url1080),
+      VideoQuality(label: '480p', url: url480),
+    ],
+    subtitles: [
+      SubtitleTrack.network(label: 'English', language: 'en', url: vttEn),
+      SubtitleTrack.network(label: 'Français', language: 'fr', url: vttFr),
+    ],
+    chapters: [
+      Chapter(title: 'Intro', start: Duration.zero),
+      Chapter(title: 'The plan', start: Duration(minutes: 2)),
+    ],
+    thumbnails: ThumbnailSprite(
+      url: spriteUrl,
+      columns: 10,
+      interval: Duration(seconds: 5),
+    ),
+  ),
+  config: const KitoPlayerConfig(
+    autoPlay: true,
+    startAt: Duration(seconds: 42),
+    speeds: [0.5, 1, 1.25, 1.5, 2],
+  ),
+  positionStore: myPositionStore,
+);
+
+KitoPlayer(
+  controller: controller,
+  theme: const KitoPlayerTheme.youtube(accent: Color(0xFF3EA6FF)),
+  onNext: playNextEpisode,
+  topBarActions: [
+    IconButton(icon: const Icon(Icons.share), onPressed: share),
+  ],
+);
+```
+
+The controller plays, pauses, seeks and switches quality, speed, subtitles and full screen. Switching quality keeps the position, the speed, the subtitles and whether the video was playing.
+
+```dart
+await controller.seekBy(const Duration(seconds: 30));
+await controller.setSpeed(1.5);
+await controller.setQuality(controller.source.qualities.last);
+controller.enterFullscreen();
+```
+
+Its `value` is an immutable `KitoPlayerValue`, and the controller is a `ValueListenable`: rebuild only what needs it.
+
+```dart
+ValueListenableBuilder<KitoPlayerValue>(
+  valueListenable: controller,
+  builder: (context, value, _) => Text(value.isPlaying ? 'Playing' : 'Paused'),
+);
+```
+
+### Analytics
+
+```dart
+controller.events.listen((event) {
+  switch (event) {
+    case KitoPlayEvent(isFirstPlay: true):
+      analytics.log('video_start');
+    case KitoBufferingEvent(:final duration):
+      analytics.log('rebuffer', duration.inMilliseconds);
+    case KitoErrorEvent(:final error):
+      analytics.log('video_error', error.message);
+    default:
+      break;
+  }
+});
+```
+
+Errors are typed — `KitoNetworkException`, `KitoSourceNotFoundException`, `KitoUnsupportedFormatException`, `KitoPlaybackException` — and the error screen's « Retry » button resumes at the last position.
+
+## Theming
+
+Three presets, each tunable with `copyWith`:
+
+| Preset | Look |
+| --- | --- |
+| `KitoPlayerTheme.youtube()` | The default: red accent, white rounded icons, black gradients |
+| `KitoPlayerTheme.minimal()` | For players in a list: no ±10 s buttons, a thinner bar, the thumb only under the finger |
+| `KitoPlayerTheme.cinematic()` | Glassmorphism: menus blur the video behind them, a thin light border, a neon accent |
+
+```dart
+KitoPlayer(
+  source: source,
+  theme: const KitoPlayerTheme.cinematic().copyWith(sheetRadius: 28),
+);
+```
+
+Or register it once for the whole app, as a theme extension:
+
+```dart
+MaterialApp(
+  theme: ThemeData(
+    extensions: const [KitoPlayerTheme.minimal(accent: Color(0xFFFFC107))],
+  ),
+);
+```
+
+`KitoPlayerTheme` is a `ThemeExtension` of the `ThemeData` from [material_ui](https://pub.dev/packages/material_ui), Flutter's Material package since Flutter 3.50. Apps still on `package:flutter/material.dart` pass it with `KitoPlayer(theme: …)`.
+
+Every color, size, text style, duration and curve is a token: `accent`, `iconColor`, `scrimGradient`, `trackHeight`, `thumbRadius`, `sheetBackground`, `sheetBlurSigma`, `subtitleTextStyle`, `fadeDuration`, `autoHideDelay` and many more. Icons come from `KitoIcons`:
+
+```dart
+const KitoPlayerTheme.youtube().copyWith(
+  icons: const KitoIcons(
+    play: Icons.play_circle_fill_rounded,
+    pause: Icons.pause_circle_filled_rounded,
+    settings: Icons.tune_rounded,
+  ),
+);
+```
+
+## Languages
+
+The player speaks English and French out of the box and follows the app's locale. Declare French among your app's locales, with the Material delegates of `material_ui` (or of `flutter_localizations` if your app still uses `package:flutter/material.dart`):
+
+```dart
+MaterialApp(
+  localizationsDelegates: GlobalMaterialLocalizations.delegates,
+  supportedLocales: const [Locale('en'), Locale('fr')],
+);
+```
+
+Force a language with `strings: KitoPlayerStrings.fr`, or bring your own texts; those you leave out stay in English:
+
+```dart
+KitoPlayer(
+  source: source,
+  strings: const KitoPlayerStrings(
+    play: 'Reproducir',
+    pause: 'Pausa',
+    settings: 'Ajustes',
+    speed: 'Velocidad',
+  ),
+);
+```
+
+Translations into other languages are welcome as pull requests.
+
+## Build your own controls
+
+The default controls are made of public widgets. Use them to compose your own layout with `controlsBuilder`:
+
+```dart
+KitoPlayer(
+  controller: controller,
+  controlsBuilder: (context, controller) => Stack(
+    fit: StackFit.expand,
+    children: [
+      KitoGestureLayer(controller: controller),
+      Center(child: KitoPlayButton(controller: controller)),
+      Positioned(
+        left: 12,
+        right: 12,
+        bottom: 8,
+        child: Row(
+          children: [
+            KitoTimeLabel(controller: controller),
+            Expanded(child: KitoSeekBar(controller: controller)),
+            KitoSettingsButton(controller: controller),
+            KitoFullscreenButton(controller: controller),
+          ],
+        ),
+      ),
+    ],
+  ),
+);
+```
+
+Other building blocks: `KitoSeekButton`, `KitoSubtitleButton`, `KitoChapterLabel`, `KitoMiniProgressBar`, `KitoSubtitleView`, `KitoThumbnail`, `KitoUpNext`, `KitoLoadingIndicator`, `KitoErrorView`, and `KitoSheetRow` with `KitoSheetHeader` for menus in the player's style. `loadingBuilder`, `errorBuilder` and `endScreenBuilder` replace the loading, error and end screens.
+
+Playback goes through a `PlayerEngine` interface: `VideoPlayerEngine` is the default, and another engine can be plugged in with `engineFactory`.
+
+## Compared with chewie and better_player
+
+Both are mature packages. Here is where each one stands, from their pub.dev pages in December 2026:
+
+| | kito_player 0.1 | chewie 1.18 | better_player 1.39 |
+| --- | --- | --- | --- |
+| Playback engine | `video_player`, swappable | `video_player` | Its own: Media3, AVPlayer, Shaka, libmpv |
+| Double-tap to seek | ✅ adds up, with ripple and chevrons | ✅ | — |
+| Long press for 2× | ✅ | — | — |
+| Swipes for brightness and volume | ✅ | — | — |
+| Drag on the video to seek, with preview | ✅ | — | — |
+| Chapters on the progress bar | ✅ | ✅ | — |
+| Thumbnail preview while seeking | ✅ sprite or builder | — | — |
+| Quality selection | ✅ one URL per quality | ✅ | ✅ adaptive HLS tracks |
+| Subtitles | SRT, WebVTT | ✅ cues you provide | SRT, WebVTT, TTML, CEA-608/708 |
+| « Up next » countdown | ✅ | — | Playlists |
+| Built-in translations | English, French | Texts supplied by the app | ✅ |
+| Theme | 3 presets, every token and icon | Progress bar colors, subtitle style | Themes |
+| Picture-in-picture | Planned for 1.1 | — | ✅ |
+| Cache, DRM | — | — | ✅ |
+
+— : not offered, or not documented in the package's README or changelog.
+
+Choose **chewie** for a proven, community-maintained wrapper around `video_player`; **better_player** for DRM, caching, picture-in-picture, playlists or desktop and web engines; **kito_player** for YouTube-grade gestures and motion, a player made of public pieces you can theme down to the last icon, and a short list of dependencies: `video_player`, `material_ui` and three small device plugins.
+
+## Example app
+
+[`example/`](https://github.com/ValereCode/kito_player/tree/main/example) has one screen per feature: sources, controls, gestures, progress bar, menus, full screen, subtitles, resume and up next, themes and languages.
+
+```sh
+cd example
+flutter run
+```
+
+## Not in 0.1
+
+Picture-in-picture and background playback (planned for 1.1), disk cache and offline downloads, Chromecast and AirPlay, DRM, ads, and a vertical feed (a separate package, later). Web and desktop compile but are not tested.
+
+## License
+
+MIT — see [LICENSE](https://github.com/ValereCode/kito_player/blob/main/LICENSE).

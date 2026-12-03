@@ -34,6 +34,12 @@ sealed class KitoPlayerException implements Exception {
 
 /// The video could not be downloaded: no connection, timeout, or a server
 /// error.
+///
+/// ```dart
+/// if (controller.value.error is KitoNetworkException) {
+///   showOfflineBanner(onRetry: controller.retry);
+/// }
+/// ```
 final class KitoNetworkException extends KitoPlayerException {
   /// Creates a network failure described by [message].
   const new(super.message, {super.cause});
@@ -44,6 +50,12 @@ final class KitoNetworkException extends KitoPlayerException {
 
 /// The video does not exist: missing file or asset, unknown URL, or an
 /// invalid address.
+///
+/// ```dart
+/// if (controller.value.error is KitoSourceNotFoundException) {
+///   playlist.skip(current);
+/// }
+/// ```
 final class KitoSourceNotFoundException extends KitoPlayerException {
   /// Creates a missing-source failure described by [message].
   const new(super.message, {super.cause});
@@ -54,6 +66,12 @@ final class KitoSourceNotFoundException extends KitoPlayerException {
 
 /// The video was found but its container or codec cannot be decoded on this
 /// device.
+///
+/// ```dart
+/// if (controller.value.error is KitoUnsupportedFormatException) {
+///   await controller.setQuality(lowestQuality);
+/// }
+/// ```
 final class KitoUnsupportedFormatException extends KitoPlayerException {
   /// Creates an unsupported-format failure described by [message].
   const new(super.message, {super.cause});
@@ -62,7 +80,13 @@ final class KitoUnsupportedFormatException extends KitoPlayerException {
   String toString() => 'KitoUnsupportedFormatException: $message';
 }
 
-/// Any other playback failure.
+/// Any other playback failure. Its [cause] holds the engine's own error.
+///
+/// ```dart
+/// if (controller.value.error case KitoPlaybackException(:final cause)) {
+///   crashReporter.log('playback', cause);
+/// }
+/// ```
 final class KitoPlaybackException extends KitoPlayerException {
   /// Creates a playback failure described by [message].
   const new(super.message, {super.cause});
@@ -74,6 +98,14 @@ final class KitoPlaybackException extends KitoPlayerException {
 /// A subtitle track could not be loaded or read. Playback goes on without
 /// subtitles: this one only comes with a `KitoErrorEvent`, never in
 /// `KitoPlayerValue.error`.
+///
+/// ```dart
+/// controller.events.listen((event) {
+///   if (event case KitoErrorEvent(error: KitoSubtitleException())) {
+///     showSnackBar('Subtitles unavailable');
+///   }
+/// });
+/// ```
 final class KitoSubtitleException extends KitoPlayerException {
   /// Creates a subtitle failure described by [message].
   const new(super.message, {super.cause});

@@ -3,45 +3,6 @@ import 'dart:async';
 import 'package:kito_player/kito_player.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Raccourci de vitesse à la française : `0,25`, `1,0`, `1,5`…
-String _frenchSpeedOption(double speed) =>
-    (speed == speed.roundToDouble()
-            ? speed.toStringAsFixed(1)
-            : speed.toString())
-        .replaceAll('.', ',');
-
-/// Textes du lecteur en français, en attendant les traductions intégrées.
-const frenchStrings = KitoPlayerStrings(
-  play: 'Lecture',
-  pause: 'Pause',
-  replay: 'Revoir',
-  retry: 'Réessayer',
-  loading: 'Chargement de la vidéo',
-  zoomToFill: 'Zoom pour remplir',
-  zoomToFit: 'Taille d’origine',
-  settings: 'Réglages',
-  quality: 'Qualité',
-  speed: 'Vitesse de lecture',
-  speedNormal: 'Normale',
-  speedOption: _frenchSpeedOption,
-  speedDown: 'Plus lent',
-  speedUp: 'Plus rapide',
-  subtitles: 'Sous-titres',
-  subtitlesOff: 'Désactivés',
-  back: 'Retour',
-  closeMenu: 'Fermer',
-  chapters: 'Chapitres',
-  upNext: 'À suivre',
-  playNext: 'Lancer la vidéo suivante',
-  cancel: 'Annuler',
-  subtitleError: 'Impossible de charger les sous-titres.',
-  networkError: 'Impossible de charger la vidéo. Vérifie ta connexion.',
-  sourceNotFoundError: 'Cette vidéo est indisponible.',
-  unsupportedFormatError:
-      'Ce format vidéo n’est pas pris en charge sur cet appareil.',
-  playbackError: 'La lecture a échoué.',
-);
-
 /// Lit [source] avec un contrôleur géré par la page, et affiche son statut et
 /// ses derniers événements.
 class PlayerPage extends StatefulWidget {
@@ -99,7 +60,7 @@ class _PlayerPageState extends State<PlayerPage> {
       appBar: AppBar(title: Text(widget.title)),
       body: ListView(
         children: [
-          KitoPlayer(controller: _controller, strings: frenchStrings),
+          KitoPlayer(controller: _controller),
           ListTile(
             title: const Text('Source'),
             subtitle: Text('${widget.source}'),

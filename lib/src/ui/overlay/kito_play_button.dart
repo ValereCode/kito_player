@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:kito_player/src/core/kito_player_controller.dart';
 import 'package:kito_player/src/core/kito_player_value.dart';
 import 'package:kito_player/src/l10n/kito_player_strings.dart';
+import 'package:kito_player/src/theme/kito_icons.dart';
 import 'package:kito_player/src/theme/kito_player_theme.dart';
 import 'package:kito_player/src/ui/overlay/kito_state_views.dart';
 import 'package:material_ui/material_ui.dart';
@@ -39,6 +40,7 @@ class _KitoPlayButtonState extends State<KitoPlayButton>
     vsync: this,
     value: _status == KitoPlayerStatus.playing ? 1 : 0,
   );
+  late final Animation<double> _playOpacity = ReverseAnimation(_morph);
 
   @override
   void initState() {
@@ -95,7 +97,7 @@ class _KitoPlayButtonState extends State<KitoPlayButton>
         return _button(
           theme,
           label: strings.replay,
-          icon: const Icon(Icons.replay_rounded),
+          icon: Icon(theme.icons.replay),
         );
       case KitoPlayerStatus.ready ||
           KitoPlayerStatus.playing ||
@@ -105,9 +107,25 @@ class _KitoPlayButtonState extends State<KitoPlayButton>
           label: _status == KitoPlayerStatus.playing
               ? strings.pause
               : strings.play,
-          icon: AnimatedIcon(icon: AnimatedIcons.play_pause, progress: _morph),
+          icon: _playPause(theme.icons),
         );
     }
+  }
+
+  /// The Material play / pause morph with the default icons, else a fade
+  /// between the theme's icons.
+  Widget _playPause(KitoIcons icons) {
+    const defaults = KitoIcons();
+    if (icons.play == defaults.play && icons.pause == defaults.pause) {
+      return AnimatedIcon(icon: AnimatedIcons.play_pause, progress: _morph);
+    }
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        FadeTransition(opacity: _playOpacity, child: Icon(icons.play)),
+        FadeTransition(opacity: _morph, child: Icon(icons.pause)),
+      ],
+    );
   }
 
   Widget _button(

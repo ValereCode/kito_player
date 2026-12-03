@@ -6,6 +6,17 @@ import 'package:kito_player/src/subtitles/subtitle_cue.dart';
 import 'package:kito_player/src/subtitles/subtitle_track.dart';
 
 /// Where a player is in its lifecycle. See [KitoPlayerValue.status].
+///
+/// ```dart
+/// ValueListenableBuilder<KitoPlayerValue>(
+///   valueListenable: controller,
+///   builder: (context, value, _) => switch (value.status) {
+///     KitoPlayerStatus.completed => const Text('Thanks for watching'),
+///     KitoPlayerStatus.error => const Text('Playback failed'),
+///     _ => const SizedBox.shrink(),
+///   },
+/// );
+/// ```
 enum KitoPlayerStatus {
   /// Created, not initialized yet.
   idle,
@@ -38,6 +49,18 @@ enum KitoPlayerStatus {
 /// A new value is published each time something changes, including the
 /// [position] several times per second during playback. Widgets that only
 /// care about the [status] should not rebuild on every position change.
+///
+/// ```dart
+/// // Read it once…
+/// if (controller.value.isPlaying) await controller.pause();
+///
+/// // …or rebuild with it.
+/// ValueListenableBuilder<KitoPlayerValue>(
+///   valueListenable: controller,
+///   builder: (context, value, _) =>
+///       Text('${value.position.inSeconds} / ${value.duration.inSeconds} s'),
+/// );
+/// ```
 @immutable
 class KitoPlayerValue {
   /// Creates a state snapshot. The defaults describe a player that has not

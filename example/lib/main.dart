@@ -6,6 +6,7 @@ import 'package:kito_player_example/overlay_page.dart';
 import 'package:kito_player_example/progress_page.dart';
 import 'package:kito_player_example/sources_page.dart';
 import 'package:kito_player_example/subtitles_page.dart';
+import 'package:kito_player_example/theme_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const KitoPlayerExampleApp());
@@ -20,6 +21,10 @@ class KitoPlayerExampleApp extends StatelessWidget {
     return MaterialApp(
       title: 'kito_player',
       debugShowCheckedModeBanner: false,
+      // L'app suit la langue du téléphone, en français ou en anglais, et le
+      // lecteur avec elle.
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      supportedLocales: const [Locale('fr'), Locale('en')],
       theme: ThemeData(
         brightness: Brightness.dark,
         colorSchemeSeed: Colors.red,
@@ -95,6 +100,8 @@ Widget _subtitlesPage(BuildContext context) => const SubtitlesPage();
 
 Widget _nextPage(BuildContext context) => const NextPage();
 
+Widget _themePage(BuildContext context) => const ThemePage();
+
 /// Les fonctionnalités « Inclus en v1 » de doc/SPEC.md.
 const _demos = <_Demo>[
   _Demo(
@@ -148,6 +155,7 @@ const _demos = <_Demo>[
   _Demo(
     icon: Icons.palette_outlined,
     title: 'Thème et traductions',
-    detail: 'Presets youtube, minimal et cinematic ; FR et EN',
+    detail: 'Presets youtube, minimal et cinematic, icônes ; FR et EN',
+    page: _themePage,
   ),
 ];

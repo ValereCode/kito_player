@@ -18,6 +18,19 @@ import 'package:material_ui/material_ui.dart';
 
 /// Builds part of a player from its controller, such as
 /// [KitoPlayer.loadingBuilder] or [KitoPlayer.controlsBuilder].
+///
+/// ```dart
+/// KitoPlayer(
+///   controller: controller,
+///   loadingBuilder: (context, controller) => Stack(
+///     fit: StackFit.expand,
+///     children: [
+///       Image.network(posterUrl, fit: BoxFit.cover),
+///       const Center(child: KitoLoadingIndicator()),
+///     ],
+///   ),
+/// );
+/// ```
 typedef KitoPlayerWidgetBuilder = Widget Function(
   BuildContext context,
   KitoPlayerController controller,
@@ -39,9 +52,14 @@ typedef KitoPlayerWidgetBuilder = Widget Function(
 /// with [KitoPlayerConfig.aspectRatio]. The video keeps its own ratio
 /// inside, on the [KitoPlayerTheme.backgroundColor].
 ///
-/// It keeps the screen on while the video plays, and shows the video full
-/// screen when its controller asks for it, turning the device to suit the
-/// video.
+/// It keeps the screen on while the video plays, pauses it when the app goes
+/// to the background, and shows the video full screen when its controller
+/// asks for it, turning the device to suit the video. See
+/// [KitoPlayerConfig.keepScreenOn] and [KitoPlayerConfig.pauseInBackground].
+///
+/// It speaks the language of the app's `Localizations`, English or French,
+/// unless given [strings]. Its look comes from [theme], or the theme in
+/// effect: try the presets of [KitoPlayerTheme].
 class KitoPlayer extends StatefulWidget {
   /// Creates a player for [source], or driven by [controller]: pass exactly
   /// one of them.
@@ -149,6 +167,7 @@ class KitoPlayer extends StatefulWidget {
 
 class _KitoPlayerState extends State<KitoPlayer> {
   late KitoPlayerController _controller;
+  late final AppLifecycleListener _lifecycle;
   bool _ownsController = false;
   bool _playing = false;
   bool _fullscreen = false;
@@ -158,6 +177,7 @@ class _KitoPlayerState extends State<KitoPlayer> {
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(onPause: _onAppPaused);
     _attach();
   }
 
@@ -175,8 +195,13 @@ class _KitoPlayerState extends State<KitoPlayer> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _detach();
     super.dispose();
+  }
+
+  void _onAppPaused() {
+    if (_controller.config.pauseInBackground) unawaited(_controller.pause());
   }
 
   void _attach() {

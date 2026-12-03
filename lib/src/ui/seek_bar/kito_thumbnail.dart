@@ -7,6 +7,17 @@ import 'package:material_ui/material_ui.dart';
 
 /// Builds a preview image of the video at [position]: see
 /// `KitoPlayer.thumbnailBuilder`.
+///
+/// ```dart
+/// KitoPlayer(
+///   controller: controller,
+///   // One image every 10 seconds, served by your backend.
+///   thumbnailBuilder: (context, position) => Image.network(
+///     'https://example.com/thumbs/${position.inSeconds ~/ 10}.jpg',
+///     fit: BoxFit.cover,
+///   ),
+/// );
+/// ```
 typedef KitoThumbnailBuilder = Widget Function(
   BuildContext context,
   Duration position,

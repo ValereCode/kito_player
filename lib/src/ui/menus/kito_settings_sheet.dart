@@ -32,7 +32,7 @@ class KitoSettingsButton extends StatelessWidget {
       color: theme.iconColor,
       iconSize: theme.iconSize,
       padding: theme.buttonPadding,
-      icon: const Icon(Icons.settings_outlined),
+      icon: Icon(theme.icons.settings),
     );
   }
 }
@@ -48,7 +48,14 @@ class KitoSettingsButton extends StatelessWidget {
 /// buttons, and the shortcuts of `KitoPlayerConfig.speeds`.
 ///
 /// `KitoSettingsButton` opens it; open it from your own button with
-/// [KitoSettingsSheet.show].
+/// [KitoSettingsSheet.show]:
+///
+/// ```dart
+/// IconButton(
+///   icon: const Icon(Icons.tune_rounded),
+///   onPressed: () => KitoSettingsSheet.show(context, controller: controller),
+/// );
+/// ```
 class KitoSettingsSheet extends StatefulWidget {
   /// Creates the settings menu of [controller].
   const new({required this.controller, super.key});
@@ -146,20 +153,21 @@ class _KitoSettingsSheetState extends State<KitoSettingsSheet> {
     Size size,
   ) {
     final strings = KitoPlayerStrings.of(context);
+    final icons = KitoPlayerTheme.of(context).icons;
     final source = _controller.source;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         if (source.qualities.isNotEmpty)
           KitoSheetRow(
-            leading: Icons.high_quality_outlined,
+            leading: icons.quality,
             label: strings.quality,
             value: _qualityLabel(strings, quality, size),
             showChevron: true,
             onTap: () => _open(_Page.quality),
           ),
         KitoSheetRow(
-          leading: Icons.slow_motion_video_rounded,
+          leading: icons.speed,
           label: strings.speed,
           value: _speedLabel(strings, speed),
           showChevron: true,
@@ -167,7 +175,7 @@ class _KitoSettingsSheetState extends State<KitoSettingsSheet> {
         ),
         if (source.subtitles.isNotEmpty)
           KitoSheetRow(
-            leading: Icons.closed_caption_outlined,
+            leading: icons.subtitles,
             label: strings.subtitles,
             value: subtitle?.label ?? strings.subtitlesOff,
             showChevron: true,
@@ -223,7 +231,7 @@ class _KitoSettingsSheetState extends State<KitoSettingsSheet> {
                 tooltip: strings.back,
                 color: theme.iconColor,
                 iconSize: theme.iconSize,
-                icon: const Icon(Icons.arrow_back_rounded),
+                icon: Icon(theme.icons.back),
               ),
               Expanded(
                 child: Text(
@@ -239,7 +247,7 @@ class _KitoSettingsSheetState extends State<KitoSettingsSheet> {
             spacing: theme.spacing,
             children: [
               _RoundButton(
-                icon: Icons.remove_rounded,
+                icon: theme.icons.decrease,
                 tooltip: strings.speedDown,
                 onPressed: speed > _minSpeed
                     ? () => change(speed - _speedStep)
@@ -264,7 +272,7 @@ class _KitoSettingsSheetState extends State<KitoSettingsSheet> {
                 ),
               ),
               _RoundButton(
-                icon: Icons.add_rounded,
+                icon: theme.icons.increase,
                 tooltip: strings.speedUp,
                 onPressed: speed < _maxSpeed
                     ? () => change(speed + _speedStep)
@@ -402,9 +410,11 @@ class _SpeedChip extends StatelessWidget {
                     fit: BoxFit.scaleDown,
                     child: Text(
                       label,
+                      // The menu's color, opaque even when the menu lets the
+                      // video show through.
                       style: selected
                           ? theme.sheetTextStyle.copyWith(
-                              color: theme.sheetBackground,
+                              color: theme.sheetBackground.withValues(alpha: 1),
                             )
                           : theme.sheetTextStyle,
                     ),

@@ -9,7 +9,28 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 ///
 /// [KitoSystemControls.platform] is the default. Pass another implementation
 /// to `KitoPlayer.systemControls` to change how these behave, or to replace
-/// them in tests.
+/// them in tests. To change a single behaviour, hand the others to
+/// [KitoSystemControls.platform]:
+///
+/// ```dart
+/// class SilentControls extends KitoSystemControls {
+///   const SilentControls();
+///
+///   static const _platform = KitoSystemControls.platform;
+///
+///   // No vibration on long press.
+///   @override
+///   Future<void> hapticFeedback() async {}
+///
+///   @override
+///   Future<void> keepScreenOn({required bool enabled}) =>
+///       _platform.keepScreenOn(enabled: enabled);
+///
+///   // … the other methods call _platform the same way.
+/// }
+///
+/// KitoPlayer(controller: controller, systemControls: const SilentControls());
+/// ```
 abstract class KitoSystemControls {
   /// Base constructor for implementations.
   const new();

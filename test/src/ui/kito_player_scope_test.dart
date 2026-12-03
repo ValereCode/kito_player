@@ -43,7 +43,7 @@ void main() {
   test('ne prévient les dépendants que si le thème ou les textes changent', () {
     const child = SizedBox();
     const theme = KitoPlayerTheme();
-    const strings = KitoPlayerStrings();
+    const strings = KitoPlayerStrings.en;
     const scope = KitoPlayerScope(theme: theme, strings: strings, child: child);
 
     expect(

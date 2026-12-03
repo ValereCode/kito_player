@@ -57,9 +57,26 @@ abstract class PlayerEngine {
 }
 
 /// Creates the [PlayerEngine] of a `KitoPlayerController`.
+///
+/// ```dart
+/// KitoPlayerController(
+///   source: VideoSource.network(url),
+///   engineFactory: () => MyEngine(cache: videoCache),
+/// );
+/// ```
 typedef PlayerEngineFactory = PlayerEngine Function();
 
 /// Immutable report of a [PlayerEngine]: what it plays and where.
+///
+/// An engine publishes a new report on each change:
+///
+/// ```dart
+/// final _state = ValueNotifier(const PlayerEngineState());
+///
+/// void _onPosition(Duration position) {
+///   _state.value = _state.value.copyWith(position: position);
+/// }
+/// ```
 @immutable
 class PlayerEngineState {
   /// Creates a report. The defaults describe an engine that has not loaded

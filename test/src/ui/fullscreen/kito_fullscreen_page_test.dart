@@ -46,7 +46,7 @@ void main() {
       KitoFullscreenPage(
         controller: controller,
         theme: const KitoPlayerTheme(),
-        strings: const KitoPlayerStrings(),
+        strings: KitoPlayerStrings.en,
       ),
       size: const Size(640, 360),
     );
@@ -94,7 +94,7 @@ void main() {
       KitoFullscreenPage(
         controller: controller,
         theme: const KitoPlayerTheme(),
-        strings: const KitoPlayerStrings(),
+        strings: KitoPlayerStrings.en,
       ),
     );
     final page =

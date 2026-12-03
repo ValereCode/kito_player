@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   check:
-    name: Format, analyse, tests, dry-run
+    name: Format, analyse, tests, goldens, pub points
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -25,12 +25,27 @@ jobs:
       - name: Format
         run: dart format --set-exit-if-changed .
 
+      # Couvre aussi example/, qui a son propre analysis_options.yaml.
       - name: Analyse
         run: flutter analyze
 
-      # Goldens compris : la CI Linux est la référence pour les tests golden.
       - name: Tests
+        run: flutter test --exclude-tags golden
+
+      # La CI Linux fait foi pour les goldens. Leurs références se
+      # régénèrent avec le workflow « Goldens », lancé à la main.
+      - name: Tests golden
+        run: flutter test --tags golden
+
+      - name: Tests de l'exemple
+        working-directory: example
         run: flutter test
 
       - name: Publication (dry-run)
         run: dart pub publish --dry-run
+
+      # 160/160 points sur pub.dev : pana échoue au premier point perdu.
+      - name: Pub points (pana)
+        run: |
+          dart pub global activate pana
+          dart pub global run pana --exit-code-threshold 0 .

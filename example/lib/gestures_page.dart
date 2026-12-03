@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:kito_player/kito_player.dart';
-import 'package:kito_player_example/player_page.dart' show frenchStrings;
 import 'package:material_ui/material_ui.dart';
 
 const _bigBuckBunnyHls = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
@@ -88,7 +87,7 @@ class _GesturesPageState extends State<GesturesPage> {
       appBar: AppBar(title: const Text('Gestes')),
       body: ListView(
         children: [
-          KitoPlayer(controller: _controller, strings: frenchStrings),
+          KitoPlayer(controller: _controller),
           SwitchListTile(
             title: const Text('Luminosité et volume hors plein écran'),
             subtitle: const Text('KitoPlayerConfig.volumeBrightnessInline'),
@@ -100,7 +99,7 @@ class _GesturesPageState extends State<GesturesPage> {
             builder: (context, value, _) => ListTile(
               title: const Text('Vitesse et cadrage'),
               subtitle: Text(
-                '${frenchStrings.speedValue(value.speed)} · '
+                '${KitoPlayerStrings.of(context).speedValue(value.speed)} · '
                 '${value.isZoomed ? 'zoom pour remplir' : 'vidéo entière'}',
               ),
             ),

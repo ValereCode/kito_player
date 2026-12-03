@@ -11,7 +11,7 @@ Future<void> _pumpApp(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('l’accueil ouvre les démos prêtes, les autres attendent', (
+  testWidgets('l’accueil ouvre une démo par fonctionnalité de la v1', (
     tester,
   ) async {
     await _pumpApp(tester);
@@ -27,7 +27,7 @@ void main() {
       ('Plein écran', true),
       ('Sous-titres', true),
       ('Reprise et vidéo suivante', true),
-      ('Thème et traductions', false),
+      ('Thème et traductions', true),
     ];
     for (final (title, ready) in demos) {
       await tester.scrollUntilVisible(find.text(title), 100);

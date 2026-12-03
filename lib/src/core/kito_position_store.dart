@@ -45,6 +45,16 @@ abstract interface class KitoPositionStore {
 
 /// A [KitoPositionStore] that keeps positions in memory, as long as the app
 /// runs. Handy for demos and tests.
+///
+/// ```dart
+/// // One store for the whole app: each video resumes where it was left.
+/// final positions = KitoMemoryPositionStore();
+///
+/// KitoPlayerController(
+///   source: VideoSource.network(url),
+///   positionStore: positions,
+/// );
+/// ```
 class KitoMemoryPositionStore implements KitoPositionStore {
   final Map<String, Duration> _positions = <String, Duration>{};
 

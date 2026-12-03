@@ -64,6 +64,14 @@ sealed class SubtitleTrack {
 }
 
 /// A [SubtitleTrack] downloaded over HTTP(S). See [SubtitleTrack.network].
+///
+/// ```dart
+/// const track = SubtitleTrack.network(
+///   label: 'English',
+///   language: 'en',
+///   url: 'https://example.com/subtitles/en.vtt',
+/// );
+/// ```
 final class NetworkSubtitleTrack extends SubtitleTrack {
   /// Creates a track downloaded from [url].
   const new({
@@ -103,6 +111,14 @@ final class NetworkSubtitleTrack extends SubtitleTrack {
 }
 
 /// A [SubtitleTrack] bundled as a Flutter asset. See [SubtitleTrack.asset].
+///
+/// ```dart
+/// const track = SubtitleTrack.asset(
+///   label: 'Français',
+///   language: 'fr',
+///   name: 'assets/subtitles/fr.srt',
+/// );
+/// ```
 final class AssetSubtitleTrack extends SubtitleTrack {
   /// Creates a track read from the asset [name].
   const new({
@@ -134,6 +150,11 @@ final class AssetSubtitleTrack extends SubtitleTrack {
 }
 
 /// A [SubtitleTrack] read from a file. See [SubtitleTrack.file].
+///
+/// ```dart
+/// // Subtitles the app downloaded next to the video.
+/// final track = SubtitleTrack.file(label: 'English', path: subtitles.path);
+/// ```
 final class FileSubtitleTrack extends SubtitleTrack {
   /// Creates a track read from the file at [path].
   const new({required super.label, required this.path, super.language})
@@ -158,6 +179,11 @@ final class FileSubtitleTrack extends SubtitleTrack {
 
 /// A [SubtitleTrack] whose text is already loaded. See
 /// [SubtitleTrack.memory].
+///
+/// ```dart
+/// // Subtitles returned by your API with the video.
+/// final track = SubtitleTrack.memory(label: 'English', text: lesson.vtt);
+/// ```
 final class MemorySubtitleTrack extends SubtitleTrack {
   /// Creates a track from the subtitle [text].
   const new({required super.label, required this.text, super.language})

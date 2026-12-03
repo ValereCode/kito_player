@@ -17,8 +17,9 @@ import 'package:kito_player/src/theme/kito_player_theme.dart';
 /// );
 /// ```
 ///
-/// A `null` value falls back to the app's theme extension for the theme,
-/// and to the defaults otherwise.
+/// A `null` value falls back to the app's theme extension for the theme, to
+/// the built-in texts of the app's language for the strings, and to the
+/// platform for the system controls.
 class KitoPlayerScope extends InheritedWidget {
   /// Provides [theme], [strings] and [systemControls] to [child] and its
   /// descendants.
@@ -33,7 +34,8 @@ class KitoPlayerScope extends InheritedWidget {
   /// Theme for the player widgets below, or `null` for the fallbacks.
   final KitoPlayerTheme? theme;
 
-  /// Texts for the player widgets below, or `null` for the defaults.
+  /// Texts for the player widgets below, or `null` for the built-in texts of
+  /// the app's language.
   final KitoPlayerStrings? strings;
 
   /// Device services for the player widgets below, or `null` for

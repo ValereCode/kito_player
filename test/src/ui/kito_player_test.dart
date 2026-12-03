@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kito_player/kito_player.dart';
 import 'package:kito_player/src/ui/fullscreen/kito_fullscreen_page.dart';
@@ -94,7 +95,7 @@ void main() {
       await tester.pumpApp(player());
       await tester.pump();
 
-      expect(find.text(const KitoPlayerStrings().networkError), findsOneWidget);
+      expect(find.text(KitoPlayerStrings.en.networkError), findsOneWidget);
       await tester.tap(find.text('Retry'));
       await tester.pump();
 
@@ -247,6 +248,103 @@ void main() {
         system.calls.where((call) => call.startsWith('keepScreenOn')),
         isEmpty,
       );
+    });
+  });
+
+  group('arrière-plan', () {
+    // Comme la plateforme : le binding en déduit les états intermédiaires.
+    Future<void> lifecycle(WidgetTester tester, AppLifecycleState state) async {
+      await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+        SystemChannels.lifecycle.name,
+        const StringCodec().encodeMessage(state.toString()),
+        (_) {},
+      );
+      await tester.pump();
+    }
+
+    testWidgets('l’app en arrière-plan met la vidéo en pause, et elle y '
+        'reste au retour', (tester) async {
+      await tester.pumpApp(player(config: autoPlay));
+      await tester.pump();
+      expect(find.byTooltip('Pause'), findsOneWidget);
+
+      await lifecycle(tester, AppLifecycleState.paused);
+      expect(engines.last.calls.last, 'pause');
+
+      await lifecycle(tester, AppLifecycleState.resumed);
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(engines.last.calls.last, 'pause');
+      expect(find.byTooltip('Play'), findsOneWidget);
+    });
+
+    testWidgets('pauseInBackground: false laisse la vidéo jouer', (
+      tester,
+    ) async {
+      await tester.pumpApp(
+        player(
+          config: const KitoPlayerConfig(
+            autoPlay: true,
+            pauseInBackground: false,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      await lifecycle(tester, AppLifecycleState.paused);
+      await lifecycle(tester, AppLifecycleState.resumed);
+
+      expect(engines.last.calls, isNot(contains('pause')));
+    });
+  });
+
+  group('langue, presets et icônes', () {
+    testWidgets('parle la langue de l’app, jusque dans le plein écran', (
+      tester,
+    ) async {
+      await tester.pumpApp(
+        Builder(
+          builder: (context) => Localizations.override(
+            context: context,
+            locale: const Locale('fr'),
+            child: player(),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.byTooltip('Lecture'), findsOneWidget);
+      expect(find.byTooltip('Paramètres'), findsOneWidget);
+      await tester.tap(find.byTooltip('Plein écran'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(KitoFullscreenPage), findsOneWidget);
+      expect(find.byTooltip('Quitter le plein écran'), findsOneWidget);
+    });
+
+    testWidgets('le preset minimal retire les boutons ±10 s', (tester) async {
+      await tester.pumpApp(player(theme: const KitoPlayerTheme.minimal()));
+      await tester.pump();
+
+      expect(find.byType(KitoPlayButton), findsOneWidget);
+      expect(find.byType(KitoSeekButton), findsNothing);
+    });
+
+    testWidgets('les icônes du thème remplacent celles par défaut', (
+      tester,
+    ) async {
+      const icons = KitoIcons(
+        fullscreen: Icons.open_in_full_rounded,
+        settings: Icons.tune_rounded,
+        seekForward10: Icons.redo_rounded,
+      );
+      await tester.pumpApp(player(theme: const KitoPlayerTheme(icons: icons)));
+      await tester.pump();
+
+      expect(find.byIcon(Icons.open_in_full_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.tune_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.redo_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.fullscreen_rounded), findsNothing);
+      expect(find.byIcon(Icons.settings_outlined), findsNothing);
     });
   });
 

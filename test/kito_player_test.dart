@@ -20,6 +20,7 @@ void main() {
       PlayerEngineState,
       VideoPlayerEngine,
       KitoPlayerTheme,
+      KitoIcons,
       KitoPlayerStrings,
       KitoPlayerScope,
       KitoVideoView,
@@ -52,6 +53,6 @@ void main() {
       KitoUpNext,
     ];
 
-    expect(exported.toSet(), hasLength(44));
+    expect(exported.toSet(), hasLength(45));
   });
 }

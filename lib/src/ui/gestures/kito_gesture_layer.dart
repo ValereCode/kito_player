@@ -5,6 +5,7 @@ import 'package:kito_player/src/core/kito_player_config.dart';
 import 'package:kito_player/src/core/kito_player_controller.dart';
 import 'package:kito_player/src/core/kito_system_controls.dart';
 import 'package:kito_player/src/l10n/kito_player_strings.dart';
+import 'package:kito_player/src/theme/kito_icons.dart';
 import 'package:kito_player/src/theme/kito_player_theme.dart';
 import 'package:kito_player/src/ui/fullscreen/kito_fullscreen_drag.dart';
 import 'package:kito_player/src/ui/kito_duration_format.dart';
@@ -510,7 +511,7 @@ class _KitoGestureLayerState extends State<KitoGestureLayer>
                                     style: theme.gestureLabelStyle,
                                   ),
                                   Icon(
-                                    Icons.fast_forward_rounded,
+                                    theme.icons.speedBoost,
                                     color: theme.iconColor,
                                     size: theme.iconSize,
                                   ),
@@ -531,8 +532,8 @@ class _KitoGestureLayerState extends State<KitoGestureLayer>
                             child: _Gauge(
                               level: level,
                               icon: drag == _Drag.brightness
-                                  ? _brightnessIcon(level)
-                                  : _volumeIcon(level),
+                                  ? _brightnessIcon(theme.icons, level)
+                                  : _volumeIcon(theme.icons, level),
                               theme: theme,
                             ),
                           ),
@@ -592,16 +593,17 @@ class _KitoGestureLayerState extends State<KitoGestureLayer>
   static Widget _fade(KitoPlayerTheme theme, Widget? child) =>
       _Fade(theme: theme, child: child);
 
-  static IconData _brightnessIcon(double level) => switch (level) {
-    < 1 / 3 => Icons.brightness_low_rounded,
-    < 2 / 3 => Icons.brightness_medium_rounded,
-    _ => Icons.brightness_high_rounded,
-  };
+  static IconData _brightnessIcon(KitoIcons icons, double level) =>
+      switch (level) {
+        < 1 / 3 => icons.brightnessLow,
+        < 2 / 3 => icons.brightnessMedium,
+        _ => icons.brightnessHigh,
+      };
 
-  static IconData _volumeIcon(double level) => switch (level) {
-    <= 0 => Icons.volume_off_rounded,
-    < 0.5 => Icons.volume_down_rounded,
-    _ => Icons.volume_up_rounded,
+  static IconData _volumeIcon(KitoIcons icons, double level) => switch (level) {
+    <= 0 => icons.volumeOff,
+    < 0.5 => icons.volumeDown,
+    _ => icons.volumeUp,
   };
 }
 
@@ -750,7 +752,7 @@ class _Chevrons extends AnimatedWidget {
           Transform.flip(
             flipX: !forward,
             child: Icon(
-              Icons.play_arrow_rounded,
+              theme.icons.seekChevron,
               size: theme.iconSize,
               color: color.withValues(
                 alpha: color.a * _strength(forward ? i : 2 - i, cycle),

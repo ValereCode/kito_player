@@ -66,7 +66,7 @@ class KitoChapterLabel extends StatelessWidget {
                       ),
                     ),
                     Icon(
-                      Icons.chevron_right_rounded,
+                      theme.icons.more,
                       color: theme.iconColor,
                       size: theme.iconSize,
                     ),
@@ -86,7 +86,14 @@ class KitoChapterLabel extends StatelessWidget {
 /// stands out in the accent color.
 ///
 /// `KitoChapterLabel` opens it; open it from your own button with
-/// [KitoChaptersSheet.show].
+/// [KitoChaptersSheet.show]:
+///
+/// ```dart
+/// IconButton(
+///   icon: const Icon(Icons.list_rounded),
+///   onPressed: () => KitoChaptersSheet.show(context, controller: controller),
+/// );
+/// ```
 class KitoChaptersSheet extends StatelessWidget {
   /// Creates the chapters menu of [controller].
   const new({required this.controller, super.key});

@@ -33,9 +33,12 @@
 | Analyser (racine et `example/`) | `flutter analyze` |
 | Tester sans les goldens | `flutter test --exclude-tags golden` |
 | Vérifier la publication | `dart pub publish --dry-run` |
+| Pub points (CI Linux) | `dart pub global run pana --exit-code-threshold 0 .` |
 | Lancer l'app d'exemple | `cd example && flutter run` |
 
-Les tests golden portent le tag `golden` : leurs références sont générées et comparées sur la CI Linux, qui fait foi. En local, on les exclut.
+Les tests golden portent le tag `golden` : leurs références sont générées et comparées sur la CI Linux, qui fait foi. En local, on les exclut. Pour les créer ou les mettre à jour, lancer à la main le workflow « Goldens » (onglet Actions de GitHub) : il exécute `flutter test --tags golden --update-goldens` et commite les images.
+
+pana ne tourne pas sous Windows : son sandbox (0.23.19) refuse tout chemin contenant « : ». Les pub points se mesurent sur la CI. En local, la CI se reproduit à la main : `flutter pub outdated`, puis `flutter pub downgrade` suivi de `flutter analyze lib` dans un clone jetable, et le dry-run.
 
 On formate les dossiers de sources plutôt que `.` : sous Windows, `dart format .` échoue dès qu'un build Android a créé `example/build/`, dont certains chemins dépassent 260 caractères. La CI Linux, sur un dépôt fraîchement cloné, garde `dart format --set-exit-if-changed .`.
 
@@ -49,4 +52,5 @@ On formate les dossiers de sources plutôt que `.` : sous Windows, `dart format 
 ## Outillage
 
 - Hook Claude Code (`.claude/settings.json`) : après chaque `Edit` ou `Write` d'un fichier `.dart`, le script `.claude/hooks/format_dart.dart` lance `dart format` sur ce fichier.
-- CI (`.github/workflows/ci.yml`) : format, analyse, tests (goldens compris) et `dart pub publish --dry-run` à chaque push et pull request.
+- CI (`.github/workflows/ci.yml`) : à chaque push et pull request, format, analyse, tests, tests golden, tests de l'exemple, `dart pub publish --dry-run` et pana (160/160 exigés).
+- Workflow `.github/workflows/goldens.yml` : lancé à la main, il régénère les références golden sur Linux et les commite.

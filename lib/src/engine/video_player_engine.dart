@@ -17,6 +17,14 @@ import 'package:video_player/video_player.dart';
 ///
 /// Like `video_player`, it pauses when the app goes to the background and
 /// resumes when it comes back.
+///
+/// ```dart
+/// KitoPlayerController(
+///   source: VideoSource.network(url),
+///   // What the controller does when engineFactory is left out.
+///   engineFactory: VideoPlayerEngine.new,
+/// );
+/// ```
 class VideoPlayerEngine extends PlayerEngine {
   final ValueNotifier<PlayerEngineState> _state = ValueNotifier(
     const PlayerEngineState(),

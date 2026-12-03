@@ -31,7 +31,7 @@ class KitoFullscreenButton extends StatelessWidget {
         color: theme.iconColor,
         padding: theme.buttonPadding,
         icon: Icon(
-          fullscreen ? Icons.fullscreen_exit_rounded : Icons.fullscreen_rounded,
+          fullscreen ? theme.icons.exitFullscreen : theme.icons.fullscreen,
         ),
       ),
     );

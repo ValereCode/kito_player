@@ -23,6 +23,7 @@ export 'package:kito_player/src/l10n/kito_player_strings.dart';
 export 'package:kito_player/src/subtitles/kito_subtitle_view.dart';
 export 'package:kito_player/src/subtitles/subtitle_cue.dart';
 export 'package:kito_player/src/subtitles/subtitle_track.dart';
+export 'package:kito_player/src/theme/kito_icons.dart';
 export 'package:kito_player/src/theme/kito_player_theme.dart';
 export 'package:kito_player/src/ui/fullscreen/kito_fullscreen_button.dart';
 export 'package:kito_player/src/ui/gestures/kito_gesture_layer.dart';

@@ -18,6 +18,7 @@ void main() {
     sheetBackground: Color(0xFF101010),
     sheetBarrierColor: Color(0x40000000),
     sheetControlColor: Color(0xFF505050),
+    sheetBorder: BorderSide(color: Color(0xFF777777), width: 2),
     subtitleBackgroundColor: Color(0x80000000),
     thumbnailBorderColor: Color(0xFFEEEEEE),
     iconSize: 20,
@@ -34,6 +35,7 @@ void main() {
     sheetRadius: 24,
     sheetMaxWidth: 640,
     sheetHandleSize: Size(48, 6),
+    sheetBlurSigma: 12,
     subtitleRadius: 8,
     thumbnailWidth: 200,
     thumbnailBorderWidth: 4,
@@ -54,6 +56,8 @@ void main() {
     autoHideDelay: Duration(seconds: 5),
     toastDuration: Duration(seconds: 2),
     curve: Curves.linear,
+    showSeekButtons: false,
+    icons: KitoIcons(play: Icons.play_circle_rounded),
   );
 
   test('les valeurs par défaut suivent les standards UI du lecteur', () {
@@ -88,6 +92,62 @@ void main() {
     expect(theme.chapterGap, 2);
     expect(theme.subtitleBackgroundColor, const Color(0xBF000000));
     expect(theme.subtitleTextStyle.color, const Color(0xFFFFFFFF));
+    // Rien de flouté ni de bordé, boutons ±10 s affichés, icônes Material.
+    expect(theme.sheetBlurSigma, 0);
+    expect(theme.sheetBorder, BorderSide.none);
+    expect(theme.showSeekButtons, isTrue);
+    expect(theme.icons, const KitoIcons());
+  });
+
+  group('presets', () {
+    test('youtube est le thème par défaut, avec l’accent choisi', () {
+      expect(const KitoPlayerTheme.youtube(), const KitoPlayerTheme());
+      expect(
+        const KitoPlayerTheme.youtube(accent: Color(0xFF3EA6FF)),
+        const KitoPlayerTheme(accent: Color(0xFF3EA6FF)),
+      );
+    });
+
+    test('minimal : ni boutons ±10 s ni curseur au repos, barre fine', () {
+      const youtube = KitoPlayerTheme.youtube();
+      const theme = KitoPlayerTheme.minimal();
+
+      expect(theme.showSeekButtons, isFalse);
+      expect(theme.trackHeight, lessThan(youtube.trackHeight));
+      expect(theme.trackHeightActive, lessThan(youtube.trackHeightActive));
+      expect(theme.thumbRadius, 0);
+      expect(theme.thumbRadiusActive, greaterThan(0));
+      expect(theme.centerIconSize, lessThan(youtube.centerIconSize));
+      expect(theme.accent, const Color(0xFFFFFFFF));
+      expect(
+        const KitoPlayerTheme.minimal(accent: Color(0xFFFF0000)).accent,
+        const Color(0xFFFF0000),
+      );
+    });
+
+    test('cinematic : menus floutés, translucides et bordés, accent néon', () {
+      const theme = KitoPlayerTheme.cinematic();
+
+      expect(theme.sheetBlurSigma, greaterThan(0));
+      expect(theme.sheetBackground.a, lessThan(1));
+      expect(theme.sheetBorder.style, BorderStyle.solid);
+      expect(theme.sheetBorder.width, greaterThan(0));
+      expect(theme.accent, const Color(0xFF00E5FF));
+      expect(theme.thumbnailBorderColor, theme.accent);
+      expect(theme.showSeekButtons, isTrue);
+
+      const pink = KitoPlayerTheme.cinematic(accent: Color(0xFFFF2BD6));
+      expect(pink.accent, const Color(0xFFFF2BD6));
+      expect(pink.thumbnailBorderColor, const Color(0xFFFF2BD6));
+    });
+
+    test('les trois presets sont distincts', () {
+      expect({
+        const KitoPlayerTheme.youtube(),
+        const KitoPlayerTheme.minimal(),
+        const KitoPlayerTheme.cinematic(),
+      }, hasLength(3));
+    });
   });
 
   test('copyWith remplace chaque champ', () {
@@ -104,6 +164,7 @@ void main() {
       sheetBackground: custom.sheetBackground,
       sheetBarrierColor: custom.sheetBarrierColor,
       sheetControlColor: custom.sheetControlColor,
+      sheetBorder: custom.sheetBorder,
       subtitleBackgroundColor: custom.subtitleBackgroundColor,
       thumbnailBorderColor: custom.thumbnailBorderColor,
       iconSize: custom.iconSize,
@@ -120,6 +181,7 @@ void main() {
       sheetRadius: custom.sheetRadius,
       sheetMaxWidth: custom.sheetMaxWidth,
       sheetHandleSize: custom.sheetHandleSize,
+      sheetBlurSigma: custom.sheetBlurSigma,
       subtitleRadius: custom.subtitleRadius,
       thumbnailWidth: custom.thumbnailWidth,
       thumbnailBorderWidth: custom.thumbnailBorderWidth,
@@ -140,6 +202,8 @@ void main() {
       autoHideDelay: custom.autoHideDelay,
       toastDuration: custom.toastDuration,
       curve: custom.curve,
+      showSeekButtons: custom.showSeekButtons,
+      icons: custom.icons,
     );
 
     expect(copy, custom);
@@ -163,6 +227,7 @@ void main() {
       custom.copyWith(sheetBackground: color),
       custom.copyWith(sheetBarrierColor: color),
       custom.copyWith(sheetControlColor: color),
+      custom.copyWith(sheetBorder: BorderSide.none),
       custom.copyWith(subtitleBackgroundColor: color),
       custom.copyWith(thumbnailBorderColor: color),
       custom.copyWith(iconSize: 1),
@@ -179,6 +244,7 @@ void main() {
       custom.copyWith(sheetRadius: 1),
       custom.copyWith(sheetMaxWidth: 1),
       custom.copyWith(sheetHandleSize: Size.zero),
+      custom.copyWith(sheetBlurSigma: 1),
       custom.copyWith(subtitleRadius: 1),
       custom.copyWith(thumbnailWidth: 1),
       custom.copyWith(thumbnailBorderWidth: 1),
@@ -199,6 +265,8 @@ void main() {
       custom.copyWith(autoHideDelay: Duration.zero),
       custom.copyWith(toastDuration: Duration.zero),
       custom.copyWith(curve: Curves.easeIn),
+      custom.copyWith(showSeekButtons: true),
+      custom.copyWith(icons: const KitoIcons()),
     ];
     for (final variant in variants) {
       expect(variant, isNot(custom));
@@ -228,6 +296,13 @@ void main() {
     expect(middle.fadeDuration, custom.fadeDuration);
     expect(middle.toastDuration, custom.toastDuration);
     expect(middle.curve, custom.curve);
+    // Flou et bordure s'interpolent ; boutons et icônes basculent.
+    expect(middle.sheetBlurSigma, 6);
+    expect(middle.sheetBorder.width, 1);
+    expect(base.lerp(custom, 0.4).showSeekButtons, isTrue);
+    expect(base.lerp(custom, 0.4).icons, const KitoIcons());
+    expect(middle.showSeekButtons, isFalse);
+    expect(middle.icons, custom.icons);
   });
 
   group('of', () {

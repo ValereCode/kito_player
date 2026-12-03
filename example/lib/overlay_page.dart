@@ -1,5 +1,4 @@
 import 'package:kito_player/kito_player.dart';
-import 'package:kito_player_example/player_page.dart' show frenchStrings;
 import 'package:material_ui/material_ui.dart';
 
 const _bigBuckBunnyHls = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
@@ -21,7 +20,6 @@ class OverlayPage extends StatelessWidget {
               title: 'Big Buck Bunny',
             ),
             config: const KitoPlayerConfig(autoPlay: true),
-            strings: frenchStrings,
             topBarActions: [
               IconButton(
                 tooltip: 'Partager',

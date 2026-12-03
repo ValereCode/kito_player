@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart';
 import 'package:kito_player/kito_player.dart';
-import 'package:kito_player_example/player_page.dart' show frenchStrings;
 import 'package:material_ui/material_ui.dart';
 
 const _bigBuckBunnyHls = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
@@ -40,7 +39,7 @@ class _FullscreenPageState extends State<FullscreenPage> {
       appBar: AppBar(title: const Text('Plein écran')),
       body: ListView(
         children: [
-          KitoPlayer(controller: _controller, strings: frenchStrings),
+          KitoPlayer(controller: _controller),
           Padding(
             padding: const EdgeInsets.all(16),
             child: FilledButton.icon(

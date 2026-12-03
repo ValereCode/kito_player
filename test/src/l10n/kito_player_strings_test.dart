@@ -9,7 +9,7 @@ String _otherSpeed(double speed) => '×$speed';
 String _otherAuto(String? resolution) => 'Automatique';
 
 void main() {
-  const strings = KitoPlayerStrings();
+  const strings = KitoPlayerStrings.en;
 
   test('les textes par défaut sont en anglais', () {
     expect(strings.play, 'Play');
@@ -130,6 +130,112 @@ void main() {
     for (final variant in variants) {
       expect(variant, isNot(strings));
     }
+  });
+
+  group('français intégré', () {
+    const fr = KitoPlayerStrings.fr;
+
+    test('chaque texte est traduit, sauf ceux qui s’écrivent pareil', () {
+      // Pause, Auto et « +10 s » s'écrivent pareil dans les deux langues.
+      expect(fr.pause, strings.pause);
+      expect(fr.qualityAuto('720p'), 'Auto (720p)');
+      expect(fr.seekSeconds(-10), '−10 s');
+
+      final translated = [
+        (fr.play, strings.play),
+        (fr.replay, strings.replay),
+        (fr.retry, strings.retry),
+        (fr.loading, strings.loading),
+        (fr.seekBackward, strings.seekBackward),
+        (fr.seekForward, strings.seekForward),
+        (fr.seekBar, strings.seekBar),
+        (fr.enterFullscreen, strings.enterFullscreen),
+        (fr.exitFullscreen, strings.exitFullscreen),
+        (fr.zoomToFill, strings.zoomToFill),
+        (fr.zoomToFit, strings.zoomToFit),
+        (fr.settings, strings.settings),
+        (fr.quality, strings.quality),
+        (fr.speed, strings.speed),
+        (fr.speedNormal, strings.speedNormal),
+        (fr.speedDown, strings.speedDown),
+        (fr.speedUp, strings.speedUp),
+        (fr.subtitles, strings.subtitles),
+        (fr.subtitlesOff, strings.subtitlesOff),
+        (fr.back, strings.back),
+        (fr.closeMenu, strings.closeMenu),
+        (fr.chapters, strings.chapters),
+        (fr.upNext, strings.upNext),
+        (fr.playNext, strings.playNext),
+        (fr.cancel, strings.cancel),
+        (fr.subtitleError, strings.subtitleError),
+        (fr.networkError, strings.networkError),
+        (fr.sourceNotFoundError, strings.sourceNotFoundError),
+        (fr.unsupportedFormatError, strings.unsupportedFormatError),
+        (fr.playbackError, strings.playbackError),
+      ];
+      for (final (french, english) in translated) {
+        expect(french, isNot(english));
+      }
+      expect(fr.play, 'Lecture');
+      expect(fr.zoomToFill, 'Zoom pour remplir');
+      expect(fr.speed, 'Vitesse de lecture');
+      expect(fr.speedNormal, 'Normale');
+    });
+
+    test('les vitesses s’écrivent avec une virgule', () {
+      expect(fr.speedValue(2), '2x');
+      expect(fr.speedValue(1.5), '1,5x');
+      expect(fr.speedValue(0.25), '0,25x');
+      expect(fr.speedOption(1), '1,0');
+      expect(fr.speedOption(0.25), '0,25');
+    });
+
+    test('forLocale choisit le français pour fr, l’anglais sinon', () {
+      expect(KitoPlayerStrings.builtIn.keys, ['en', 'fr']);
+      expect(KitoPlayerStrings.en, strings);
+      expect(KitoPlayerStrings.forLocale(const Locale('fr')), fr);
+      expect(KitoPlayerStrings.forLocale(const Locale('fr', 'CA')), fr);
+      expect(KitoPlayerStrings.forLocale(const Locale('en', 'US')), strings);
+      expect(KitoPlayerStrings.forLocale(const Locale('de')), strings);
+      expect(KitoPlayerStrings.forLocale(null), strings);
+    });
+
+    testWidgets('of suit la langue de Localizations, sauf texte fourni', (
+      tester,
+    ) async {
+      const custom = KitoPlayerStrings(play: 'Reproducir');
+      late KitoPlayerStrings detected;
+      late KitoPlayerStrings provided;
+
+      await tester.pumpWidget(
+        Localizations(
+          locale: const Locale('fr', 'FR'),
+          delegates: const [DefaultWidgetsLocalizations.delegate],
+          child: Column(
+            children: [
+              Builder(
+                builder: (context) {
+                  detected = KitoPlayerStrings.of(context);
+                  return const SizedBox();
+                },
+              ),
+              KitoPlayerScope(
+                strings: custom,
+                child: Builder(
+                  builder: (context) {
+                    provided = KitoPlayerStrings.of(context);
+                    return const SizedBox();
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+
+      expect(detected, fr);
+      expect(provided, custom);
+    });
   });
 
   testWidgets('of lit le KitoPlayerScope, sinon les valeurs par défaut', (

@@ -6,6 +6,22 @@ import 'package:kito_player/src/theme/kito_player_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Which way a [KitoSeekButton] moves playback.
+///
+/// ```dart
+/// Row(
+///   children: [
+///     KitoSeekButton(
+///       controller: controller,
+///       direction: KitoSeekDirection.backward,
+///     ),
+///     KitoPlayButton(controller: controller),
+///     KitoSeekButton(
+///       controller: controller,
+///       direction: KitoSeekDirection.forward,
+///     ),
+///   ],
+/// );
+/// ```
 enum KitoSeekDirection {
   /// Back in time.
   backward,
@@ -39,13 +55,14 @@ class KitoSeekButton extends StatelessWidget {
     final strings = KitoPlayerStrings.of(context);
     final step = controller.config.seekStep;
     final forward = direction == KitoSeekDirection.forward;
-    // Material has dedicated icons for the usual ten-second step.
+    // The usual ten-second step has dedicated icons.
     final tenSeconds = step.inSeconds == 10;
+    final icons = theme.icons;
     final icon = switch ((forward, tenSeconds)) {
-      (true, true) => Icons.forward_10_rounded,
-      (false, true) => Icons.replay_10_rounded,
-      (true, false) => Icons.fast_forward_rounded,
-      (false, false) => Icons.fast_rewind_rounded,
+      (true, true) => icons.seekForward10,
+      (false, true) => icons.seekBackward10,
+      (true, false) => icons.seekForward,
+      (false, false) => icons.seekBackward,
     };
     return IconButton(
       onPressed: () => unawaited(controller.seekBy(forward ? step : -step)),
