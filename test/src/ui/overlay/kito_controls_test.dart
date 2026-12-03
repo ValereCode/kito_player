@@ -19,12 +19,14 @@ void main() {
     List<Widget> topBarActions = const <Widget>[],
     Size size = const Size(400, 225),
     Widget Function(Widget controls)? wrap,
+    VoidCallback? onNext,
   }) async {
     final controller = fakeController(engines, source: source, config: config);
     await controller.initialize();
     final controls = KitoControls(
       controller: controller,
       topBarActions: topBarActions,
+      onNext: onNext,
     );
     await tester.pumpApp(wrap?.call(controls) ?? controls, size: size);
     return controller;
@@ -258,6 +260,80 @@ void main() {
     expect(find.byType(KitoPlayButton), findsOneWidget);
     expect(find.byType(KitoTimeLabel), findsOneWidget);
     expect(find.byType(KitoFullscreenButton), findsOneWidget);
+  });
+
+  group('menus et médias', () {
+    const french = SubtitleTrack.memory(
+      label: 'Français',
+      text: '1\n00:00:00,000 --> 00:00:10,000\nBonjour\n',
+    );
+    const rich = VideoSource.network(
+      'https://example.com/video.mp4',
+      subtitles: [french],
+      chapters: [Chapter(title: 'Intro', start: Duration.zero)],
+    );
+
+    testWidgets('en haut, le bouton des réglages ; celui des sous-titres '
+        'seulement s’il y en a', (tester) async {
+      await pumpControls(tester);
+      expect(find.byTooltip('Settings'), findsOneWidget);
+      expect(find.byTooltip('Subtitles'), findsNothing);
+
+      await pumpControls(tester, source: rich);
+      expect(find.byTooltip('Subtitles'), findsOneWidget);
+    });
+
+    testWidgets('le chapitre en cours suit le temps, en bas', (tester) async {
+      await pumpControls(tester, source: rich);
+
+      final time = tester.getRect(find.byType(KitoTimeLabel));
+      final chapter = tester.getRect(find.text('•  Intro'));
+      expect(chapter.left, greaterThan(time.right));
+      expect(chapter.center.dy, closeTo(time.center.dy, 1));
+    });
+
+    testWidgets('les sous-titres passent au-dessus de la barre quand les '
+        'commandes se montrent', (tester) async {
+      final controller = await pumpControls(tester, source: rich);
+      await controller.setSubtitle(french);
+      await tester.pump();
+      final shown = tester.getRect(find.text('Bonjour')).bottom;
+      expect(shown, lessThan(tester.getRect(find.byType(KitoSeekBar)).top));
+
+      await tester.tapAt(controlsRect(tester).centerLeft + const Offset(20, 0));
+      await tester.pump(kDoubleTapTimeout);
+      await tester.pump(const Duration(milliseconds: 250));
+
+      expect(tester.getRect(find.text('Bonjour')).bottom, greaterThan(shown));
+    });
+
+    testWidgets('à la fin, avec onNext, la carte « Up next » remplace le '
+        'bouton lecture ; l’annuler rend « Replay »', (tester) async {
+      var nexts = 0;
+      await pumpControls(tester, onNext: () => nexts++);
+
+      engines.last.emitCompleted();
+      await tester.pump();
+      expect(find.byType(KitoUpNext), findsOneWidget);
+      expect(find.byType(KitoPlayButton), findsNothing);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pump();
+      expect(find.byType(KitoUpNext), findsNothing);
+      expect(find.byTooltip('Replay'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 6));
+      expect(nexts, 0);
+    });
+
+    testWidgets('sans onNext, la fin montre « Replay »', (tester) async {
+      await pumpControls(tester);
+
+      engines.last.emitCompleted();
+      await tester.pump();
+
+      expect(find.byType(KitoUpNext), findsNothing);
+      expect(find.byTooltip('Replay'), findsOneWidget);
+    });
   });
 
   testWidgets('se réduisent dans un petit lecteur sans déborder', (

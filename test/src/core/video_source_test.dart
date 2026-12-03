@@ -108,6 +108,56 @@ void main() {
       expect(_network('/v.mp4'), isNot(_file('/v.mp4')));
       expect(_file('v.mp4'), isNot(_asset('v.mp4')));
     });
+
+    test('qualités, sous-titres, chapitres et vignettes comptent aussi', () {
+      VideoSource withExtras({
+        String quality = '720p',
+        String subtitle = 'Français',
+        String chapter = 'Intro',
+        int columns = 10,
+      }) => VideoSource.network(
+        'https://a.test/v.m3u8',
+        qualities: [VideoQuality(label: quality, url: 'https://a.test/q')],
+        subtitles: [SubtitleTrack.memory(label: subtitle, text: '')],
+        chapters: [Chapter(title: chapter, start: Duration.zero)],
+        thumbnails: ThumbnailSprite(
+          url: 'https://a.test/s.jpg',
+          columns: columns,
+          interval: const Duration(seconds: 5),
+        ),
+      );
+
+      expect(withExtras(), withExtras());
+      expect(withExtras().hashCode, withExtras().hashCode);
+      expect(withExtras(quality: '1080p'), isNot(withExtras()));
+      expect(withExtras(subtitle: 'English'), isNot(withExtras()));
+      expect(withExtras(chapter: 'Fin'), isNot(withExtras()));
+      expect(withExtras(columns: 5), isNot(withExtras()));
+
+      const subtitles = [SubtitleTrack.memory(label: 'fr', text: '')];
+      expect(
+        const VideoSource.file('/v.mp4', subtitles: subtitles),
+        isNot(_file('/v.mp4')),
+      );
+      expect(
+        const VideoSource.asset('a.mp4', subtitles: subtitles),
+        isNot(_asset('a.mp4')),
+      );
+    });
+  });
+
+  test('sans précision, une source n’a ni qualités, ni sous-titres, ni '
+      'chapitres, ni vignettes', () {
+    for (final source in [
+      _network('https://a.test/v.mp4'),
+      _file('/v.mp4'),
+      _asset('a.mp4'),
+    ]) {
+      expect(source.qualities, isEmpty);
+      expect(source.subtitles, isEmpty);
+      expect(source.chapters, isEmpty);
+      expect(source.thumbnails, isNull);
+    }
   });
 
   test('toString décrit la source sans exposer les en-têtes', () {

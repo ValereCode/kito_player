@@ -15,6 +15,11 @@ void main() {
       colors: [Color(0x11000000), Color(0x22000000)],
     ),
     rippleColor: Color(0x77777777),
+    sheetBackground: Color(0xFF101010),
+    sheetBarrierColor: Color(0x40000000),
+    sheetControlColor: Color(0xFF505050),
+    subtitleBackgroundColor: Color(0x80000000),
+    thumbnailBorderColor: Color(0xFFEEEEEE),
     iconSize: 20,
     centerIconSize: 64,
     seekIconSize: 40,
@@ -25,13 +30,26 @@ void main() {
     miniProgressHeight: 3,
     gaugeLength: 160,
     gaugeThickness: 6,
+    chapterGap: 4,
+    sheetRadius: 24,
+    sheetMaxWidth: 640,
+    sheetHandleSize: Size(48, 6),
+    subtitleRadius: 8,
+    thumbnailWidth: 200,
+    thumbnailBorderWidth: 4,
+    thumbnailRadius: 6,
     spinnerStrokeWidth: 2,
     spacing: 8,
     buttonPadding: EdgeInsets.all(4),
     barPadding: EdgeInsets.all(2),
+    subtitlePadding: EdgeInsets.all(6),
     timeTextStyle: TextStyle(fontSize: 11),
     titleTextStyle: TextStyle(fontSize: 18),
     gestureLabelStyle: TextStyle(fontSize: 12),
+    sheetTextStyle: TextStyle(fontSize: 17),
+    sheetValueTextStyle: TextStyle(fontSize: 13),
+    sheetHeadlineTextStyle: TextStyle(fontSize: 30),
+    subtitleTextStyle: TextStyle(fontSize: 20),
     fadeDuration: Duration(milliseconds: 300),
     autoHideDelay: Duration(seconds: 5),
     toastDuration: Duration(seconds: 2),
@@ -65,6 +83,11 @@ void main() {
       theme.gestureLabelStyle.fontFeatures,
       contains(const FontFeature.tabularFigures()),
     );
+    // Menus et sous-titres : standards UI et spec.
+    expect(theme.sheetRadius, 16);
+    expect(theme.chapterGap, 2);
+    expect(theme.subtitleBackgroundColor, const Color(0xBF000000));
+    expect(theme.subtitleTextStyle.color, const Color(0xFFFFFFFF));
   });
 
   test('copyWith remplace chaque champ', () {
@@ -78,6 +101,11 @@ void main() {
       bufferColor: custom.bufferColor,
       scrimGradient: custom.scrimGradient,
       rippleColor: custom.rippleColor,
+      sheetBackground: custom.sheetBackground,
+      sheetBarrierColor: custom.sheetBarrierColor,
+      sheetControlColor: custom.sheetControlColor,
+      subtitleBackgroundColor: custom.subtitleBackgroundColor,
+      thumbnailBorderColor: custom.thumbnailBorderColor,
       iconSize: custom.iconSize,
       centerIconSize: custom.centerIconSize,
       seekIconSize: custom.seekIconSize,
@@ -88,13 +116,26 @@ void main() {
       miniProgressHeight: custom.miniProgressHeight,
       gaugeLength: custom.gaugeLength,
       gaugeThickness: custom.gaugeThickness,
+      chapterGap: custom.chapterGap,
+      sheetRadius: custom.sheetRadius,
+      sheetMaxWidth: custom.sheetMaxWidth,
+      sheetHandleSize: custom.sheetHandleSize,
+      subtitleRadius: custom.subtitleRadius,
+      thumbnailWidth: custom.thumbnailWidth,
+      thumbnailBorderWidth: custom.thumbnailBorderWidth,
+      thumbnailRadius: custom.thumbnailRadius,
       spinnerStrokeWidth: custom.spinnerStrokeWidth,
       spacing: custom.spacing,
       buttonPadding: custom.buttonPadding,
       barPadding: custom.barPadding,
+      subtitlePadding: custom.subtitlePadding,
       timeTextStyle: custom.timeTextStyle,
       titleTextStyle: custom.titleTextStyle,
       gestureLabelStyle: custom.gestureLabelStyle,
+      sheetTextStyle: custom.sheetTextStyle,
+      sheetValueTextStyle: custom.sheetValueTextStyle,
+      sheetHeadlineTextStyle: custom.sheetHeadlineTextStyle,
+      subtitleTextStyle: custom.subtitleTextStyle,
       fadeDuration: custom.fadeDuration,
       autoHideDelay: custom.autoHideDelay,
       toastDuration: custom.toastDuration,
@@ -119,6 +160,11 @@ void main() {
         scrimGradient: const LinearGradient(colors: [color, color]),
       ),
       custom.copyWith(rippleColor: color),
+      custom.copyWith(sheetBackground: color),
+      custom.copyWith(sheetBarrierColor: color),
+      custom.copyWith(sheetControlColor: color),
+      custom.copyWith(subtitleBackgroundColor: color),
+      custom.copyWith(thumbnailBorderColor: color),
       custom.copyWith(iconSize: 1),
       custom.copyWith(centerIconSize: 1),
       custom.copyWith(seekIconSize: 1),
@@ -129,13 +175,26 @@ void main() {
       custom.copyWith(miniProgressHeight: 1),
       custom.copyWith(gaugeLength: 1),
       custom.copyWith(gaugeThickness: 1),
+      custom.copyWith(chapterGap: 1),
+      custom.copyWith(sheetRadius: 1),
+      custom.copyWith(sheetMaxWidth: 1),
+      custom.copyWith(sheetHandleSize: Size.zero),
+      custom.copyWith(subtitleRadius: 1),
+      custom.copyWith(thumbnailWidth: 1),
+      custom.copyWith(thumbnailBorderWidth: 1),
+      custom.copyWith(thumbnailRadius: 1),
       custom.copyWith(spinnerStrokeWidth: 1),
       custom.copyWith(spacing: 1),
       custom.copyWith(buttonPadding: EdgeInsets.zero),
       custom.copyWith(barPadding: EdgeInsets.zero),
+      custom.copyWith(subtitlePadding: EdgeInsets.zero),
       custom.copyWith(timeTextStyle: const TextStyle(fontSize: 1)),
       custom.copyWith(titleTextStyle: const TextStyle(fontSize: 1)),
       custom.copyWith(gestureLabelStyle: const TextStyle(fontSize: 1)),
+      custom.copyWith(sheetTextStyle: const TextStyle(fontSize: 1)),
+      custom.copyWith(sheetValueTextStyle: const TextStyle(fontSize: 1)),
+      custom.copyWith(sheetHeadlineTextStyle: const TextStyle(fontSize: 1)),
+      custom.copyWith(subtitleTextStyle: const TextStyle(fontSize: 1)),
       custom.copyWith(fadeDuration: Duration.zero),
       custom.copyWith(autoHideDelay: Duration.zero),
       custom.copyWith(toastDuration: Duration.zero),
@@ -158,6 +217,12 @@ void main() {
     expect(middle.gaugeLength, 140);
     expect(middle.gaugeThickness, 5);
     expect(middle.gestureLabelStyle.fontSize, 13);
+    expect(middle.sheetRadius, 20);
+    expect(middle.sheetHandleSize, const Size(42, 5));
+    expect(middle.sheetHeadlineTextStyle.fontSize, 27);
+    expect(middle.thumbnailWidth, 180);
+    expect(middle.subtitleTextStyle.fontSize, 18);
+    expect(middle.subtitlePadding, isNot(base.subtitlePadding));
     expect(base.lerp(custom, 0.4).fadeDuration, base.fadeDuration);
     expect(base.lerp(custom, 0.4).toastDuration, base.toastDuration);
     expect(middle.fadeDuration, custom.fadeDuration);

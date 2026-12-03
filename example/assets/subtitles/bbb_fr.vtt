@@ -1,0 +1,46 @@
+WEBVTT - Big Buck Bunny, démo kito_player
+
+NOTE Sous-titres de démonstration : le film n'a pas de dialogue, ces
+lignes décrivent la scène.
+
+STYLE
+::cue { color: yellow }
+
+intro
+00:00.500 --> 00:05.000
+<i>Big Buck Bunny</i> — un film libre
+de la Blender Foundation
+
+00:12.000 --> 00:17.000
+Une clairière au petit matin.
+
+01:00.000 --> 01:05.000
+Un gros lapin sort de son terrier
+et s’étire au soleil.
+
+01:30.000 --> 01:35.000
+Il admire un papillon, ravi.
+
+02:30.000 --> 02:35.000
+Trois chenapans l’observent depuis un arbre.
+
+03:10.000 --> 03:15.000
+Une pomme lui tombe sur la tête… <c.yellow>pas par hasard</c>.
+
+04:20.000 --> 04:25.000
+Ils écrasent son papillon préféré.
+
+05:00.000 --> 05:05.000
+Le lapin a une idée &amp; prépare sa revanche.
+
+06:30.000 --> 06:35.000
+Il taille des pieux et tend une liane.
+
+08:00.000 --> 08:05.000
+Le piège se referme sur les trois brutes.
+
+09:10.000 --> 09:15.000
+Le calme revient dans la clairière.
+
+09:40.000 --> 09:45.000
+<i>Fin</i>

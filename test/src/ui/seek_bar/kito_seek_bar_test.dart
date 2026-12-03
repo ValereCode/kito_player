@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kito_player/kito_player.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,8 +17,12 @@ void main() {
     drags = <String>[];
   });
 
-  Future<Rect> pumpBar(WidgetTester tester) async {
-    controller = fakeController(engines);
+  Future<Rect> pumpBar(
+    WidgetTester tester, {
+    VideoSource source = testSource,
+    KitoThumbnailBuilder? thumbnailBuilder,
+  }) async {
+    controller = fakeController(engines, source: source);
     await controller.initialize();
     await tester.pumpApp(
       Center(
@@ -25,11 +30,105 @@ void main() {
           controller: controller,
           onDragStart: () => drags.add('start'),
           onDragEnd: () => drags.add('end'),
+          thumbnailBuilder: thumbnailBuilder,
         ),
       ),
     );
     return tester.getRect(find.byType(KitoSeekBar));
   }
+
+  group('bulle d’aperçu', () {
+    const chapters = VideoSource.network(
+      'https://example.com/video.mp4',
+      chapters: [
+        Chapter(title: 'Intro', start: Duration.zero),
+        Chapter(title: 'La forêt', start: Duration(minutes: 1)),
+      ],
+    );
+
+    Widget preview(BuildContext context, Duration position) =>
+        Text('aperçu ${position.inSeconds}');
+
+    testWidgets('pendant le glisser, montre l’aperçu, le temps et le chapitre, '
+        'puis disparaît', (tester) async {
+      final rect = await pumpBar(
+        tester,
+        source: chapters,
+        thumbnailBuilder: preview,
+      );
+
+      // Un peu après le milieu des 2 min : dans le second chapitre.
+      final gesture = await tester.startGesture(rect.center);
+      await gesture.moveBy(const Offset(30, 0));
+      await tester.pump();
+      expect(find.textContaining('aperçu 7'), findsOneWidget);
+      expect(find.text('La forêt'), findsOneWidget);
+      expect(find.textContaining('1:1'), findsOneWidget);
+
+      await gesture.up();
+      await tester.pump();
+      expect(find.textContaining('aperçu'), findsNothing);
+    });
+
+    testWidgets('avec un sprite, le précharge et en montre la vignette', (
+      tester,
+    ) async {
+      const sprite = ThumbnailSprite(
+        url: 'https://example.com/sprite.png',
+        columns: 10,
+        interval: Duration(seconds: 5),
+      );
+      final image = await tester.runAsync(
+        () => createTestImage(width: 1600, height: 270),
+      );
+      var loads = 0;
+      imageCache.putIfAbsent(sprite.image(), () {
+        loads++;
+        return OneFrameImageStreamCompleter(
+          SynchronousFuture(ImageInfo(image: image!)),
+        );
+      });
+      addTearDown(imageCache.clear);
+      final rect = await pumpBar(
+        tester,
+        source: const VideoSource.network(
+          'https://example.com/video.mp4',
+          thumbnails: sprite,
+        ),
+      );
+
+      final gesture = await tester.startGesture(rect.center);
+      await gesture.moveBy(const Offset(30, 0));
+      await tester.pump();
+
+      expect(find.byType(KitoThumbnail), findsOneWidget);
+      expect(loads, 1);
+      await gesture.up();
+      await tester.pump();
+    });
+
+    testWidgets('sans aperçu, la bulle montre le temps seul, au-dessus de la '
+        'barre et dans ses bords', (tester) async {
+      final rect = await pumpBar(tester);
+
+      final gesture = await tester.startGesture(rect.center);
+      await gesture.moveTo(Offset(rect.left + 1, rect.center.dy));
+      await tester.pump();
+      final bubble = tester.getRect(find.text('0:00'));
+      expect(bubble.bottom, lessThan(rect.center.dy));
+      expect(bubble.left, greaterThanOrEqualTo(rect.left));
+      expect(find.byType(KitoThumbnail), findsNothing);
+
+      await gesture.moveTo(Offset(rect.right - 1, rect.center.dy));
+      await tester.pump();
+      expect(
+        tester.getRect(find.text('2:00')).right,
+        lessThanOrEqualTo(rect.right),
+      );
+      await gesture.up();
+      await tester.pump();
+    });
+  });
 
   testWidgets('le glisser suit le doigt, le seek part au relâchement', (
     tester,

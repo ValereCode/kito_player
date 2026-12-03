@@ -32,6 +32,23 @@ class KitoPlayerStrings {
     this.speedValue = _speedValue,
     this.zoomToFill = 'Zoomed to fill',
     this.zoomToFit = 'Original',
+    this.settings = 'Settings',
+    this.quality = 'Quality',
+    this.qualityAuto = _qualityAuto,
+    this.speed = 'Playback speed',
+    this.speedNormal = 'Normal',
+    this.speedOption = _speedOption,
+    this.speedDown = 'Slower',
+    this.speedUp = 'Faster',
+    this.subtitles = 'Subtitles',
+    this.subtitlesOff = 'Off',
+    this.back = 'Back',
+    this.closeMenu = 'Close',
+    this.chapters = 'Chapters',
+    this.upNext = 'Up next',
+    this.playNext = 'Play next video',
+    this.cancel = 'Cancel',
+    this.subtitleError = 'Unable to load the subtitles.',
     this.networkError = 'Unable to load the video. Check your connection.',
     this.sourceNotFoundError = 'This video is unavailable.',
     this.unsupportedFormatError =
@@ -46,6 +63,13 @@ class KitoPlayerStrings {
 
   static String _seekSeconds(int seconds) =>
       seconds < 0 ? '−${-seconds} s' : '+$seconds s';
+
+  static String _qualityAuto(String? resolution) =>
+      resolution == null ? 'Auto' : 'Auto ($resolution)';
+
+  static String _speedOption(double speed) => speed == speed.roundToDouble()
+      ? speed.toStringAsFixed(1)
+      : speed.toString();
 
   static String _speedValue(double speed) {
     final value = speed == speed.roundToDouble()
@@ -98,6 +122,60 @@ class KitoPlayerStrings {
   /// Shown when a pinch makes the whole video fit the screen again.
   final String zoomToFit;
 
+  /// Label of the button that opens the settings menu.
+  final String settings;
+
+  /// Quality entry of the settings menu.
+  final String quality;
+
+  /// Automatic quality, with the resolution playing when known: `Auto`,
+  /// `Auto (720p)`.
+  final String Function(String? resolution) qualityAuto;
+
+  /// Speed entry of the settings menu.
+  final String speed;
+
+  /// Name of the normal speed, 1, shown under its shortcut in the speed
+  /// menu.
+  final String speedNormal;
+
+  /// A speed shortcut of the speed menu: `0.25`, `1.0`, `1.5`…
+  final String Function(double speed) speedOption;
+
+  /// Label of the button that lowers the speed by one step.
+  final String speedDown;
+
+  /// Label of the button that raises the speed by one step.
+  final String speedUp;
+
+  /// Subtitles entry of the settings menu, and label of the subtitles
+  /// button.
+  final String subtitles;
+
+  /// Choice that turns subtitles off.
+  final String subtitlesOff;
+
+  /// Label of the button that goes back to the previous menu.
+  final String back;
+
+  /// Announced on the area that closes a menu.
+  final String closeMenu;
+
+  /// Title of the chapters menu.
+  final String chapters;
+
+  /// Shown above the countdown to the next video.
+  final String upNext;
+
+  /// Label of the button that starts the next video at once.
+  final String playNext;
+
+  /// Label of the button that cancels the countdown to the next video.
+  final String cancel;
+
+  /// Message for a [KitoSubtitleException].
+  final String subtitleError;
+
   /// Message for a [KitoNetworkException].
   final String networkError;
 
@@ -116,6 +194,7 @@ class KitoPlayerStrings {
     KitoSourceNotFoundException() => sourceNotFoundError,
     KitoUnsupportedFormatException() => unsupportedFormatError,
     KitoPlaybackException() => playbackError,
+    KitoSubtitleException() => subtitleError,
   };
 
   @override
@@ -135,13 +214,30 @@ class KitoPlayerStrings {
       other.speedValue == speedValue &&
       other.zoomToFill == zoomToFill &&
       other.zoomToFit == zoomToFit &&
+      other.settings == settings &&
+      other.quality == quality &&
+      other.qualityAuto == qualityAuto &&
+      other.speed == speed &&
+      other.speedNormal == speedNormal &&
+      other.speedOption == speedOption &&
+      other.speedDown == speedDown &&
+      other.speedUp == speedUp &&
+      other.subtitles == subtitles &&
+      other.subtitlesOff == subtitlesOff &&
+      other.back == back &&
+      other.closeMenu == closeMenu &&
+      other.chapters == chapters &&
+      other.upNext == upNext &&
+      other.playNext == playNext &&
+      other.cancel == cancel &&
+      other.subtitleError == subtitleError &&
       other.networkError == networkError &&
       other.sourceNotFoundError == sourceNotFoundError &&
       other.unsupportedFormatError == unsupportedFormatError &&
       other.playbackError == playbackError;
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     play,
     pause,
     replay,
@@ -156,9 +252,26 @@ class KitoPlayerStrings {
     speedValue,
     zoomToFill,
     zoomToFit,
+    settings,
+    quality,
+    qualityAuto,
+    speed,
+    speedNormal,
+    speedOption,
+    speedDown,
+    speedUp,
+    subtitles,
+    subtitlesOff,
+    back,
+    closeMenu,
+    chapters,
+    upNext,
+    playNext,
+    cancel,
+    subtitleError,
     networkError,
     sourceNotFoundError,
     unsupportedFormatError,
     playbackError,
-  );
+  ]);
 }

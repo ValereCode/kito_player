@@ -6,6 +6,8 @@ String _otherSeconds(int seconds) => '$seconds';
 
 String _otherSpeed(double speed) => '×$speed';
 
+String _otherAuto(String? resolution) => 'Automatique';
+
 void main() {
   const strings = KitoPlayerStrings();
 
@@ -22,6 +24,25 @@ void main() {
     expect(strings.exitFullscreen, 'Exit full screen');
     expect(strings.zoomToFill, 'Zoomed to fill');
     expect(strings.zoomToFit, 'Original');
+    expect(strings.settings, 'Settings');
+    expect(strings.quality, 'Quality');
+    expect(strings.qualityAuto(null), 'Auto');
+    expect(strings.qualityAuto('720p'), 'Auto (720p)');
+    expect(strings.speed, 'Playback speed');
+    expect(strings.speedNormal, 'Normal');
+    expect(strings.speedOption(1), '1.0');
+    expect(strings.speedOption(0.25), '0.25');
+    expect(strings.speedOption(1.5), '1.5');
+    expect(strings.speedDown, 'Slower');
+    expect(strings.speedUp, 'Faster');
+    expect(strings.subtitles, 'Subtitles');
+    expect(strings.subtitlesOff, 'Off');
+    expect(strings.back, 'Back');
+    expect(strings.closeMenu, 'Close');
+    expect(strings.chapters, 'Chapters');
+    expect(strings.upNext, 'Up next');
+    expect(strings.playNext, 'Play next video');
+    expect(strings.cancel, 'Cancel');
   });
 
   test('seekSeconds et speedValue mettent en forme les valeurs des gestes', () {
@@ -49,6 +70,10 @@ void main() {
     expect(
       strings.errorMessage(const KitoPlaybackException('x')),
       strings.playbackError,
+    );
+    expect(
+      strings.errorMessage(const KitoSubtitleException('x')),
+      strings.subtitleError,
     );
   });
 
@@ -80,6 +105,23 @@ void main() {
       KitoPlayerStrings(speedValue: _otherSpeed),
       KitoPlayerStrings(zoomToFill: '-'),
       KitoPlayerStrings(zoomToFit: '-'),
+      KitoPlayerStrings(settings: '-'),
+      KitoPlayerStrings(quality: '-'),
+      KitoPlayerStrings(qualityAuto: _otherAuto),
+      KitoPlayerStrings(speed: '-'),
+      KitoPlayerStrings(speedNormal: '-'),
+      KitoPlayerStrings(speedOption: _otherSpeed),
+      KitoPlayerStrings(speedDown: '-'),
+      KitoPlayerStrings(speedUp: '-'),
+      KitoPlayerStrings(subtitles: '-'),
+      KitoPlayerStrings(subtitlesOff: '-'),
+      KitoPlayerStrings(back: '-'),
+      KitoPlayerStrings(closeMenu: '-'),
+      KitoPlayerStrings(chapters: '-'),
+      KitoPlayerStrings(upNext: '-'),
+      KitoPlayerStrings(playNext: '-'),
+      KitoPlayerStrings(cancel: '-'),
+      KitoPlayerStrings(subtitleError: '-'),
       KitoPlayerStrings(networkError: '-'),
       KitoPlayerStrings(sourceNotFoundError: '-'),
       KitoPlayerStrings(unsupportedFormatError: '-'),

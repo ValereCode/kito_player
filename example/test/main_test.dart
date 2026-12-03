@@ -23,10 +23,10 @@ void main() {
       ('Overlay de contrôles', true),
       ('Gestes', true),
       ('Barre de progression', true),
-      ('Menus', false),
+      ('Menus', true),
       ('Plein écran', true),
-      ('Sous-titres', false),
-      ('Reprise et vidéo suivante', false),
+      ('Sous-titres', true),
+      ('Reprise et vidéo suivante', true),
       ('Thème et traductions', false),
     ];
     for (final (title, ready) in demos) {

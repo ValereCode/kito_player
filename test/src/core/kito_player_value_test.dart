@@ -4,6 +4,13 @@ import 'package:kito_player/kito_player.dart';
 
 void main() {
   const error = KitoNetworkException('offline');
+  const quality = VideoQuality(label: '720p', url: 'https://x/720.m3u8');
+  const track = SubtitleTrack.memory(label: 'Français', text: 'WEBVTT');
+  const cue = SubtitleCue(
+    start: Duration(seconds: 9),
+    end: Duration(seconds: 11),
+    text: 'Bonjour',
+  );
   const full = KitoPlayerValue(
     status: KitoPlayerStatus.playing,
     position: Duration(seconds: 10),
@@ -15,6 +22,9 @@ void main() {
     error: error,
     isFullscreen: true,
     isZoomed: true,
+    quality: quality,
+    subtitle: track,
+    subtitleCue: cue,
   );
 
   test('décrit par défaut un lecteur pas encore initialisé', () {
@@ -31,6 +41,9 @@ void main() {
     expect(value.hasError, isFalse);
     expect(value.isFullscreen, isFalse);
     expect(value.isZoomed, isFalse);
+    expect(value.quality, isNull);
+    expect(value.subtitle, isNull);
+    expect(value.subtitleCue, isNull);
   });
 
   test('isInitialized vaut vrai dès que la vidéo est chargée', () {
@@ -80,15 +93,24 @@ void main() {
       error: full.error,
       isFullscreen: full.isFullscreen,
       isZoomed: full.isZoomed,
+      quality: full.quality,
+      subtitle: full.subtitle,
+      subtitleCue: full.subtitleCue,
     );
 
     expect(copy, full);
     expect(full.copyWith(), full);
   });
 
-  test('copyWith garde l’erreur, sauf avec clearError', () {
+  test('copyWith garde les champs facultatifs, sauf avec clear…', () {
     expect(full.copyWith().error, same(error));
     expect(full.copyWith(clearError: true).error, isNull);
+    expect(full.copyWith().quality, quality);
+    expect(full.copyWith(clearQuality: true).quality, isNull);
+    expect(full.copyWith().subtitle, track);
+    expect(full.copyWith(clearSubtitle: true).subtitle, isNull);
+    expect(full.copyWith().subtitleCue, cue);
+    expect(full.copyWith(clearSubtitleCue: true).subtitleCue, isNull);
   });
 
   test('== et hashCode tiennent compte de chaque champ', () {
@@ -103,6 +125,9 @@ void main() {
       error: error,
       isFullscreen: true,
       isZoomed: true,
+      quality: quality,
+      subtitle: track,
+      subtitleCue: cue,
     );
     expect(copy, full);
     expect(copy.hashCode, full.hashCode);
@@ -118,6 +143,9 @@ void main() {
       full.copyWith(clearError: true),
       full.copyWith(isFullscreen: false),
       full.copyWith(isZoomed: false),
+      full.copyWith(clearQuality: true),
+      full.copyWith(clearSubtitle: true),
+      full.copyWith(clearSubtitleCue: true),
     ];
     for (final variant in variants) {
       expect(variant, isNot(full), reason: '$variant');
@@ -128,5 +156,6 @@ void main() {
     expect(full.toString(), contains('status: playing'));
     expect(full.toString(), contains('isFullscreen: true'));
     expect(full.toString(), contains('isZoomed: true'));
+    expect(full.toString(), contains('quality: VideoQuality(720p)'));
   });
 }

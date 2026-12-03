@@ -9,6 +9,7 @@ import 'package:kito_player/src/theme/kito_player_theme.dart';
 import 'package:kito_player/src/ui/fullscreen/kito_fullscreen_drag.dart';
 import 'package:kito_player/src/ui/kito_duration_format.dart';
 import 'package:kito_player/src/ui/kito_player_scope.dart';
+import 'package:kito_player/src/ui/seek_bar/kito_thumbnail.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Gestures on the video, YouTube style, each with its visual feedback:
@@ -51,11 +52,16 @@ class KitoGestureLayer extends StatefulWidget {
     required this.controller,
     this.onTap,
     this.onGestureStart,
+    this.thumbnailBuilder,
     super.key,
   });
 
   /// The controller the gestures drive.
   final KitoPlayerController controller;
+
+  /// Builds the preview image of the seek swipe; without it, the source's
+  /// `thumbnails` sprite is used, if any.
+  final KitoThumbnailBuilder? thumbnailBuilder;
 
   /// Called on a single tap, once no double tap can follow.
   final VoidCallback? onTap;
@@ -541,6 +547,17 @@ class _KitoGestureLayerState extends State<KitoGestureLayer>
                               delta: seekTarget - _seekFrom,
                               withHours: _controller.value.duration.inHours > 0,
                               theme: theme,
+                              thumbnail:
+                                  KitoThumbnail.isAvailable(
+                                    _controller,
+                                    widget.thumbnailBuilder,
+                                  )
+                                  ? KitoThumbnail(
+                                      controller: _controller,
+                                      position: seekTarget,
+                                      builder: widget.thumbnailBuilder,
+                                    )
+                                  : null,
                             ),
                           ),
                   ),
@@ -885,23 +902,27 @@ class _Gauge extends StatelessWidget {
   }
 }
 
-/// Target time and distance of a horizontal swipe: `1:23` over `+0:45`.
+/// Preview of a horizontal swipe: image when available, target time, and
+/// distance, `1:23` over `+0:45`.
 class _SeekPreview extends StatelessWidget {
   const new({
     required this.target,
     required this.delta,
     required this.withHours,
     required this.theme,
+    this.thumbnail,
   });
 
   final Duration target;
   final Duration delta;
   final bool withHours;
   final KitoPlayerTheme theme;
+  final Widget? thumbnail;
 
   @override
   Widget build(BuildContext context) {
     final sign = delta.isNegative ? '−' : '+';
+    final thumbnail = this.thumbnail;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: theme.centerButtonColor,
@@ -911,7 +932,9 @@ class _SeekPreview extends StatelessWidget {
         padding: theme.buttonPadding,
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          spacing: theme.spacing / 4,
           children: [
+            ?thumbnail,
             Text(
               formatKitoDuration(target, withHours: withHours),
               style: theme.titleTextStyle,

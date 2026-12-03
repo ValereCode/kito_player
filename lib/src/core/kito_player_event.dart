@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:kito_player/src/core/kito_player_exception.dart';
+import 'package:kito_player/src/core/video_quality.dart';
 
 /// Something that happened during playback, for analytics.
 ///
@@ -15,6 +16,7 @@ import 'package:kito_player/src/core/kito_player_exception.dart';
 ///       analytics.log('rebuffer', duration.inMilliseconds);
 ///     case KitoPlayEvent() ||
 ///         KitoSeekEvent() ||
+///         KitoQualityChangeEvent() ||
 ///         KitoCompletedEvent() ||
 ///         KitoErrorEvent():
 ///       break;
@@ -67,16 +69,37 @@ final class KitoCompletedEvent extends KitoPlayerEvent {
   String toString() => 'KitoCompletedEvent(position: $position)';
 }
 
-/// Playback failed.
+/// Something failed: playback, a quality change, or loading subtitles.
+///
+/// Only a playback failure stops the player: then `KitoPlayerValue.error`
+/// holds the same [error]. After a failed quality change, playback goes on
+/// in the previous quality; after a [KitoSubtitleException], without
+/// subtitles.
 final class KitoErrorEvent extends KitoPlayerEvent {
   /// Creates an error event for [error], at the last known [position].
   const new({required super.position, required this.error});
 
-  /// Why playback failed.
+  /// What failed.
   final KitoPlayerException error;
 
   @override
   String toString() => 'KitoErrorEvent(position: $position, error: $error)';
+}
+
+/// The user, or your code, switched the video to another quality.
+final class KitoQualityChangeEvent extends KitoPlayerEvent {
+  /// Creates a quality change from [from] to [to], at [position].
+  const new({required super.position, required this.from, required this.to});
+
+  /// Quality before the change, `null` for the source's own URL.
+  final VideoQuality? from;
+
+  /// Quality after the change, `null` for the source's own URL.
+  final VideoQuality? to;
+
+  @override
+  String toString() =>
+      'KitoQualityChangeEvent(position: $position, from: $from, to: $to)';
 }
 
 /// Playback stopped to wait for data, then went on.

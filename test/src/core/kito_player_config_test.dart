@@ -22,6 +22,8 @@ void main() {
     swipeToToggleFullscreen: false,
     swipeFullscreenThreshold: 0.5,
     pinchToZoom: false,
+    speeds: [0.5, 1, 3],
+    nextCountdown: Duration(seconds: 10),
     debugLogs: true,
   );
 
@@ -54,6 +56,14 @@ void main() {
     expect(config.pinchToZoom, isTrue);
   });
 
+  test('les menus et l’écran de fin suivent la spec et les standards', () {
+    const config = KitoPlayerConfig();
+
+    // Les cinq raccourcis du menu de vitesse de YouTube.
+    expect(config.speeds, [0.25, 1, 1.25, 1.5, 2]);
+    expect(config.nextCountdown, const Duration(seconds: 5));
+  });
+
   test('copyWith remplace chaque champ', () {
     final copy = const KitoPlayerConfig().copyWith(
       autoPlay: custom.autoPlay,
@@ -74,6 +84,8 @@ void main() {
       swipeToToggleFullscreen: custom.swipeToToggleFullscreen,
       swipeFullscreenThreshold: custom.swipeFullscreenThreshold,
       pinchToZoom: custom.pinchToZoom,
+      speeds: custom.speeds,
+      nextCountdown: custom.nextCountdown,
       debugLogs: custom.debugLogs,
     );
 
@@ -87,6 +99,7 @@ void main() {
     expect(
       custom.copyWith(
         orientationsAfterFullscreen: [DeviceOrientation.portraitUp],
+        speeds: [0.5, 1, 3],
       ),
       custom,
     );
@@ -110,6 +123,8 @@ void main() {
       custom.copyWith(swipeToToggleFullscreen: true),
       custom.copyWith(swipeFullscreenThreshold: 0.2),
       custom.copyWith(pinchToZoom: true),
+      custom.copyWith(speeds: const [1]),
+      custom.copyWith(nextCountdown: Duration.zero),
       custom.copyWith(debugLogs: false),
     ];
     for (final variant in variants) {

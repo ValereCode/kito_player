@@ -26,16 +26,20 @@ void main() {
     KitoPlayerConfig config = const KitoPlayerConfig(),
     KitoPlayerWidgetBuilder? loadingBuilder,
     KitoPlayerWidgetBuilder? errorBuilder,
+    KitoPlayerWidgetBuilder? endScreenBuilder,
     KitoPlayerTheme? theme,
     KitoPlayerStrings? strings,
+    VoidCallback? onNext,
   }) => KitoPlayer(
     source: source,
     config: config,
     engineFactory: engines.create,
     loadingBuilder: loadingBuilder,
     errorBuilder: errorBuilder,
+    endScreenBuilder: endScreenBuilder,
     theme: theme,
     strings: strings,
+    onNext: onNext,
     systemControls: system,
   );
 
@@ -316,6 +320,58 @@ void main() {
       expect(find.text('accueil'), findsOneWidget);
       expect(engines.last.disposeCount, 1);
       expect(system.calls.last, 'exitFullscreen(0, edgeToEdge)');
+    });
+  });
+
+  group('fin de la vidéo', () {
+    testWidgets('endScreenBuilder remplace les commandes jusqu’à la reprise', (
+      tester,
+    ) async {
+      await tester.pumpApp(
+        player(
+          endScreenBuilder: (context, controller) => TextButton(
+            onPressed: controller.play,
+            child: const Text('Revoir la fin'),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      engines.last.emitCompleted();
+      await tester.pump();
+      expect(find.text('Revoir la fin'), findsOneWidget);
+      expect(find.byType(KitoControls), findsNothing);
+
+      await tester.tap(find.text('Revoir la fin'));
+      await tester.pump();
+      expect(find.byType(KitoControls), findsOneWidget);
+    });
+
+    testWidgets('onNext : la carte « Up next » le lance au bout du compte à '
+        'rebours, plein écran compris', (tester) async {
+      var nexts = 0;
+      await tester.pumpApp(
+        player(
+          config: const KitoPlayerConfig(nextCountdown: Duration(seconds: 2)),
+          onNext: () => nexts++,
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.byTooltip('Full screen'));
+      await tester.pumpAndSettle();
+
+      engines.last.emitCompleted();
+      await tester.pump();
+      expect(
+        find.descendant(
+          of: find.byType(KitoFullscreenPage),
+          matching: find.byType(KitoUpNext),
+        ),
+        findsOneWidget,
+      );
+      await tester.pump(const Duration(milliseconds: 2100));
+
+      expect(nexts, 1);
     });
   });
 

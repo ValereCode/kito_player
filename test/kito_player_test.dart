@@ -35,8 +35,23 @@ void main() {
       KitoLoadingIndicator,
       KitoErrorView,
       KitoGestureLayer,
+      VideoQuality,
+      Chapter,
+      ThumbnailSprite,
+      SubtitleTrack,
+      SubtitleCue,
+      KitoSubtitleView,
+      KitoSettingsButton,
+      KitoSettingsSheet,
+      KitoChaptersSheet,
+      KitoChapterLabel,
+      KitoSubtitleButton,
+      KitoSheetRow,
+      KitoSheetHeader,
+      KitoThumbnail,
+      KitoUpNext,
     ];
 
-    expect(exported.toSet(), hasLength(29));
+    expect(exported.toSet(), hasLength(44));
   });
 }

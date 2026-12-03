@@ -1,5 +1,18 @@
 ## Non publié
 
+- J4 · Menus et médias :
+  - `VideoSource` accepte des `qualities` (`VideoQuality`, réseau), des `subtitles` (`SubtitleTrack`), des `chapters` (`Chapter`) et des `thumbnails` (`ThumbnailSprite`).
+  - Qualité : `setQuality()` et `KitoPlayerValue.quality`. Le changement garde la position, la vitesse, le volume, le sous-titre et l'état lecture/pause ; l'ancienne version reste affichée, en `buffering`, jusqu'à ce que la nouvelle soit prête, et reste en place si la nouvelle échoue. Événement `KitoQualityChangeEvent`.
+  - Sous-titres : `SubtitleTrack.network`, `.asset`, `.file` et `.memory` ; parseurs SRT et WebVTT écrits dans le package (`SubtitleCue.parse`, balises retirées) ; `setSubtitle()`, `KitoPlayerValue.subtitle` et `subtitleCue` ; rendu `KitoSubtitleView`, au-dessus de la barre quand les commandes s'affichent. Une piste illisible s'éteint avec un `KitoErrorEvent` portant une `KitoSubtitleException`.
+  - Menus maison, sans localisations Material (ADR 0006) : carte arrondie flottante, avec une poignée qui la ferme d'un glissement vers le bas.
+    - `KitoSettingsButton` et `KitoSettingsSheet` : qualité « Auto (720p) », vitesse et sous-titres, en sous-menus qui glissent latéralement.
+    - La vitesse suit le menu de YouTube : la vitesse en grand, un curseur fin de 0,25 à 2 au pas de 0,05 entre des boutons − et +, et les raccourcis de `KitoPlayerConfig.speeds` (0,25, 1, 1,25, 1,5 et 2 par défaut), « Normal » sous 1.
+    - `KitoChaptersSheet`, `KitoSubtitleButton` (« CC »), et `KitoSheetRow`, `KitoSheetHeader` et `showKitoSheet` pour des menus au même style.
+  - Chapitres : barre segmentée (`chapterGap`), `KitoChapterLabel` « • Titre › » à côté du temps, qui ouvre la liste.
+  - Vignettes : `KitoThumbnail`, depuis un sprite (`ThumbnailSprite.tileAt`) ou `KitoPlayer.thumbnailBuilder`, dans la bulle au-dessus du doigt sur la barre (avec temps et chapitre, gardée dans les bords) et dans l'aperçu du glisser horizontal.
+  - Fin de vidéo : `KitoPlayer.onNext` montre la carte `KitoUpNext`, compte à rebours circulaire de `KitoPlayerConfig.nextCountdown` (5 s) annulable ; `KitoPlayer.endScreenBuilder` remplace les commandes à la fin.
+  - Thème : `sheetBackground`, `sheetBarrierColor`, `sheetControlColor`, `sheetRadius`, `sheetMaxWidth`, `sheetHandleSize`, `sheetTextStyle`, `sheetValueTextStyle`, `sheetHeadlineTextStyle`, `subtitleTextStyle`, `subtitleBackgroundColor`, `subtitlePadding`, `subtitleRadius`, `chapterGap`, `thumbnailWidth`, `thumbnailBorderColor`, `thumbnailBorderWidth` et `thumbnailRadius`. Textes des menus et de la carte dans `KitoPlayerStrings`.
+  - Exemple : démos « Menus », « Sous-titres » et « Reprise et vidéo suivante », chapitres et vignettes dans « Barre de progression ».
 - J3 · Gestes, par la nouvelle pièce publique `KitoGestureLayer`, placée sous les boutons de `KitoControls` :
   - Double-tap à gauche ou à droite : −/+ `seekStep`, cumulable (20 s, 30 s…) pendant `KitoPlayerConfig.doubleTapWindow` (600 ms), avec ondulation en demi-cercle, trois chevrons en cascade et « +10 s ». Un tap simple attend `kDoubleTapTimeout` pour ne jamais être confondu avec un double-tap.
   - Appui long pendant la lecture : vitesse `longPressSpeed` (×2) tant que le doigt reste posé, pastille « 2x » et retour haptique.

@@ -12,6 +12,7 @@ import 'package:flutter/foundation.dart';
 ///   KitoSourceNotFoundException() => 'This video no longer exists',
 ///   KitoUnsupportedFormatException() => 'Format not supported',
 ///   KitoPlaybackException() => 'Playback failed',
+///   KitoSubtitleException() => 'Subtitles unavailable',
 ///   null => null,
 /// };
 /// ```
@@ -68,4 +69,15 @@ final class KitoPlaybackException extends KitoPlayerException {
 
   @override
   String toString() => 'KitoPlaybackException: $message';
+}
+
+/// A subtitle track could not be loaded or read. Playback goes on without
+/// subtitles: this one only comes with a `KitoErrorEvent`, never in
+/// `KitoPlayerValue.error`.
+final class KitoSubtitleException extends KitoPlayerException {
+  /// Creates a subtitle failure described by [message].
+  const new(super.message, {super.cause});
+
+  @override
+  String toString() => 'KitoSubtitleException: $message';
 }

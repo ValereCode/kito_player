@@ -1,8 +1,11 @@
 import 'package:kito_player_example/fullscreen_page.dart';
 import 'package:kito_player_example/gestures_page.dart';
+import 'package:kito_player_example/menus_page.dart';
+import 'package:kito_player_example/next_page.dart';
 import 'package:kito_player_example/overlay_page.dart';
 import 'package:kito_player_example/progress_page.dart';
 import 'package:kito_player_example/sources_page.dart';
+import 'package:kito_player_example/subtitles_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const KitoPlayerExampleApp());
@@ -86,6 +89,12 @@ Widget _progressPage(BuildContext context) => const ProgressPage();
 
 Widget _fullscreenPage(BuildContext context) => const FullscreenPage();
 
+Widget _menusPage(BuildContext context) => const MenusPage();
+
+Widget _subtitlesPage(BuildContext context) => const SubtitlesPage();
+
+Widget _nextPage(BuildContext context) => const NextPage();
+
 /// Les fonctionnalités « Inclus en v1 » de doc/SPEC.md.
 const _demos = <_Demo>[
   _Demo(
@@ -116,6 +125,7 @@ const _demos = <_Demo>[
     icon: Icons.tune,
     title: 'Menus',
     detail: 'Qualité, vitesse et sous-titres en bottom sheet',
+    page: _menusPage,
   ),
   _Demo(
     icon: Icons.fullscreen,
@@ -127,11 +137,13 @@ const _demos = <_Demo>[
     icon: Icons.closed_caption_outlined,
     title: 'Sous-titres',
     detail: 'SRT et WebVTT stylables',
+    page: _subtitlesPage,
   ),
   _Demo(
     icon: Icons.skip_next_outlined,
     title: 'Reprise et vidéo suivante',
     detail: 'Reprise de position, compte à rebours « Suivant »',
+    page: _nextPage,
   ),
   _Demo(
     icon: Icons.palette_outlined,

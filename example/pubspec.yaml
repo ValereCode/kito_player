@@ -60,9 +60,12 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
-  # Vidéo de démonstration de la source « asset » (voir README.md).
+  # Vidéo de démonstration de la source « asset » (voir README.md), puis
+  # sous-titres et sprite de vignettes des démos du J4.
   assets:
     - assets/butterfly.mp4
+    - assets/subtitles/
+    - assets/thumbnails/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

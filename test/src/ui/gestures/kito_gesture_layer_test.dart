@@ -49,6 +49,7 @@ void main() {
     bool initialize = true,
     bool fullscreen = false,
     KitoFullscreenDrag? page,
+    KitoThumbnailBuilder? thumbnailBuilder,
   }) async {
     final controller = fakeController(engines, config: config);
     if (initialize) await controller.initialize();
@@ -57,6 +58,7 @@ void main() {
       controller: controller,
       onTap: () => taps++,
       onGestureStart: () => starts++,
+      thumbnailBuilder: thumbnailBuilder,
     );
     if (page != null) {
       layer = KitoFullscreenDragScope(drag: page, child: layer);
@@ -277,6 +279,32 @@ void main() {
   });
 
   group('glisser horizontal', () {
+    testWidgets('l’aperçu montre aussi la vignette du temps cible', (
+      tester,
+    ) async {
+      await pumpLayer(
+        tester,
+        thumbnailBuilder: (context, position) =>
+            Text('vignette ${position.inSeconds}'),
+      );
+      engines.last.emitPosition(const Duration(seconds: 60));
+      await tester.pump();
+
+      final gesture = await swipe(
+        tester,
+        area(tester).center,
+        const Offset(80, 0),
+      );
+      expect(find.text('vignette 82'), findsOneWidget);
+      expect(find.byType(KitoThumbnail), findsOneWidget);
+
+      await gesture.up();
+      // La frame du relâchement lance le fondu, la suivante l'achève.
+      await tester.pump();
+      await tester.pump(fadeOut);
+      expect(find.byType(KitoThumbnail), findsNothing);
+    });
+
     testWidgets(
       'montre le temps cible et l’écart, puis cherche au relâchement',
       (tester) async {

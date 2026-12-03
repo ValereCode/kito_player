@@ -13,6 +13,7 @@ import 'package:kito_player/src/ui/fullscreen/kito_fullscreen_page.dart';
 import 'package:kito_player/src/ui/kito_player_body.dart';
 import 'package:kito_player/src/ui/kito_player_scope.dart';
 import 'package:kito_player/src/ui/kito_value_selector.dart';
+import 'package:kito_player/src/ui/seek_bar/kito_thumbnail.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Builds part of a player from its controller, such as
@@ -56,8 +57,11 @@ class KitoPlayer extends StatefulWidget {
     this.loadingBuilder,
     this.errorBuilder,
     this.controlsBuilder,
+    this.endScreenBuilder,
     this.topBarActions = const <Widget>[],
     this.bottomBarActions = const <Widget>[],
+    this.onNext,
+    this.thumbnailBuilder,
     this.systemControls = KitoSystemControls.platform,
   }) : assert(
          (source == null) != (controller == null),
@@ -104,11 +108,35 @@ class KitoPlayer extends StatefulWidget {
   /// `KitoGestureLayer` under your own controls to keep them.
   final KitoPlayerWidgetBuilder? controlsBuilder;
 
+  /// Replaces the controls once the video has ended, instead of the replay
+  /// button and the [onNext] countdown.
+  final KitoPlayerWidgetBuilder? endScreenBuilder;
+
   /// Buttons added to the top bar of the default controls.
   final List<Widget> topBarActions;
 
   /// Buttons added to the bottom bar of the default controls.
   final List<Widget> bottomBarActions;
+
+  /// Starts the next video. When set, the end of the video shows an
+  /// « Up next » countdown of `KitoPlayerConfig.nextCountdown` that calls
+  /// it, unless the user cancels it.
+  ///
+  /// Typically, rebuild the player with the next source:
+  ///
+  /// ```dart
+  /// KitoPlayer(
+  ///   source: playlist[index],
+  ///   onNext: index + 1 < playlist.length
+  ///       ? () => setState(() => index++)
+  ///       : null,
+  /// );
+  /// ```
+  final VoidCallback? onNext;
+
+  /// Builds the preview image of a time while seeking, instead of the
+  /// source's `thumbnails` sprite.
+  final KitoThumbnailBuilder? thumbnailBuilder;
 
   /// Keeps the screen on, drives full screen, and changes the brightness
   /// and volume for the gestures. The default uses the platform; replace it
@@ -241,8 +269,11 @@ class _KitoPlayerState extends State<KitoPlayer> {
             loadingBuilder: widget.loadingBuilder,
             errorBuilder: widget.errorBuilder,
             controlsBuilder: widget.controlsBuilder,
+            endScreenBuilder: widget.endScreenBuilder,
             topBarActions: widget.topBarActions,
             bottomBarActions: widget.bottomBarActions,
+            onNext: widget.onNext,
+            thumbnailBuilder: widget.thumbnailBuilder,
           ),
       transitionsBuilder: (context, animation, secondaryAnimation, child) =>
           FadeTransition(opacity: animation, child: child),
@@ -297,8 +328,11 @@ class _KitoPlayerState extends State<KitoPlayer> {
           loadingBuilder: widget.loadingBuilder,
           errorBuilder: widget.errorBuilder,
           controlsBuilder: widget.controlsBuilder,
+          endScreenBuilder: widget.endScreenBuilder,
           topBarActions: widget.topBarActions,
           bottomBarActions: widget.bottomBarActions,
+          onNext: widget.onNext,
+          thumbnailBuilder: widget.thumbnailBuilder,
         ),
       ),
     );

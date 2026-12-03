@@ -11,6 +11,7 @@ void main() {
       KitoUnsupportedFormatException('c', cause: cause):
           'KitoUnsupportedFormatException: c',
       KitoPlaybackException('d', cause: cause): 'KitoPlaybackException: d',
+      KitoSubtitleException('e', cause: cause): 'KitoSubtitleException: e',
     };
 
     for (final MapEntry(key: error, value: description) in errors.entries) {

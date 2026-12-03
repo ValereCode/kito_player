@@ -2,21 +2,29 @@ import 'dart:async';
 
 import 'package:kito_player/src/core/kito_player_controller.dart';
 import 'package:kito_player/src/core/kito_player_value.dart';
+import 'package:kito_player/src/subtitles/kito_subtitle_view.dart';
 import 'package:kito_player/src/theme/kito_player_theme.dart';
 import 'package:kito_player/src/ui/fullscreen/kito_fullscreen_button.dart';
 import 'package:kito_player/src/ui/gestures/kito_gesture_layer.dart';
 import 'package:kito_player/src/ui/kito_value_selector.dart';
+import 'package:kito_player/src/ui/menus/kito_chapters_sheet.dart';
+import 'package:kito_player/src/ui/menus/kito_settings_sheet.dart';
+import 'package:kito_player/src/ui/menus/kito_subtitle_button.dart';
 import 'package:kito_player/src/ui/overlay/kito_play_button.dart';
 import 'package:kito_player/src/ui/overlay/kito_seek_button.dart';
 import 'package:kito_player/src/ui/overlay/kito_state_views.dart';
 import 'package:kito_player/src/ui/overlay/kito_time_label.dart';
+import 'package:kito_player/src/ui/overlay/kito_up_next.dart';
 import 'package:kito_player/src/ui/seek_bar/kito_mini_progress_bar.dart';
 import 'package:kito_player/src/ui/seek_bar/kito_seek_bar.dart';
+import 'package:kito_player/src/ui/seek_bar/kito_thumbnail.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The default controls of `KitoPlayer`, assembled from the public pieces:
-/// title and actions at the top, play and ±10 s buttons in the middle, time,
-/// full-screen button and progress bar at the bottom, over black gradients.
+/// title, actions, subtitles and settings buttons at the top, play and
+/// ±10 s buttons in the middle, time, chapter, full-screen button and
+/// progress bar at the bottom, over black gradients. Subtitles show above
+/// the bottom bar.
 ///
 /// A tap on the video shows or hides them; during playback they fade out
 /// after `KitoPlayerTheme.autoHideDelay` without a touch, and they stay
@@ -25,7 +33,9 @@ import 'package:material_ui/material_ui.dart';
 /// a screen reader is on.
 ///
 /// Under the buttons, a `KitoGestureLayer` handles the gestures on the
-/// video; the controls hide while a gesture shows its own feedback.
+/// video; the controls hide while a gesture shows its own feedback. At the
+/// end of the video, with [onNext], a `KitoUpNext` countdown replaces the
+/// play button until the user cancels it.
 ///
 /// Wrap them to add your own layer, with `KitoPlayer.controlsBuilder`:
 ///
@@ -43,6 +53,8 @@ class KitoControls extends StatefulWidget {
     required this.controller,
     this.topBarActions = const <Widget>[],
     this.bottomBarActions = const <Widget>[],
+    this.onNext,
+    this.thumbnailBuilder,
     super.key,
   });
 
@@ -56,6 +68,13 @@ class KitoControls extends StatefulWidget {
   /// button.
   final List<Widget> bottomBarActions;
 
+  /// Starts the next video, at the end of a countdown once this one ends.
+  final VoidCallback? onNext;
+
+  /// Builds the preview images shown while seeking; without it, the
+  /// source's `thumbnails` sprite is used, if any.
+  final KitoThumbnailBuilder? thumbnailBuilder;
+
   @override
   State<KitoControls> createState() => _KitoControlsState();
 }
@@ -66,6 +85,7 @@ class _KitoControlsState extends State<KitoControls> {
   bool _visible = true;
   bool _dragging = false;
   bool _alwaysVisible = false;
+  bool _upNextCancelled = false;
   Timer? _hideTimer;
 
   @override
@@ -103,7 +123,14 @@ class _KitoControlsState extends State<KitoControls> {
   void _onChanged() {
     final status = widget.controller.value.status;
     if (status == _status) return;
+    final ended = _status == KitoPlayerStatus.completed;
     _status = status;
+    if (widget.onNext != null &&
+        (ended || status == KitoPlayerStatus.completed)) {
+      // The « Up next » card comes with the end, and a new end brings it
+      // back after a cancel.
+      setState(() => _upNextCancelled = false);
+    }
     switch (status) {
       case KitoPlayerStatus.playing:
         _scheduleHide();
@@ -164,6 +191,17 @@ class _KitoControlsState extends State<KitoControls> {
   Widget build(BuildContext context) {
     final theme = KitoPlayerTheme.of(context);
     final controller = widget.controller;
+    final onNext = widget.onNext;
+    final upNext =
+        onNext != null &&
+            !_upNextCancelled &&
+            _status == KitoPlayerStatus.completed
+        ? KitoUpNext(
+            controller: controller,
+            onNext: onNext,
+            onCancel: () => setState(() => _upNextCancelled = true),
+          )
+        : null;
     return Listener(
       onPointerDown: _onPointerDown,
       child: Stack(
@@ -175,6 +213,7 @@ class _KitoControlsState extends State<KitoControls> {
             controller: controller,
             onTap: _toggle,
             onGestureStart: _hide,
+            thumbnailBuilder: widget.thumbnailBuilder,
           ),
           if (!_visible)
             IgnorePointer(
@@ -197,6 +236,27 @@ class _KitoControlsState extends State<KitoControls> {
                 ],
               ),
             ),
+          // Above the bottom bar while the controls show, near the bottom
+          // edge otherwise.
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: AnimatedPadding(
+              duration: theme.fadeDuration,
+              curve: theme.curve,
+              padding: EdgeInsets.fromLTRB(
+                theme.spacing,
+                0,
+                theme.spacing,
+                _visible
+                    ? 2 * kMinInteractiveDimension + theme.spacing / 2
+                    : theme.spacing,
+              ),
+              child: SafeArea(
+                top: false,
+                child: KitoSubtitleView(controller: controller),
+              ),
+            ),
+          ),
           AnimatedOpacity(
             opacity: _visible ? 1 : 0,
             duration: theme.fadeDuration,
@@ -214,6 +274,8 @@ class _KitoControlsState extends State<KitoControls> {
                     bottomBarActions: widget.bottomBarActions,
                     onDragStart: _onDragStart,
                     onDragEnd: _onDragEnd,
+                    thumbnailBuilder: widget.thumbnailBuilder,
+                    center: upNext,
                   ),
                 ),
               ),
@@ -232,6 +294,8 @@ class _ControlsLayout extends StatelessWidget {
     required this.bottomBarActions,
     required this.onDragStart,
     required this.onDragEnd,
+    this.thumbnailBuilder,
+    this.center,
   });
 
   final KitoPlayerController controller;
@@ -239,57 +303,63 @@ class _ControlsLayout extends StatelessWidget {
   final List<Widget> bottomBarActions;
   final VoidCallback onDragStart;
   final VoidCallback onDragEnd;
+  final KitoThumbnailBuilder? thumbnailBuilder;
+
+  /// Replaces the play and seek buttons, as the « Up next » card does.
+  final Widget? center;
 
   @override
   Widget build(BuildContext context) {
     final theme = KitoPlayerTheme.of(context);
     final title = controller.source.title;
-    final hasTopBar = title != null || topBarActions.isNotEmpty;
     final layout = Column(
       children: [
-        if (hasTopBar)
-          SizedBox(
-            height: kMinInteractiveDimension,
-            child: Padding(
-              padding: theme.barPadding,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: title == null
-                        ? const SizedBox.shrink()
-                        : IgnorePointer(
-                            child: Text(
-                              title,
-                              style: theme.titleTextStyle,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
+        SizedBox(
+          height: kMinInteractiveDimension,
+          child: Padding(
+            padding: theme.barPadding,
+            child: Row(
+              children: [
+                Expanded(
+                  child: title == null
+                      ? const SizedBox.shrink()
+                      : IgnorePointer(
+                          child: Text(
+                            title,
+                            style: theme.titleTextStyle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                  ),
-                  ...topBarActions,
-                ],
-              ),
+                        ),
+                ),
+                ...topBarActions,
+                KitoSubtitleButton(controller: controller),
+                KitoSettingsButton(controller: controller),
+              ],
             ),
           ),
+        ),
         Expanded(
           child: Center(
             child: FittedBox(
               fit: BoxFit.scaleDown,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: theme.spacing * 2,
-                children: [
-                  KitoSeekButton(
-                    controller: controller,
-                    direction: KitoSeekDirection.backward,
+              child:
+                  center ??
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: theme.spacing * 2,
+                    children: [
+                      KitoSeekButton(
+                        controller: controller,
+                        direction: KitoSeekDirection.backward,
+                      ),
+                      KitoPlayButton(controller: controller),
+                      KitoSeekButton(
+                        controller: controller,
+                        direction: KitoSeekDirection.forward,
+                      ),
+                    ],
                   ),
-                  KitoPlayButton(controller: controller),
-                  KitoSeekButton(
-                    controller: controller,
-                    direction: KitoSeekDirection.forward,
-                  ),
-                ],
-              ),
             ),
           ),
         ),
@@ -300,7 +370,12 @@ class _ControlsLayout extends StatelessWidget {
             child: Row(
               children: [
                 IgnorePointer(child: KitoTimeLabel(controller: controller)),
-                const Spacer(),
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: KitoChapterLabel(controller: controller),
+                  ),
+                ),
                 ...bottomBarActions,
                 KitoFullscreenButton(controller: controller),
               ],
@@ -311,11 +386,12 @@ class _ControlsLayout extends StatelessWidget {
           controller: controller,
           onDragStart: onDragStart,
           onDragEnd: onDragEnd,
+          thumbnailBuilder: thumbnailBuilder,
         ),
       ],
     );
     final minHeight =
-        (hasTopBar ? kMinInteractiveDimension : 0) +
+        kMinInteractiveDimension +
         theme.centerIconSize +
         theme.buttonPadding.vertical +
         2 * kMinInteractiveDimension;

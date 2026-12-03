@@ -18,11 +18,12 @@ void main() {
   });
 
   KitoPlayerController create({
+    VideoSource source = _source,
     KitoPlayerConfig config = const KitoPlayerConfig(),
     KitoPositionStore? positionStore,
   }) {
     final controller = KitoPlayerController(
-      source: _source,
+      source: source,
       config: config,
       positionStore: positionStore,
       engineFactory: engines.create,
@@ -621,6 +622,358 @@ void main() {
         ..zoomToFill();
 
       expect(controller.value.isZoomed, isFalse);
+    });
+  });
+
+  group('qualité', () {
+    const hd = VideoQuality(label: '720p', url: 'https://example.com/720.m3u8');
+    const sd = VideoQuality(label: '360p', url: 'https://example.com/360.m3u8');
+    const french = SubtitleTrack.memory(
+      label: 'Français',
+      language: 'fr',
+      text: 'WEBVTT\n\n00:40.000 --> 00:45.000\nBonjour\n',
+    );
+    const source = VideoSource.network(
+      'https://example.com/master.m3u8',
+      headers: {'Authorization': 'Bearer x'},
+      qualities: [hd, sd],
+      subtitles: [french],
+    );
+
+    String openedUrl(FakePlayerEngine engine) =>
+        (engine.openedSource! as NetworkVideoSource).url;
+
+    /// Les moteurs après le premier attendent [gate] pour s'ouvrir.
+    FakeEngineFactory gatedAfterFirst(Completer<void> gate) {
+      var created = 0;
+      return FakeEngineFactory(
+        configure: (engine) {
+          if (created++ > 0) engine.openGate = gate;
+        },
+      );
+    }
+
+    test('changer de qualité conserve la position, la vitesse, le volume, le '
+        'sous-titre et la lecture', () async {
+      final controller = create(source: source);
+      await controller.initialize();
+      await controller.setSubtitle(french);
+      await controller.setSpeed(1.5);
+      await controller.setVolume(0.4);
+      await controller.play();
+      engines.last.emitPosition(const Duration(seconds: 42));
+      expect(controller.value.subtitleCue?.text, 'Bonjour');
+
+      await controller.setQuality(sd);
+      await flushEvents();
+
+      final next = engines.last;
+      expect(engines.engines, hasLength(2));
+      expect(engines.first.disposeCount, 1);
+      expect(openedUrl(next), sd.url);
+      expect((next.openedSource! as NetworkVideoSource).headers, {
+        'Authorization': 'Bearer x',
+      });
+      expect(next.seekTargets, [const Duration(seconds: 42)]);
+      expect(
+        next.calls,
+        containsAllInOrder(['open', 'seekTo', 'setSpeed', 'setVolume', 'play']),
+      );
+      final value = controller.value;
+      expect(value.quality, sd);
+      expect(value.position, const Duration(seconds: 42));
+      expect(value.speed, 1.5);
+      expect(value.volume, 0.4);
+      expect(value.subtitle, french);
+      expect(value.subtitleCue?.text, 'Bonjour');
+      expect(value.status, KitoPlayerStatus.playing);
+      final change = events.whereType<KitoQualityChangeEvent>().single;
+      expect(change.from, isNull);
+      expect(change.to, sd);
+      expect(change.position, const Duration(seconds: 42));
+    });
+
+    test(
+      'en pause, la vidéo reste en pause dans la nouvelle qualité',
+      () async {
+        final controller = create(source: source);
+        await controller.initialize();
+        await controller.play();
+        await controller.pause();
+        engines.last.emitPosition(const Duration(seconds: 10));
+
+        await controller.setQuality(hd);
+
+        expect(engines.last.calls, isNot(contains('play')));
+        expect(controller.value.status, KitoPlayerStatus.paused);
+        expect(controller.value.position, const Duration(seconds: 10));
+        expect(controller.value.quality, hd);
+      },
+    );
+
+    test('pendant le chargement, l’ancienne vidéo reste à l’écran, en '
+        'attente, et les commandes visent la nouvelle', () async {
+      final gate = Completer<void>();
+      engines = gatedAfterFirst(gate);
+      final controller = create(source: source);
+      await controller.initialize();
+      await controller.play();
+      engines.last.emitPosition(const Duration(seconds: 20));
+      final first = engines.last;
+
+      final switching = controller.setQuality(hd);
+      await flushEvents();
+      expect(controller.engine, same(first));
+      expect(controller.value.status, KitoPlayerStatus.buffering);
+      expect(controller.value.quality, hd);
+      expect(first.calls.last, 'pause');
+
+      await controller.seekTo(const Duration(seconds: 30));
+      expect(controller.value.position, const Duration(seconds: 30));
+      await controller.pause();
+      await controller.play();
+      await controller.pause();
+      gate.complete();
+      await switching;
+
+      final next = engines.last;
+      expect(controller.engine, same(next));
+      expect(next.seekTargets, [const Duration(seconds: 30)]);
+      expect(next.calls, isNot(contains('play')));
+      expect(first.seekTargets, isEmpty);
+      expect(controller.value.status, KitoPlayerStatus.paused);
+    });
+
+    test(
+      'si la nouvelle qualité échoue, la lecture continue dans l’ancienne',
+      () async {
+        var created = 0;
+        engines = FakeEngineFactory(
+          configure: (engine) {
+            if (created++ > 0) {
+              engine.openError = const KitoNetworkException('offline');
+            }
+          },
+        );
+        final controller = create(source: source);
+        await controller.initialize();
+        await controller.play();
+        final first = engines.last;
+
+        await controller.setQuality(hd);
+        await flushEvents();
+
+        expect(engines.engines, hasLength(2));
+        expect(engines.last.disposeCount, 1);
+        expect(controller.engine, same(first));
+        expect(first.disposeCount, 0);
+        expect(controller.value.quality, isNull);
+        expect(controller.value.status, KitoPlayerStatus.playing);
+        expect(controller.value.error, isNull);
+        expect(
+          events.whereType<KitoErrorEvent>().single.error,
+          isA<KitoNetworkException>(),
+        );
+      },
+    );
+
+    test('un second choix pendant le chargement remplace le premier', () async {
+      final gate = Completer<void>();
+      var created = 0;
+      engines = FakeEngineFactory(
+        configure: (engine) {
+          if (created++ == 1) engine.openGate = gate;
+        },
+      );
+      final controller = create(source: source);
+      await controller.initialize();
+
+      final first = controller.setQuality(hd);
+      await flushEvents();
+      await controller.setQuality(sd);
+      gate.complete();
+      await first;
+
+      expect(engines.engines, hasLength(3));
+      expect(engines.engines.map((engine) => engine.disposeCount), [1, 1, 0]);
+      expect(controller.engine, same(engines.last));
+      expect(openedUrl(engines.last), sd.url);
+      expect(controller.value.quality, sd);
+    });
+
+    test('avant le chargement, la qualité choisie sert au premier', () async {
+      final controller = create(source: source);
+      await controller.setQuality(hd);
+      expect(controller.value.quality, hd);
+      expect(engines.engines, isEmpty);
+
+      await controller.initialize();
+
+      expect(openedUrl(engines.engines.single), hd.url);
+      expect(controller.value.quality, hd);
+    });
+
+    test(
+      'pendant le premier chargement, recharge dans la qualité choisie',
+      () async {
+        final gate = Completer<void>();
+        var created = 0;
+        engines = FakeEngineFactory(
+          configure: (engine) {
+            if (created++ == 0) engine.openGate = gate;
+          },
+        );
+        final controller = create(source: source);
+        final loading = controller.initialize();
+        await flushEvents();
+
+        await controller.setQuality(hd);
+        gate.complete();
+        await loading;
+
+        expect(engines.engines, hasLength(2));
+        expect(engines.first.disposeCount, 1);
+        expect(openedUrl(engines.last), hd.url);
+        expect(controller.value.status, KitoPlayerStatus.ready);
+      },
+    );
+
+    test('après une erreur, retry charge la qualité choisie', () async {
+      var created = 0;
+      engines = FakeEngineFactory(
+        configure: (engine) {
+          if (created++ == 0) {
+            engine.openError = const KitoNetworkException('offline');
+          }
+        },
+      );
+      final controller = create(source: source);
+      await controller.initialize();
+      await controller.setQuality(sd);
+      expect(engines.engines, hasLength(1));
+
+      await controller.retry();
+
+      expect(openedUrl(engines.last), sd.url);
+      expect(controller.value.status, KitoPlayerStatus.ready);
+    });
+
+    test(
+      'libérer le contrôleur pendant un changement libère les deux moteurs',
+      () async {
+        final gate = Completer<void>();
+        engines = gatedAfterFirst(gate);
+        final controller = create(source: source);
+        await controller.initialize();
+
+        final switching = controller.setQuality(hd);
+        await flushEvents();
+        controller.dispose();
+        gate.complete();
+        await switching;
+
+        expect(engines.engines.map((engine) => engine.disposeCount), [1, 1]);
+      },
+    );
+
+    test(
+      'ne fait rien pour la qualité déjà choisie ni après dispose',
+      () async {
+        final controller = create(source: source);
+        await controller.initialize();
+
+        await controller.setQuality(null);
+        expect(engines.engines, hasLength(1));
+
+        controller.dispose();
+        await controller.setQuality(hd);
+        expect(engines.engines, hasLength(1));
+      },
+    );
+  });
+
+  group('sous-titres', () {
+    const french = SubtitleTrack.memory(
+      label: 'Français',
+      text: '1\n00:00:40,000 --> 00:00:45,000\nBonjour\n',
+    );
+    const missing = SubtitleTrack.file(
+      label: 'Absent',
+      path: 'Z:/nulle/part.srt',
+    );
+
+    test('le sous-titre suit la position, puis s’éteint', () async {
+      final controller = create();
+      await controller.initialize();
+
+      await controller.setSubtitle(french);
+      expect(controller.value.subtitle, french);
+      expect(controller.value.subtitleCue, isNull);
+      engines.last.emitPosition(const Duration(seconds: 41));
+      expect(controller.value.subtitleCue?.text, 'Bonjour');
+      engines.last.emitPosition(const Duration(seconds: 46));
+      expect(controller.value.subtitleCue, isNull);
+      engines.last.emitPosition(const Duration(seconds: 42));
+
+      await controller.setSubtitle(null);
+      expect(controller.value.subtitle, isNull);
+      expect(controller.value.subtitleCue, isNull);
+    });
+
+    test(
+      'choisi avant le chargement, il s’affiche dès la position connue',
+      () async {
+        final controller = create(
+          config: const KitoPlayerConfig(startAt: Duration(seconds: 41)),
+        );
+        await controller.setSubtitle(french);
+
+        await controller.initialize();
+
+        expect(controller.value.subtitleCue?.text, 'Bonjour');
+      },
+    );
+
+    test('une piste illisible s’éteint et envoie une erreur, sans arrêter '
+        'la lecture', () async {
+      final controller = create();
+      await controller.initialize();
+
+      await controller.setSubtitle(missing);
+      await flushEvents();
+
+      expect(controller.value.subtitle, isNull);
+      expect(controller.value.status, KitoPlayerStatus.ready);
+      expect(controller.value.error, isNull);
+      expect(
+        events.whereType<KitoErrorEvent>().single.error,
+        isA<KitoSubtitleException>(),
+      );
+    });
+
+    test('seule la dernière piste choisie compte', () async {
+      final controller = create();
+      final slow = controller.setSubtitle(missing);
+
+      await controller.setSubtitle(french);
+      await slow;
+      await flushEvents();
+
+      expect(controller.value.subtitle, french);
+      expect(events.whereType<KitoErrorEvent>(), isEmpty);
+    });
+
+    test('ne fait rien pour la piste déjà choisie ni après dispose', () async {
+      final controller = create();
+      var notifications = 0;
+      controller.addListener(() => notifications++);
+
+      await controller.setSubtitle(null);
+      expect(notifications, 0);
+
+      controller.dispose();
+      await controller.setSubtitle(french);
+      expect(controller.value.subtitle, isNull);
     });
   });
 

@@ -7,9 +7,13 @@ import 'package:kito_player/src/core/kito_player_event.dart';
 import 'package:kito_player/src/core/kito_player_exception.dart';
 import 'package:kito_player/src/core/kito_player_value.dart';
 import 'package:kito_player/src/core/kito_position_store.dart';
+import 'package:kito_player/src/core/video_quality.dart';
 import 'package:kito_player/src/core/video_source.dart';
 import 'package:kito_player/src/engine/player_engine.dart';
 import 'package:kito_player/src/engine/video_player_engine.dart';
+import 'package:kito_player/src/subtitles/subtitle_cue.dart';
+import 'package:kito_player/src/subtitles/subtitle_loader.dart';
+import 'package:kito_player/src/subtitles/subtitle_track.dart';
 
 /// Drives the playback of one [VideoSource]: load it, play, pause, seek, and
 /// follow its state.
@@ -87,6 +91,19 @@ class KitoPlayerController extends ChangeNotifier
   Duration _lastPosition = Duration.zero;
   Duration _lastSavedPosition = Duration.zero;
 
+  /// Quality chosen, and quality of [_engine]: they differ while the engine
+  /// of the chosen one loads, in [_pendingEngine].
+  VideoQuality? _quality;
+  VideoQuality? _engineQuality;
+  PlayerEngine? _pendingEngine;
+  int _qualityGeneration = 0;
+
+  /// Where the new quality starts, set while it loads.
+  Duration? _switchPosition;
+
+  List<SubtitleCue> _cues = const <SubtitleCue>[];
+  int _subtitleGeneration = 0;
+
   @override
   KitoPlayerValue get value => _value;
 
@@ -120,6 +137,11 @@ class KitoPlayerController extends ChangeNotifier
   /// [retry].
   Future<void> play() async {
     if (_disposed) return;
+    if (_switchPosition != null) {
+      // Applied when the new quality is ready.
+      _playIntent = true;
+      return;
+    }
     final engine = _engine;
     switch (_value.status) {
       case KitoPlayerStatus.error:
@@ -146,6 +168,7 @@ class KitoPlayerController extends ChangeNotifier
   Future<void> pause() async {
     if (_disposed) return;
     _playIntent = false;
+    await _pendingEngine?.pause();
     await _engine?.pause();
   }
 
@@ -170,6 +193,12 @@ class KitoPlayerController extends ChangeNotifier
     if (_disposed || engine == null || !_value.isInitialized) return;
     final target = _clamp(position, _value.duration);
     _emit(KitoSeekEvent(from: _value.position, to: target));
+    if (_switchPosition != null) {
+      // The new quality starts there once loaded.
+      _switchPosition = target;
+      _setValue(_value.copyWith(position: target));
+      return;
+    }
     await engine.seekTo(target);
   }
 
@@ -219,6 +248,141 @@ class KitoPlayerController extends ChangeNotifier
   /// does the same.
   void zoomToFit() => _setZoomed(zoomed: false);
 
+  /// Switches to another version of the video from `source.qualities`, or
+  /// back to the source's own URL with `null`.
+  ///
+  /// The position, the speed, the volume, the subtitles and whether the
+  /// video plays are kept. The current version stays on screen, with the
+  /// status [KitoPlayerStatus.buffering], until the new one is ready. If the
+  /// new one fails to load, playback goes on in the current one and a
+  /// [KitoErrorEvent] is sent.
+  ///
+  /// Before the video is loaded, or after an error, the choice applies to
+  /// the next load.
+  Future<void> setQuality(VideoQuality? quality) async {
+    if (_disposed || quality == _quality) return;
+    final from = _quality;
+    _quality = quality;
+    final generation = ++_qualityGeneration;
+    _setValue(_value.copyWith(quality: quality, clearQuality: quality == null));
+    final current = _engine;
+    if (current == null || _value.status == KitoPlayerStatus.error) return;
+    if (_opening) {
+      // The first load has not finished: start it over in this quality.
+      _logger.log(() => 'Loading again in ${quality ?? 'Auto'}');
+      _release(current);
+      await (_initialization = _load());
+      return;
+    }
+    _logger.log(() => 'Quality ${from ?? 'Auto'} -> ${quality ?? 'Auto'}');
+    _emit(
+      KitoQualityChangeEvent(
+        position: _value.position,
+        from: from,
+        to: quality,
+      ),
+    );
+    final superseded = _pendingEngine;
+    if (superseded != null) {
+      _pendingEngine = null;
+      unawaited(_disposeEngine(superseded));
+    } else {
+      // Freeze the current version: its pause must not clear the intent to
+      // play, and its position must not move while the new one loads.
+      current.state.removeListener(_onEngineState);
+      unawaited(current.pause());
+      _switchPosition = _value.position;
+      if (_value.status != KitoPlayerStatus.buffering) {
+        _bufferingWatch
+          ..reset()
+          ..start();
+      }
+      _setValue(_value.copyWith(status: KitoPlayerStatus.buffering));
+    }
+    final next = _engineFactory();
+    _pendingEngine = next;
+    bool stillPending() =>
+        !_disposed &&
+        identical(next, _pendingEngine) &&
+        generation == _qualityGeneration;
+    try {
+      await next.open(_playedSource);
+      if (!stillPending()) return;
+      final start = _switchPosition ?? Duration.zero;
+      if (start > Duration.zero) {
+        await next.seekTo(_clamp(start, next.state.value.duration));
+      }
+      if (_speed != 1) await next.setSpeed(_speed);
+      if (_volume != 1) await next.setVolume(_volume);
+      if (stillPending() && _playIntent) await next.play();
+      if (!stillPending()) return;
+    } on Object catch (error) {
+      if (!stillPending()) return;
+      _logger.log(() => 'Quality change failed: $error');
+      _endSwitch();
+      unawaited(_disposeEngine(next));
+      _quality = _engineQuality;
+      current.state.addListener(_onEngineState);
+      _emit(
+        KitoErrorEvent(
+          position: _value.position,
+          error: error is KitoPlayerException
+              ? error
+              : KitoPlaybackException('$error', cause: error),
+        ),
+      );
+      _setValue(
+        _value.copyWith(quality: _quality, clearQuality: _quality == null),
+      );
+      if (_playIntent) unawaited(current.play());
+      _onEngineState();
+      return;
+    }
+    _endSwitch();
+    _engine = next;
+    _engineQuality = _quality;
+    next.state.addListener(_onEngineState);
+    unawaited(_disposeEngine(current));
+    _onEngineState();
+  }
+
+  /// Shows the subtitle [track], usually one of `source.subtitles`, or turns
+  /// subtitles off with `null`.
+  ///
+  /// The track loads in the background, then [KitoPlayerValue.subtitleCue]
+  /// follows the position. If it fails to load, subtitles turn off and a
+  /// [KitoErrorEvent] with a [KitoSubtitleException] is sent.
+  Future<void> setSubtitle(SubtitleTrack? track) async {
+    if (_disposed || track == _value.subtitle) return;
+    final generation = ++_subtitleGeneration;
+    _cues = const <SubtitleCue>[];
+    _setValue(
+      _value.copyWith(
+        subtitle: track,
+        clearSubtitle: track == null,
+        clearSubtitleCue: true,
+      ),
+    );
+    if (track == null) return;
+    try {
+      final cues = SubtitleCue.parse(await loadSubtitleText(track));
+      if (_disposed || generation != _subtitleGeneration) return;
+      _logger.log(() => 'Loaded ${cues.length} subtitles from $track');
+      _cues = cues;
+      _setValue(_withCue(_value));
+    } on Object catch (error) {
+      if (_disposed || generation != _subtitleGeneration) return;
+      _logger.log(() => 'Subtitles failed: $error');
+      _emit(
+        KitoErrorEvent(
+          position: _value.position,
+          error: KitoSubtitleException('Cannot load $track', cause: error),
+        ),
+      );
+      _setValue(_value.copyWith(clearSubtitle: true, clearSubtitleCue: true));
+    }
+  }
+
   /// Loads the video again after an error, at the last known position, and
   /// resumes playback if it was playing. Does nothing in any other status.
   Future<void> retry() {
@@ -245,23 +409,53 @@ class KitoPlayerController extends ChangeNotifier
     final engine = _engine;
     _engine = null;
     if (engine != null) _release(engine);
+    final pending = _pendingEngine;
+    _pendingEngine = null;
+    if (pending != null) unawaited(_disposeEngine(pending));
     unawaited(_events.close());
     _logger.log(() => 'Disposed');
     super.dispose();
   }
 
+  /// The version of [source] in the chosen quality.
+  VideoSource get _playedSource {
+    final quality = _quality;
+    final source = this.source;
+    if (quality == null || source is! NetworkVideoSource) return source;
+    return NetworkVideoSource(
+      quality.url,
+      headers: source.headers,
+      title: source.title,
+      id: source.id,
+    );
+  }
+
+  void _endSwitch() {
+    _pendingEngine = null;
+    _switchPosition = null;
+  }
+
+  KitoPlayerValue _withCue(KitoPlayerValue value) {
+    final cue = SubtitleCue.at(_cues, value.position);
+    return cue == null
+        ? value.copyWith(clearSubtitleCue: true)
+        : value.copyWith(subtitleCue: cue);
+  }
+
   Future<void> _load({Duration? resumeAt}) async {
     final engine = _engineFactory();
     _engine = engine;
+    _engineQuality = _quality;
     _error = null;
     _opening = true;
     engine.state.addListener(_onEngineState);
     _setValue(
       _value.copyWith(status: KitoPlayerStatus.loading, clearError: true),
     );
-    _logger.log(() => 'Loading $source');
+    final played = _playedSource;
+    _logger.log(() => 'Loading $played');
     try {
-      await engine.open(source);
+      await engine.open(played);
       if (!_isCurrent(engine)) return;
       if (_speed != 1) await engine.setSpeed(_speed);
       if (_volume != 1) await engine.setVolume(_volume);
@@ -341,17 +535,21 @@ class KitoPlayerController extends ChangeNotifier
     if (state.isInitialized && _error == null) _lastPosition = state.position;
     // While loading or after an error, keep the last known timeline.
     final current = state.isInitialized && _error == null;
-    final next = KitoPlayerValue(
-      status: status,
-      position: current ? state.position : _value.position,
-      duration: current ? state.duration : _value.duration,
-      buffered: current ? state.buffered : _value.buffered,
-      speed: current ? state.speed : _value.speed,
-      volume: current ? state.volume : _value.volume,
-      size: current ? state.size : _value.size,
-      error: _error,
-      isFullscreen: _value.isFullscreen,
-      isZoomed: _value.isZoomed,
+    final next = _withCue(
+      KitoPlayerValue(
+        status: status,
+        position: current ? state.position : _value.position,
+        duration: current ? state.duration : _value.duration,
+        buffered: current ? state.buffered : _value.buffered,
+        speed: current ? state.speed : _value.speed,
+        volume: current ? state.volume : _value.volume,
+        size: current ? state.size : _value.size,
+        error: _error,
+        isFullscreen: _value.isFullscreen,
+        isZoomed: _value.isZoomed,
+        quality: _value.quality,
+        subtitle: _value.subtitle,
+      ),
     );
     if (next == _value) return;
     _value = next;

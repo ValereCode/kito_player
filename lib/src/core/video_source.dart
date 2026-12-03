@@ -1,6 +1,11 @@
 import 'package:flutter/foundation.dart';
+import 'package:kito_player/src/core/chapter.dart';
+import 'package:kito_player/src/core/thumbnail_sprite.dart';
+import 'package:kito_player/src/core/video_quality.dart';
+import 'package:kito_player/src/subtitles/subtitle_track.dart';
 
-/// Where a video comes from: the network, a file on the device or an asset.
+/// Where a video comes from: the network, a file on the device or an asset,
+/// with what goes along: subtitles, chapters and preview images.
 ///
 /// Create one with [VideoSource.network], [VideoSource.file] or
 /// [VideoSource.asset], then hand it to a `KitoPlayer` or a
@@ -14,22 +19,39 @@ import 'package:flutter/foundation.dart';
 /// rebuilt with a source that is not equal to the previous one.
 @immutable
 sealed class VideoSource {
-  const new _({this.title, this.id});
+  const new _({
+    this.title,
+    this.id,
+    this.subtitles = const <SubtitleTrack>[],
+    this.chapters = const <Chapter>[],
+    this.thumbnails,
+  });
 
   /// A video streamed over HTTP(S): progressive MP4 or HLS (`.m3u8`).
   ///
   /// [headers] are sent with every request, for instance an `Authorization`
-  /// token. Do not mutate the map after creating the source.
+  /// token. Do not mutate the map after creating the source. [qualities]
+  /// lists other versions of the video for the quality menu.
   const factory network(
     String url, {
     Map<String, String> headers,
+    List<VideoQuality> qualities,
+    List<SubtitleTrack> subtitles,
+    List<Chapter> chapters,
+    ThumbnailSprite? thumbnails,
     String? title,
     String? id,
   }) = NetworkVideoSource;
 
   /// A video file stored on the device, at [path].
-  const factory file(String path, {String? title, String? id}) =
-      FileVideoSource;
+  const factory file(
+    String path, {
+    List<SubtitleTrack> subtitles,
+    List<Chapter> chapters,
+    ThumbnailSprite? thumbnails,
+    String? title,
+    String? id,
+  }) = FileVideoSource;
 
   /// A video bundled with the app as a Flutter asset, such as
   /// `assets/intro.mp4`.
@@ -38,6 +60,9 @@ sealed class VideoSource {
   const factory asset(
     String name, {
     String? package,
+    List<SubtitleTrack> subtitles,
+    List<Chapter> chapters,
+    ThumbnailSprite? thumbnails,
     String? title,
     String? id,
   }) = AssetVideoSource;
@@ -51,9 +76,37 @@ sealed class VideoSource {
   /// for instance with signed URLs. See [resumeKey].
   final String? id;
 
+  /// Subtitle tracks users can pick, none selected at first.
+  final List<SubtitleTrack> subtitles;
+
+  /// Chapters of the video, sorted by start.
+  final List<Chapter> chapters;
+
+  /// Preview images shown while seeking, if any.
+  final ThumbnailSprite? thumbnails;
+
+  /// Other versions of the video for the quality menu. Only network videos
+  /// have some.
+  List<VideoQuality> get qualities => const <VideoQuality>[];
+
   /// Key under which a `KitoPositionStore` saves the position of this video:
   /// [id] when set, the location of the video otherwise.
   String get resumeKey;
+
+  bool _sameExtras(VideoSource other) =>
+      other.title == title &&
+      other.id == id &&
+      listEquals(other.subtitles, subtitles) &&
+      listEquals(other.chapters, chapters) &&
+      other.thumbnails == thumbnails;
+
+  int get _extrasHash => Object.hash(
+    title,
+    id,
+    Object.hashAll(subtitles),
+    Object.hashAll(chapters),
+    thumbnails,
+  );
 }
 
 /// A [VideoSource] streamed over HTTP(S). See [VideoSource.network].
@@ -62,6 +115,10 @@ final class NetworkVideoSource extends VideoSource {
   const new(
     this.url, {
     this.headers = const <String, String>{},
+    this.qualities = const <VideoQuality>[],
+    super.subtitles,
+    super.chapters,
+    super.thumbnails,
     super.title,
     super.id,
   }) : super._();
@@ -73,6 +130,9 @@ final class NetworkVideoSource extends VideoSource {
   final Map<String, String> headers;
 
   @override
+  final List<VideoQuality> qualities;
+
+  @override
   String get resumeKey => id ?? url;
 
   @override
@@ -80,8 +140,8 @@ final class NetworkVideoSource extends VideoSource {
       other is NetworkVideoSource &&
       other.url == url &&
       mapEquals(other.headers, headers) &&
-      other.title == title &&
-      other.id == id;
+      listEquals(other.qualities, qualities) &&
+      _sameExtras(other);
 
   @override
   int get hashCode => Object.hash(
@@ -89,8 +149,8 @@ final class NetworkVideoSource extends VideoSource {
     Object.hashAllUnordered(
       headers.entries.map((entry) => Object.hash(entry.key, entry.value)),
     ),
-    title,
-    id,
+    Object.hashAll(qualities),
+    _extrasHash,
   );
 
   // Headers are left out on purpose: they often carry secrets.
@@ -101,7 +161,14 @@ final class NetworkVideoSource extends VideoSource {
 /// A [VideoSource] read from a file on the device. See [VideoSource.file].
 final class FileVideoSource extends VideoSource {
   /// Creates a source for the video file at [path].
-  const new(this.path, {super.title, super.id}) : super._();
+  const new(
+    this.path, {
+    super.subtitles,
+    super.chapters,
+    super.thumbnails,
+    super.title,
+    super.id,
+  }) : super._();
 
   /// Absolute path of the video file.
   final String path;
@@ -111,13 +178,10 @@ final class FileVideoSource extends VideoSource {
 
   @override
   bool operator ==(Object other) =>
-      other is FileVideoSource &&
-      other.path == path &&
-      other.title == title &&
-      other.id == id;
+      other is FileVideoSource && other.path == path && _sameExtras(other);
 
   @override
-  int get hashCode => Object.hash(path, title, id);
+  int get hashCode => Object.hash(path, _extrasHash);
 
   @override
   String toString() => 'VideoSource.file($path)';
@@ -126,7 +190,15 @@ final class FileVideoSource extends VideoSource {
 /// A [VideoSource] bundled as a Flutter asset. See [VideoSource.asset].
 final class AssetVideoSource extends VideoSource {
   /// Creates a source for the asset [name], optionally from [package].
-  const new(this.name, {this.package, super.title, super.id}) : super._();
+  const new(
+    this.name, {
+    this.package,
+    super.subtitles,
+    super.chapters,
+    super.thumbnails,
+    super.title,
+    super.id,
+  }) : super._();
 
   /// Asset key, as declared in `pubspec.yaml`.
   final String name;
@@ -143,11 +215,10 @@ final class AssetVideoSource extends VideoSource {
       other is AssetVideoSource &&
       other.name == name &&
       other.package == package &&
-      other.title == title &&
-      other.id == id;
+      _sameExtras(other);
 
   @override
-  int get hashCode => Object.hash(name, package, title, id);
+  int get hashCode => Object.hash(name, package, _extrasHash);
 
   @override
   String toString() => package == null

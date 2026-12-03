@@ -9,6 +9,7 @@ import 'package:kito_player/src/ui/kito_value_selector.dart';
 import 'package:kito_player/src/ui/kito_video_view.dart';
 import 'package:kito_player/src/ui/overlay/kito_controls.dart';
 import 'package:kito_player/src/ui/overlay/kito_state_views.dart';
+import 'package:kito_player/src/ui/seek_bar/kito_thumbnail.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Video, state screens and controls of a player, shared by `KitoPlayer`
@@ -22,8 +23,11 @@ class KitoPlayerBody extends StatelessWidget {
     this.loadingBuilder,
     this.errorBuilder,
     this.controlsBuilder,
+    this.endScreenBuilder,
     this.topBarActions = const <Widget>[],
     this.bottomBarActions = const <Widget>[],
+    this.onNext,
+    this.thumbnailBuilder,
     super.key,
   });
 
@@ -41,6 +45,15 @@ class KitoPlayerBody extends StatelessWidget {
 
   /// See `KitoPlayer.controlsBuilder`.
   final KitoPlayerWidgetBuilder? controlsBuilder;
+
+  /// See `KitoPlayer.endScreenBuilder`.
+  final KitoPlayerWidgetBuilder? endScreenBuilder;
+
+  /// See `KitoPlayer.onNext`.
+  final VoidCallback? onNext;
+
+  /// See `KitoPlayer.thumbnailBuilder`.
+  final KitoThumbnailBuilder? thumbnailBuilder;
 
   /// See `KitoPlayer.topBarActions`.
   final List<Widget> topBarActions;
@@ -65,6 +78,8 @@ class KitoPlayerBody extends StatelessWidget {
                     listenable: controller,
                     selector: _phaseOf,
                     builder: (context, phase) => switch (phase) {
+                      _Phase.ended when endScreenBuilder != null =>
+                        endScreenBuilder!(context, controller),
                       _Phase.loading =>
                         loadingBuilder?.call(context, controller) ??
                             const Center(child: KitoLoadingIndicator()),
@@ -76,12 +91,14 @@ class KitoPlayerBody extends StatelessWidget {
                                   const KitoPlaybackException('Unknown error'),
                               onRetry: () => unawaited(controller.retry()),
                             ),
-                      _Phase.loaded =>
+                      _Phase.loaded || _Phase.ended =>
                         controlsBuilder?.call(context, controller) ??
                             KitoControls(
                               controller: controller,
                               topBarActions: topBarActions,
                               bottomBarActions: bottomBarActions,
+                              onNext: onNext,
+                              thumbnailBuilder: thumbnailBuilder,
                             ),
                     },
                   ),
@@ -106,9 +123,9 @@ class KitoPlayerBody extends StatelessWidget {
     KitoPlayerStatus.ready ||
     KitoPlayerStatus.playing ||
     KitoPlayerStatus.paused ||
-    KitoPlayerStatus.buffering ||
-    KitoPlayerStatus.completed => _Phase.loaded,
+    KitoPlayerStatus.buffering => _Phase.loaded,
+    KitoPlayerStatus.completed => _Phase.ended,
   };
 }
 
-enum _Phase { loading, error, loaded }
+enum _Phase { loading, error, loaded, ended }

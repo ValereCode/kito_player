@@ -8,6 +8,7 @@ import 'package:kito_player/src/ui/fullscreen/kito_fullscreen_drag.dart';
 import 'package:kito_player/src/ui/kito_player.dart';
 import 'package:kito_player/src/ui/kito_player_body.dart';
 import 'package:kito_player/src/ui/kito_player_scope.dart';
+import 'package:kito_player/src/ui/seek_bar/kito_thumbnail.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Page that a `KitoPlayer` opens for full screen: the same controller,
@@ -26,8 +27,11 @@ class KitoFullscreenPage extends StatefulWidget {
     this.loadingBuilder,
     this.errorBuilder,
     this.controlsBuilder,
+    this.endScreenBuilder,
     this.topBarActions = const <Widget>[],
     this.bottomBarActions = const <Widget>[],
+    this.onNext,
+    this.thumbnailBuilder,
     super.key,
   });
 
@@ -51,6 +55,15 @@ class KitoFullscreenPage extends StatefulWidget {
 
   /// See `KitoPlayer.controlsBuilder`.
   final KitoPlayerWidgetBuilder? controlsBuilder;
+
+  /// See `KitoPlayer.endScreenBuilder`.
+  final KitoPlayerWidgetBuilder? endScreenBuilder;
+
+  /// See `KitoPlayer.onNext`.
+  final VoidCallback? onNext;
+
+  /// See `KitoPlayer.thumbnailBuilder`.
+  final KitoThumbnailBuilder? thumbnailBuilder;
 
   /// See `KitoPlayer.topBarActions`.
   final List<Widget> topBarActions;
@@ -125,8 +138,11 @@ class _KitoFullscreenPageState extends State<KitoFullscreenPage>
               loadingBuilder: widget.loadingBuilder,
               errorBuilder: widget.errorBuilder,
               controlsBuilder: widget.controlsBuilder,
+              endScreenBuilder: widget.endScreenBuilder,
               topBarActions: widget.topBarActions,
               bottomBarActions: widget.bottomBarActions,
+              onNext: widget.onNext,
+              thumbnailBuilder: widget.thumbnailBuilder,
             ),
           ),
         ),

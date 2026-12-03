@@ -1,0 +1,49 @@
+1
+00:00:00,500 --> 00:00:05,000
+<i>Big Buck Bunny</i> — a free film
+by the Blender Foundation
+
+2
+00:00:12,000 --> 00:00:17,000
+A clearing, early in the morning.
+
+3
+00:01:00,000 --> 00:01:05,000
+A big rabbit comes out of his burrow
+and stretches in the sun.
+
+4
+00:01:30,000 --> 00:01:35,000
+He admires a butterfly, delighted.
+
+5
+00:02:30,000 --> 00:02:35,000
+Three rascals watch him from a tree.
+
+6
+00:03:10,000 --> 00:03:15,000
+An apple falls on his head… not by chance.
+
+7
+00:04:20,000 --> 00:04:25,000
+They crush his favourite butterfly.
+
+8
+00:05:00,000 --> 00:05:05,000
+The rabbit has an idea and plans his revenge.
+
+9
+00:06:30,000 --> 00:06:35,000
+He carves stakes and sets a vine.
+
+10
+00:08:00,000 --> 00:08:05,000
+The trap snaps shut on the three bullies.
+
+11
+00:09:10,000 --> 00:09:15,000
+Calm returns to the clearing.
+
+12
+00:09:40,000 --> 00:09:45,000
+{\an8}<i>The end</i>

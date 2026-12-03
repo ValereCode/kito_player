@@ -34,6 +34,8 @@ class KitoPlayerConfig {
     this.swipeToToggleFullscreen = true,
     this.swipeFullscreenThreshold = 0.2,
     this.pinchToZoom = true,
+    this.speeds = const <double>[0.25, 1, 1.25, 1.5, 2],
+    this.nextCountdown = const Duration(seconds: 5),
     this.debugLogs = false,
   });
 
@@ -110,6 +112,14 @@ class KitoPlayerConfig {
   /// and filling it.
   final bool pinchToZoom;
 
+  /// Shortcuts of the speed menu, under its fine slider. Five fit on a
+  /// phone held upright.
+  final List<double> speeds;
+
+  /// At the end of the video, when `KitoPlayer.onNext` is set, the next
+  /// video starts after this countdown unless the user cancels it.
+  final Duration nextCountdown;
+
   /// Writes diagnostic logs (loading, status changes, errors) to the debug
   /// console.
   final bool debugLogs;
@@ -134,6 +144,8 @@ class KitoPlayerConfig {
     bool? swipeToToggleFullscreen,
     double? swipeFullscreenThreshold,
     bool? pinchToZoom,
+    List<double>? speeds,
+    Duration? nextCountdown,
     bool? debugLogs,
   }) {
     return KitoPlayerConfig(
@@ -160,6 +172,8 @@ class KitoPlayerConfig {
       swipeFullscreenThreshold:
           swipeFullscreenThreshold ?? this.swipeFullscreenThreshold,
       pinchToZoom: pinchToZoom ?? this.pinchToZoom,
+      speeds: speeds ?? this.speeds,
+      nextCountdown: nextCountdown ?? this.nextCountdown,
       debugLogs: debugLogs ?? this.debugLogs,
     );
   }
@@ -188,6 +202,8 @@ class KitoPlayerConfig {
       other.swipeToToggleFullscreen == swipeToToggleFullscreen &&
       other.swipeFullscreenThreshold == swipeFullscreenThreshold &&
       other.pinchToZoom == pinchToZoom &&
+      listEquals(other.speeds, speeds) &&
+      other.nextCountdown == nextCountdown &&
       other.debugLogs == debugLogs;
 
   @override
@@ -210,6 +226,8 @@ class KitoPlayerConfig {
     swipeToToggleFullscreen,
     swipeFullscreenThreshold,
     pinchToZoom,
+    Object.hashAll(speeds),
+    nextCountdown,
     debugLogs,
   ]);
 }

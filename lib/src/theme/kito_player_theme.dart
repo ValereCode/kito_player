@@ -47,6 +47,11 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       stops: [0, 0.3, 0.6, 1],
     ),
     this.rippleColor = const Color(0x33FFFFFF),
+    this.sheetBackground = const Color(0xFF212121),
+    this.sheetBarrierColor = const Color(0x80000000),
+    this.sheetControlColor = const Color(0xFF3D3D3D),
+    this.subtitleBackgroundColor = const Color(0xBF000000),
+    this.thumbnailBorderColor = const Color(0xFFFFFFFF),
     this.iconSize = 24,
     this.centerIconSize = 48,
     this.seekIconSize = 32,
@@ -57,10 +62,22 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
     this.miniProgressHeight = 2,
     this.gaugeLength = 120,
     this.gaugeThickness = 4,
+    this.chapterGap = 2,
+    this.sheetRadius = 16,
+    this.sheetMaxWidth = 560,
+    this.sheetHandleSize = const Size(36, 4),
+    this.subtitleRadius = 4,
+    this.thumbnailWidth = 160,
+    this.thumbnailBorderWidth = 2,
+    this.thumbnailRadius = 4,
     this.spinnerStrokeWidth = 3,
     this.spacing = 12,
     this.buttonPadding = const EdgeInsets.all(8),
     this.barPadding = const EdgeInsets.symmetric(horizontal: 8),
+    this.subtitlePadding = const EdgeInsets.symmetric(
+      horizontal: 8,
+      vertical: 2,
+    ),
     this.timeTextStyle = const TextStyle(
       color: Color(0xFFFFFFFF),
       fontSize: 13,
@@ -76,6 +93,25 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       fontSize: 14,
       fontWeight: FontWeight.w600,
       fontFeatures: [FontFeature.tabularFigures()],
+    ),
+    this.sheetTextStyle = const TextStyle(
+      color: Color(0xFFFFFFFF),
+      fontSize: 15,
+    ),
+    this.sheetValueTextStyle = const TextStyle(
+      color: Color(0xB3FFFFFF),
+      fontSize: 14,
+    ),
+    this.sheetHeadlineTextStyle = const TextStyle(
+      color: Color(0xFFFFFFFF),
+      fontSize: 24,
+      fontWeight: FontWeight.w500,
+      fontFeatures: [FontFeature.tabularFigures()],
+    ),
+    this.subtitleTextStyle = const TextStyle(
+      color: Color(0xFFFFFFFF),
+      fontSize: 16,
+      height: 1.3,
     ),
     this.fadeDuration = const Duration(milliseconds: 200),
     this.autoHideDelay = const Duration(seconds: 3),
@@ -120,6 +156,22 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
   /// Color of the half-circle ripple shown on the side of a double tap.
   final Color rippleColor;
 
+  /// Background of the settings and chapters menus.
+  final Color sheetBackground;
+
+  /// Shade over the player while a menu is open.
+  final Color sheetBarrierColor;
+
+  /// Background of the buttons and choices inside a menu, such as the speed
+  /// shortcuts.
+  final Color sheetControlColor;
+
+  /// Box behind the subtitles.
+  final Color subtitleBackgroundColor;
+
+  /// Border of the preview image above the progress bar.
+  final Color thumbnailBorderColor;
+
   /// Size of the control icons.
   final double iconSize;
 
@@ -150,6 +202,31 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
   /// Thickness of the brightness and volume gauges.
   final double gaugeThickness;
 
+  /// Space between the chapters of the progress bar.
+  final double chapterGap;
+
+  /// Radius of the top corners of the menus.
+  final double sheetRadius;
+
+  /// Widest the menus get, on a wide screen.
+  final double sheetMaxWidth;
+
+  /// Size of the handle at the top of the menus.
+  final Size sheetHandleSize;
+
+  /// Corner radius of the box behind the subtitles.
+  final double subtitleRadius;
+
+  /// Width of the preview image shown while seeking; its height follows the
+  /// image's aspect ratio.
+  final double thumbnailWidth;
+
+  /// Width of the preview image's border.
+  final double thumbnailBorderWidth;
+
+  /// Corner radius of the preview image.
+  final double thumbnailRadius;
+
   /// Width of the loading spinner's stroke.
   final double spinnerStrokeWidth;
 
@@ -162,6 +239,9 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
   /// Padding of the top and bottom bars of the controls.
   final EdgeInsetsGeometry barPadding;
 
+  /// Padding inside the box behind the subtitles.
+  final EdgeInsetsGeometry subtitlePadding;
+
   /// Style of the time, `1:23 / 10:45`. Tabular figures keep it from
   /// shaking as it changes.
   final TextStyle timeTextStyle;
@@ -172,6 +252,19 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
   /// Style of the labels shown by gestures: seconds skipped, speed, target
   /// time, zoom.
   final TextStyle gestureLabelStyle;
+
+  /// Style of the entries of the menus.
+  final TextStyle sheetTextStyle;
+
+  /// Style of the current values shown in the menus, such as `Auto (720p)`.
+  final TextStyle sheetValueTextStyle;
+
+  /// Style of a value a menu puts forward, such as the speed above its
+  /// slider.
+  final TextStyle sheetHeadlineTextStyle;
+
+  /// Style of the subtitles.
+  final TextStyle subtitleTextStyle;
 
   /// Duration of the controls' fade and of the progress bar's animations.
   final Duration fadeDuration;
@@ -197,6 +290,11 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
     Color? bufferColor,
     Gradient? scrimGradient,
     Color? rippleColor,
+    Color? sheetBackground,
+    Color? sheetBarrierColor,
+    Color? sheetControlColor,
+    Color? subtitleBackgroundColor,
+    Color? thumbnailBorderColor,
     double? iconSize,
     double? centerIconSize,
     double? seekIconSize,
@@ -207,13 +305,26 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
     double? miniProgressHeight,
     double? gaugeLength,
     double? gaugeThickness,
+    double? chapterGap,
+    double? sheetRadius,
+    double? sheetMaxWidth,
+    Size? sheetHandleSize,
+    double? subtitleRadius,
+    double? thumbnailWidth,
+    double? thumbnailBorderWidth,
+    double? thumbnailRadius,
     double? spinnerStrokeWidth,
     double? spacing,
     EdgeInsetsGeometry? buttonPadding,
     EdgeInsetsGeometry? barPadding,
+    EdgeInsetsGeometry? subtitlePadding,
     TextStyle? timeTextStyle,
     TextStyle? titleTextStyle,
     TextStyle? gestureLabelStyle,
+    TextStyle? sheetTextStyle,
+    TextStyle? sheetValueTextStyle,
+    TextStyle? sheetHeadlineTextStyle,
+    TextStyle? subtitleTextStyle,
     Duration? fadeDuration,
     Duration? autoHideDelay,
     Duration? toastDuration,
@@ -229,6 +340,12 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       bufferColor: bufferColor ?? this.bufferColor,
       scrimGradient: scrimGradient ?? this.scrimGradient,
       rippleColor: rippleColor ?? this.rippleColor,
+      sheetBackground: sheetBackground ?? this.sheetBackground,
+      sheetBarrierColor: sheetBarrierColor ?? this.sheetBarrierColor,
+      sheetControlColor: sheetControlColor ?? this.sheetControlColor,
+      subtitleBackgroundColor:
+          subtitleBackgroundColor ?? this.subtitleBackgroundColor,
+      thumbnailBorderColor: thumbnailBorderColor ?? this.thumbnailBorderColor,
       iconSize: iconSize ?? this.iconSize,
       centerIconSize: centerIconSize ?? this.centerIconSize,
       seekIconSize: seekIconSize ?? this.seekIconSize,
@@ -239,13 +356,27 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       miniProgressHeight: miniProgressHeight ?? this.miniProgressHeight,
       gaugeLength: gaugeLength ?? this.gaugeLength,
       gaugeThickness: gaugeThickness ?? this.gaugeThickness,
+      chapterGap: chapterGap ?? this.chapterGap,
+      sheetRadius: sheetRadius ?? this.sheetRadius,
+      sheetMaxWidth: sheetMaxWidth ?? this.sheetMaxWidth,
+      sheetHandleSize: sheetHandleSize ?? this.sheetHandleSize,
+      subtitleRadius: subtitleRadius ?? this.subtitleRadius,
+      thumbnailWidth: thumbnailWidth ?? this.thumbnailWidth,
+      thumbnailBorderWidth: thumbnailBorderWidth ?? this.thumbnailBorderWidth,
+      thumbnailRadius: thumbnailRadius ?? this.thumbnailRadius,
       spinnerStrokeWidth: spinnerStrokeWidth ?? this.spinnerStrokeWidth,
       spacing: spacing ?? this.spacing,
       buttonPadding: buttonPadding ?? this.buttonPadding,
       barPadding: barPadding ?? this.barPadding,
+      subtitlePadding: subtitlePadding ?? this.subtitlePadding,
       timeTextStyle: timeTextStyle ?? this.timeTextStyle,
       titleTextStyle: titleTextStyle ?? this.titleTextStyle,
       gestureLabelStyle: gestureLabelStyle ?? this.gestureLabelStyle,
+      sheetTextStyle: sheetTextStyle ?? this.sheetTextStyle,
+      sheetValueTextStyle: sheetValueTextStyle ?? this.sheetValueTextStyle,
+      sheetHeadlineTextStyle:
+          sheetHeadlineTextStyle ?? this.sheetHeadlineTextStyle,
+      subtitleTextStyle: subtitleTextStyle ?? this.subtitleTextStyle,
       fadeDuration: fadeDuration ?? this.fadeDuration,
       autoHideDelay: autoHideDelay ?? this.autoHideDelay,
       toastDuration: toastDuration ?? this.toastDuration,
@@ -275,6 +406,17 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
           Gradient.lerp(scrimGradient, other.scrimGradient, t) ??
           other.scrimGradient,
       rippleColor: color(rippleColor, other.rippleColor),
+      sheetBackground: color(sheetBackground, other.sheetBackground),
+      sheetBarrierColor: color(sheetBarrierColor, other.sheetBarrierColor),
+      sheetControlColor: color(sheetControlColor, other.sheetControlColor),
+      subtitleBackgroundColor: color(
+        subtitleBackgroundColor,
+        other.subtitleBackgroundColor,
+      ),
+      thumbnailBorderColor: color(
+        thumbnailBorderColor,
+        other.thumbnailBorderColor,
+      ),
       iconSize: size(iconSize, other.iconSize),
       centerIconSize: size(centerIconSize, other.centerIconSize),
       seekIconSize: size(seekIconSize, other.seekIconSize),
@@ -285,6 +427,19 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       miniProgressHeight: size(miniProgressHeight, other.miniProgressHeight),
       gaugeLength: size(gaugeLength, other.gaugeLength),
       gaugeThickness: size(gaugeThickness, other.gaugeThickness),
+      chapterGap: size(chapterGap, other.chapterGap),
+      sheetRadius: size(sheetRadius, other.sheetRadius),
+      sheetMaxWidth: size(sheetMaxWidth, other.sheetMaxWidth),
+      sheetHandleSize:
+          Size.lerp(sheetHandleSize, other.sheetHandleSize, t) ??
+          other.sheetHandleSize,
+      subtitleRadius: size(subtitleRadius, other.subtitleRadius),
+      thumbnailWidth: size(thumbnailWidth, other.thumbnailWidth),
+      thumbnailBorderWidth: size(
+        thumbnailBorderWidth,
+        other.thumbnailBorderWidth,
+      ),
+      thumbnailRadius: size(thumbnailRadius, other.thumbnailRadius),
       spinnerStrokeWidth: size(spinnerStrokeWidth, other.spinnerStrokeWidth),
       spacing: size(spacing, other.spacing),
       buttonPadding:
@@ -293,6 +448,9 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       barPadding:
           EdgeInsetsGeometry.lerp(barPadding, other.barPadding, t) ??
           other.barPadding,
+      subtitlePadding:
+          EdgeInsetsGeometry.lerp(subtitlePadding, other.subtitlePadding, t) ??
+          other.subtitlePadding,
       timeTextStyle:
           TextStyle.lerp(timeTextStyle, other.timeTextStyle, t) ??
           other.timeTextStyle,
@@ -302,6 +460,22 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       gestureLabelStyle:
           TextStyle.lerp(gestureLabelStyle, other.gestureLabelStyle, t) ??
           other.gestureLabelStyle,
+      sheetTextStyle:
+          TextStyle.lerp(sheetTextStyle, other.sheetTextStyle, t) ??
+          other.sheetTextStyle,
+      sheetValueTextStyle:
+          TextStyle.lerp(sheetValueTextStyle, other.sheetValueTextStyle, t) ??
+          other.sheetValueTextStyle,
+      sheetHeadlineTextStyle:
+          TextStyle.lerp(
+            sheetHeadlineTextStyle,
+            other.sheetHeadlineTextStyle,
+            t,
+          ) ??
+          other.sheetHeadlineTextStyle,
+      subtitleTextStyle:
+          TextStyle.lerp(subtitleTextStyle, other.subtitleTextStyle, t) ??
+          other.subtitleTextStyle,
       fadeDuration: second ? other.fadeDuration : fadeDuration,
       autoHideDelay: second ? other.autoHideDelay : autoHideDelay,
       toastDuration: second ? other.toastDuration : toastDuration,
@@ -321,6 +495,11 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       other.bufferColor == bufferColor &&
       other.scrimGradient == scrimGradient &&
       other.rippleColor == rippleColor &&
+      other.sheetBackground == sheetBackground &&
+      other.sheetBarrierColor == sheetBarrierColor &&
+      other.sheetControlColor == sheetControlColor &&
+      other.subtitleBackgroundColor == subtitleBackgroundColor &&
+      other.thumbnailBorderColor == thumbnailBorderColor &&
       other.iconSize == iconSize &&
       other.centerIconSize == centerIconSize &&
       other.seekIconSize == seekIconSize &&
@@ -331,13 +510,26 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       other.miniProgressHeight == miniProgressHeight &&
       other.gaugeLength == gaugeLength &&
       other.gaugeThickness == gaugeThickness &&
+      other.chapterGap == chapterGap &&
+      other.sheetRadius == sheetRadius &&
+      other.sheetMaxWidth == sheetMaxWidth &&
+      other.sheetHandleSize == sheetHandleSize &&
+      other.subtitleRadius == subtitleRadius &&
+      other.thumbnailWidth == thumbnailWidth &&
+      other.thumbnailBorderWidth == thumbnailBorderWidth &&
+      other.thumbnailRadius == thumbnailRadius &&
       other.spinnerStrokeWidth == spinnerStrokeWidth &&
       other.spacing == spacing &&
       other.buttonPadding == buttonPadding &&
       other.barPadding == barPadding &&
+      other.subtitlePadding == subtitlePadding &&
       other.timeTextStyle == timeTextStyle &&
       other.titleTextStyle == titleTextStyle &&
       other.gestureLabelStyle == gestureLabelStyle &&
+      other.sheetTextStyle == sheetTextStyle &&
+      other.sheetValueTextStyle == sheetValueTextStyle &&
+      other.sheetHeadlineTextStyle == sheetHeadlineTextStyle &&
+      other.subtitleTextStyle == subtitleTextStyle &&
       other.fadeDuration == fadeDuration &&
       other.autoHideDelay == autoHideDelay &&
       other.toastDuration == toastDuration &&
@@ -354,6 +546,11 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
     bufferColor,
     scrimGradient,
     rippleColor,
+    sheetBackground,
+    sheetBarrierColor,
+    sheetControlColor,
+    subtitleBackgroundColor,
+    thumbnailBorderColor,
     iconSize,
     centerIconSize,
     seekIconSize,
@@ -364,13 +561,26 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
     miniProgressHeight,
     gaugeLength,
     gaugeThickness,
+    chapterGap,
+    sheetRadius,
+    sheetMaxWidth,
+    sheetHandleSize,
+    subtitleRadius,
+    thumbnailWidth,
+    thumbnailBorderWidth,
+    thumbnailRadius,
     spinnerStrokeWidth,
     spacing,
     buttonPadding,
     barPadding,
+    subtitlePadding,
     timeTextStyle,
     titleTextStyle,
     gestureLabelStyle,
+    sheetTextStyle,
+    sheetValueTextStyle,
+    sheetHeadlineTextStyle,
+    subtitleTextStyle,
     fadeDuration,
     autoHideDelay,
     toastDuration,
