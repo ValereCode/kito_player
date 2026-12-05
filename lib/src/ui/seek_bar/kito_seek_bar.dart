@@ -9,6 +9,7 @@ import 'package:kito_player/src/core/video_source.dart';
 import 'package:kito_player/src/l10n/kito_player_strings.dart';
 import 'package:kito_player/src/theme/kito_player_theme.dart';
 import 'package:kito_player/src/ui/kito_duration_format.dart';
+import 'package:kito_player/src/ui/kito_pixel_steps.dart';
 import 'package:kito_player/src/ui/kito_value_selector.dart';
 import 'package:kito_player/src/ui/seek_bar/kito_thumbnail.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,6 +22,9 @@ import 'package:material_ui/material_ui.dart';
 /// it previews the target: image (see [thumbnailBuilder]), time and chapter.
 /// Playback only moves when the finger lifts. A tap moves playback to the
 /// tapped point. With chapters, the track splits into segments.
+///
+/// During playback it rebuilds only when the bar moves by a device pixel,
+/// and once a second for its spoken value; it paints in its own layer.
 ///
 /// ```dart
 /// KitoSeekBar(controller: controller);
@@ -90,86 +94,103 @@ class _KitoSeekBarState extends State<KitoSeekBar> {
     final controller = widget.controller;
     final step = controller.config.seekStep;
     final chapters = controller.source.chapters;
-    return KitoValueSelector<KitoPlayerValue, (Duration, Duration, Duration)>(
-      listenable: controller,
-      selector: (value) => (value.position, value.buffered, value.duration),
-      builder: (context, timeline) {
-        final (position, buffered, duration) = timeline;
-        return Semantics(
-          slider: true,
-          label: strings.seekBar,
-          value: formatKitoDuration(position),
-          increasedValue: formatKitoDuration(position + step),
-          decreasedValue: formatKitoDuration(position - step),
-          onIncrease: () => unawaited(controller.seekBy(step)),
-          onDecrease: () => unawaited(controller.seekBy(-step)),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final inset = theme.thumbRadiusActive;
-              final width = constraints.maxWidth - 2 * inset;
-              double fractionAt(Offset point) {
-                if (width <= 0) return 0;
-                return ((point.dx - inset) / width).clamp(0, 1).toDouble();
-              }
+    return RepaintBoundary(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final inset = theme.thumbRadiusActive;
+          final width = constraints.maxWidth - 2 * inset;
+          final steps = kitoPixelSteps(context, width);
+          double fractionAt(Offset point) {
+            if (width <= 0) return 0;
+            return ((point.dx - inset) / width).clamp(0, 1).toDouble();
+          }
 
+          return KitoValueSelector<KitoPlayerValue, (int, int, Duration, int)>(
+            listenable: controller,
+            // Rebuilds when the bar moves by a device pixel, when the length
+            // changes, and once a second for the slider's spoken value.
+            selector: (value) => (
+              (progressFraction(value.position, value.duration) * steps)
+                  .round(),
+              (progressFraction(value.buffered, value.duration) * steps)
+                  .round(),
+              value.duration,
+              value.position.inSeconds,
+            ),
+            builder: (context, _) {
+              final KitoPlayerValue(:position, :buffered, :duration) =
+                  controller.value;
               final dragFraction = _dragFraction;
-              return Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTapUp: (details) =>
-                        _seek(fractionAt(details.localPosition), duration),
-                    onHorizontalDragStart: (details) {
-                      setState(
+              return Semantics(
+                slider: true,
+                label: strings.seekBar,
+                value: formatKitoDuration(position),
+                increasedValue: formatKitoDuration(position + step),
+                decreasedValue: formatKitoDuration(position - step),
+                onIncrease: () => unawaited(controller.seekBy(step)),
+                onDecrease: () => unawaited(controller.seekBy(-step)),
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTapUp: (details) =>
+                          _seek(fractionAt(details.localPosition), duration),
+                      onHorizontalDragStart: (details) {
+                        setState(
+                          () =>
+                              _dragFraction = fractionAt(details.localPosition),
+                        );
+                        widget.onDragStart?.call();
+                      },
+                      onHorizontalDragUpdate: (details) => setState(
                         () => _dragFraction = fractionAt(details.localPosition),
-                      );
-                      widget.onDragStart?.call();
-                    },
-                    onHorizontalDragUpdate: (details) => setState(
-                      () => _dragFraction = fractionAt(details.localPosition),
-                    ),
-                    onHorizontalDragEnd: (_) => _endDrag(duration, seek: true),
-                    onHorizontalDragCancel: () =>
-                        _endDrag(duration, seek: false),
-                    child: SizedBox(
-                      height: kMinInteractiveDimension,
-                      width: double.infinity,
-                      child: TweenAnimationBuilder<double>(
-                        tween: Tween<double>(end: dragFraction == null ? 0 : 1),
-                        duration: theme.fadeDuration,
-                        curve: theme.curve,
-                        builder: (context, active, _) => CustomPaint(
-                          painter: _SeekBarPainter(
-                            progress:
-                                dragFraction ??
-                                progressFraction(position, duration),
-                            buffered: progressFraction(buffered, duration),
-                            chapters: [
-                              for (final chapter in chapters)
-                                progressFraction(chapter.start, duration),
-                            ],
-                            active: active,
-                            theme: theme,
+                      ),
+                      onHorizontalDragEnd: (_) =>
+                          _endDrag(duration, seek: true),
+                      onHorizontalDragCancel: () =>
+                          _endDrag(duration, seek: false),
+                      child: SizedBox(
+                        height: kMinInteractiveDimension,
+                        width: double.infinity,
+                        child: TweenAnimationBuilder<double>(
+                          tween: Tween<double>(
+                            end: dragFraction == null ? 0 : 1,
+                          ),
+                          duration: theme.fadeDuration,
+                          curve: theme.curve,
+                          builder: (context, active, _) => CustomPaint(
+                            painter: _SeekBarPainter(
+                              progress:
+                                  dragFraction ??
+                                  progressFraction(position, duration),
+                              buffered: progressFraction(buffered, duration),
+                              chapters: [
+                                for (final chapter in chapters)
+                                  progressFraction(chapter.start, duration),
+                              ],
+                              active: active,
+                              theme: theme,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  if (dragFraction != null)
-                    _bubble(
-                      target: duration * dragFraction,
-                      withHours: duration.inHours > 0,
-                      centerX: inset + width * dragFraction,
-                      barWidth: constraints.maxWidth,
-                      theme: theme,
-                    ),
-                ],
+                    if (dragFraction != null)
+                      _bubble(
+                        target: duration * dragFraction,
+                        withHours: duration.inHours > 0,
+                        centerX: inset + width * dragFraction,
+                        barWidth: constraints.maxWidth,
+                        theme: theme,
+                      ),
+                  ],
+                ),
               );
             },
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 

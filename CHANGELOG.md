@@ -1,5 +1,9 @@
 ## Non publié
 
+- Performance et corrections avant la 0.1.0 :
+  - Android : `video_player` peut signaler une attente de données pendant que la vidéo joue. Le lecteur n'y croit plus que si rien n'est chargé au-delà de la position, ou si la position reste immobile 0,5 s pendant la lecture. L'indicateur de chargement ne tourne plus par-dessus une vidéo qui joue.
+  - Les commandes masquées quittent l'arbre une fois le fondu terminé : plus rien en elles ne se reconstruit pendant la lecture.
+  - `KitoTimeLabel` se reconstruit une fois par seconde. `KitoSeekBar` et `KitoMiniProgressBar` ne se reconstruisent que lorsqu'elles avancent d'un pixel de l'écran ; `KitoSeekBar` aussi une fois par seconde, pour sa valeur annoncée par le lecteur d'écran. Tous trois peignent dans leur propre calque.
 - J5 · Thème, l10n et publication :
   - Trois presets, chacun réglable par `copyWith` :
     - `KitoPlayerTheme.youtube()`, le défaut ;

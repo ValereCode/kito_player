@@ -7,8 +7,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// Playback position and length of the video, as `1:23 / 10:45`.
 ///
-/// It is one of the few widgets that rebuild as the position moves; it
-/// listens to nothing else.
+/// It rebuilds once per second of playback, when its text changes, paints in
+/// its own layer, and listens to nothing else.
 ///
 /// ```dart
 /// KitoTimeLabel(controller: controller);
@@ -23,18 +23,23 @@ class KitoTimeLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = KitoPlayerTheme.of(context).timeTextStyle;
-    return KitoValueSelector<KitoPlayerValue, (Duration, Duration)>(
-      listenable: controller,
-      selector: (value) => (value.position, value.duration),
-      builder: (context, time) {
-        final (position, duration) = time;
-        final withHours = duration.inHours > 0;
-        return Text(
-          '${formatKitoDuration(position, withHours: withHours)} / '
-          '${formatKitoDuration(duration)}',
-          style: style,
-        );
-      },
+    return RepaintBoundary(
+      child: KitoValueSelector<KitoPlayerValue, (int, int)>(
+        listenable: controller,
+        // Whole seconds: the text shows nothing finer.
+        selector: (value) =>
+            (value.position.inSeconds, value.duration.inSeconds),
+        builder: (context, time) {
+          final position = Duration(seconds: time.$1);
+          final duration = Duration(seconds: time.$2);
+          final withHours = duration.inHours > 0;
+          return Text(
+            '${formatKitoDuration(position, withHours: withHours)} / '
+            '${formatKitoDuration(duration)}',
+            style: style,
+          );
+        },
+      ),
     );
   }
 }

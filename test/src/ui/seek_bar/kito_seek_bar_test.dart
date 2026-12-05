@@ -184,4 +184,34 @@ void main() {
       const Duration(seconds: 30),
     ]);
   });
+
+  testWidgets('ne se reconstruit que si elle bouge d’un pixel ou si la seconde '
+      'change', (tester) async {
+    // 382 px de piste (400 moins le curseur) à 3 pixels par point : environ
+    // 9,5 pixels par seconde d'une vidéo de 2 min.
+    await pumpBar(tester);
+    final slider = find.byWidgetPredicate(
+      (widget) => widget is Semantics && (widget.properties.slider ?? false),
+    );
+    Semantics semantics() => tester.widget<Semantics>(slider);
+    engines.last.emitPosition(const Duration(seconds: 30));
+    await tester.pump();
+    final atThirty = semantics();
+
+    // Moins d'un demi-pixel, même seconde : rien ne bouge.
+    engines.last.emitPosition(const Duration(milliseconds: 30040));
+    await tester.pump();
+    expect(semantics(), same(atThirty));
+
+    // Deux pixels plus loin, même seconde : la barre suit.
+    engines.last.emitPosition(const Duration(milliseconds: 30200));
+    await tester.pump();
+    final moved = semantics();
+    expect(moved, isNot(same(atThirty)));
+    expect(moved.properties.value, '0:30');
+
+    engines.last.emitPosition(const Duration(seconds: 31));
+    await tester.pump();
+    expect(semantics().properties.value, '0:31');
+  });
 }

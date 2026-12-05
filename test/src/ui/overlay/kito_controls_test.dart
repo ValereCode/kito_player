@@ -214,6 +214,38 @@ void main() {
     expect(outside, findsOneWidget);
   });
 
+  testWidgets('masquées, elles quittent l’arbre après le fondu ; un tick de '
+      'position ne les reconstruit pas, un toucher les ramène à jour', (
+    tester,
+  ) async {
+    final controller = await pumpControls(tester);
+    await controller.play();
+    await tester.pump();
+    await tester.pump(autoHide);
+    // Pendant le fondu, les boutons sont encore là.
+    expect(find.byType(KitoSeekBar), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(KitoSeekBar), findsNothing);
+    expect(find.byType(KitoTimeLabel), findsNothing);
+    expect(find.byType(KitoPlayButton), findsNothing);
+    expect(find.byType(KitoMiniProgressBar), findsOneWidget);
+
+    final rebuilt = <Type>{};
+    debugOnRebuildDirtyWidget = (element, builtOnce) =>
+        rebuilt.add(element.widget.runtimeType);
+    addTearDown(() => debugOnRebuildDirtyWidget = null);
+    engines.last.emitPosition(const Duration(seconds: 30));
+    await tester.pump();
+    debugOnRebuildDirtyWidget = null;
+    expect(rebuilt, isNot(contains(KitoControls)));
+
+    await tester.tapAt(controlsRect(tester).centerLeft + const Offset(20, 0));
+    await tester.pump(kDoubleTapTimeout);
+    expect(opacity(tester), 1);
+    expect(find.text('0:30 / 2:00'), findsOneWidget);
+  });
+
   testWidgets('sans showMiniProgress, pas de ligne fine', (tester) async {
     final controller = await pumpControls(
       tester,

@@ -40,4 +40,26 @@ void main() {
 
     expect(find.text('0:05:10 / 1:30:00'), findsOneWidget);
   });
+
+  testWidgets('ne se reconstruit qu’au changement de seconde', (tester) async {
+    final engines = FakeEngineFactory();
+    final controller = fakeController(engines);
+    await controller.initialize();
+    await tester.pumpApp(Center(child: KitoTimeLabel(controller: controller)));
+    Text text() => tester.widget<Text>(find.byType(Text));
+    engines.last.emitPosition(const Duration(seconds: 30));
+    await tester.pump();
+    final atThirty = text();
+
+    for (final milliseconds in [30100, 30500, 30900]) {
+      engines.last.emitPosition(Duration(milliseconds: milliseconds));
+      await tester.pump();
+      expect(text(), same(atThirty), reason: '$milliseconds ms');
+    }
+
+    engines.last.emitPosition(const Duration(seconds: 31));
+    await tester.pump();
+    expect(text(), isNot(same(atThirty)));
+    expect(find.text('0:31 / 2:00'), findsOneWidget);
+  });
 }

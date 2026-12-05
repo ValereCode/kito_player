@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -6,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:kito_player/src/core/kito_player_exception.dart';
 import 'package:kito_player/src/core/video_source.dart';
 import 'package:kito_player/src/engine/player_engine.dart';
+import 'package:kito_player/src/engine/video_player_buffering.dart';
 import 'package:kito_player/src/engine/video_player_error_classifier.dart';
 import 'package:video_player/video_player.dart';
 
@@ -16,7 +18,9 @@ import 'package:video_player/video_player.dart';
 /// `engineFactory`, so you rarely create one yourself.
 ///
 /// Like `video_player`, it pauses when the app goes to the background and
-/// resumes when it comes back.
+/// resumes when it comes back. On Android, where `video_player` can report
+/// buffering while the video plays, it only reports a stall once nothing is
+/// loaded ahead or the position stands still.
 ///
 /// ```dart
 /// KitoPlayerController(
@@ -35,6 +39,16 @@ class VideoPlayerEngine extends PlayerEngine {
   KitoPlayerException? _error;
   String? _errorDescription;
   bool _disposed = false;
+
+  /// When the position last moved, to tell a real stall from a buffering
+  /// report that playback ignores.
+  final Stopwatch _clock = Stopwatch()..start();
+  Duration _lastPosition = Duration.zero;
+  Duration _lastAdvance = Duration.zero;
+
+  /// Looks again at a buffering report that playback seems to ignore: a
+  /// real stall sends no position update.
+  Timer? _stallCheck;
 
   @override
   ValueListenable<PlayerEngineState> get state => _state;
@@ -108,6 +122,8 @@ class VideoPlayerEngine extends PlayerEngine {
   Future<void> dispose() async {
     if (_disposed) return;
     _disposed = true;
+    _stallCheck?.cancel();
+    _stallCheck = null;
     final controller = _controller;
     _controller = null;
     controller?.removeListener(_onControllerChanged);
@@ -140,15 +156,34 @@ class VideoPlayerEngine extends PlayerEngine {
     final source = _source;
     if (controller == null || source == null) return;
     final value = controller.value;
+    final now = _clock.elapsed;
+    if (value.position != _lastPosition) {
+      _lastPosition = value.position;
+      _lastAdvance = now;
+    }
+    final bufferedEnd = _bufferedEnd(value.buffered, value.position);
+    final buffering = isWaitingForData(
+      reported: value.isBuffering,
+      isPlaying: value.isPlaying,
+      position: value.position,
+      duration: value.duration,
+      bufferedEnd: bufferedEnd,
+      sinceLastAdvance: now - _lastAdvance,
+      platform: defaultTargetPlatform,
+    );
+    _stallCheck?.cancel();
+    _stallCheck = value.isBuffering && !buffering
+        ? Timer(videoPlayerStallDelay, _onControllerChanged)
+        : null;
     _publish(
       PlayerEngineState(
         isInitialized: value.isInitialized,
         isPlaying: value.isPlaying,
-        isBuffering: value.isBuffering,
+        isBuffering: buffering,
         isCompleted: value.isCompleted,
         position: value.position,
         duration: value.duration,
-        buffered: _bufferedEnd(value.buffered, value.position),
+        buffered: bufferedEnd,
         size: value.size,
         speed: value.playbackSpeed,
         volume: value.volume,

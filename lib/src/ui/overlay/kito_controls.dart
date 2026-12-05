@@ -28,9 +28,10 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// A tap on the video shows or hides them; during playback they fade out
 /// after `KitoPlayerTheme.autoHideDelay` without a touch, and they stay
-/// visible while the video is paused. While hidden, a thin progress line
-/// remains (see `KitoPlayerConfig.showMiniProgress`). They never hide while
-/// a screen reader is on.
+/// visible while the video is paused. Once faded out, the buttons leave the
+/// tree, so that nothing in them works during playback; a thin progress line
+/// remains (see `KitoPlayerConfig.showMiniProgress`), and a spinner while
+/// the video waits for data. They never hide while a screen reader is on.
 ///
 /// Under the buttons, a `KitoGestureLayer` handles the gestures on the
 /// video; the controls hide while a gesture shows its own feedback. At the
@@ -83,6 +84,11 @@ class _KitoControlsState extends State<KitoControls> {
   late KitoPlayerStatus _status = widget.controller.value.status;
   late Duration _autoHideDelay;
   bool _visible = true;
+
+  /// Whether the buttons are in the tree: while visible and while they fade
+  /// out. Hidden, they leave it, and nothing in them rebuilds on position
+  /// updates.
+  bool _layoutMounted = true;
   bool _dragging = false;
   bool _alwaysVisible = false;
   bool _upNextCancelled = false;
@@ -143,8 +149,20 @@ class _KitoControlsState extends State<KitoControls> {
           KitoPlayerStatus.completed ||
           KitoPlayerStatus.error:
         _hideTimer?.cancel();
-        if (!_visible) setState(() => _visible = true);
+        if (!_visible) _setVisible(visible: true);
     }
+  }
+
+  void _setVisible({required bool visible}) {
+    setState(() {
+      _visible = visible;
+      if (visible) _layoutMounted = true;
+    });
+  }
+
+  /// Faded out: the buttons leave the tree until the controls show again.
+  void _onFadeEnd() {
+    if (!_visible && _layoutMounted) setState(() => _layoutMounted = false);
   }
 
   void _scheduleHide() {
@@ -157,12 +175,12 @@ class _KitoControlsState extends State<KitoControls> {
         _status == KitoPlayerStatus.playing;
     if (!canHide) return;
     _hideTimer = Timer(_autoHideDelay, () {
-      if (mounted) setState(() => _visible = false);
+      if (mounted) _setVisible(visible: false);
     });
   }
 
   void _toggle() {
-    setState(() => _visible = !_visible);
+    _setVisible(visible: !_visible);
     _scheduleHide();
   }
 
@@ -170,7 +188,7 @@ class _KitoControlsState extends State<KitoControls> {
   void _hide() {
     _hideTimer?.cancel();
     _hideTimer = null;
-    if (_visible && !_alwaysVisible) setState(() => _visible = false);
+    if (_visible && !_alwaysVisible) _setVisible(visible: false);
   }
 
   void _onPointerDown(PointerDownEvent event) {
@@ -261,25 +279,28 @@ class _KitoControlsState extends State<KitoControls> {
             opacity: _visible ? 1 : 0,
             duration: theme.fadeDuration,
             curve: theme.curve,
-            child: IgnorePointer(
-              ignoring: !_visible,
-              child: ExcludeSemantics(
-                excluding: !_visible,
-                // Hidden controls run no animation.
-                child: TickerMode(
-                  enabled: _visible,
-                  child: _ControlsLayout(
-                    controller: controller,
-                    topBarActions: widget.topBarActions,
-                    bottomBarActions: widget.bottomBarActions,
-                    onDragStart: _onDragStart,
-                    onDragEnd: _onDragEnd,
-                    thumbnailBuilder: widget.thumbnailBuilder,
-                    center: upNext,
-                  ),
-                ),
-              ),
-            ),
+            onEnd: _onFadeEnd,
+            child: _visible || _layoutMounted
+                ? IgnorePointer(
+                    ignoring: !_visible,
+                    child: ExcludeSemantics(
+                      excluding: !_visible,
+                      // Fading out, the controls run no animation.
+                      child: TickerMode(
+                        enabled: _visible,
+                        child: _ControlsLayout(
+                          controller: controller,
+                          topBarActions: widget.topBarActions,
+                          bottomBarActions: widget.bottomBarActions,
+                          onDragStart: _onDragStart,
+                          onDragEnd: _onDragEnd,
+                          thumbnailBuilder: widget.thumbnailBuilder,
+                          center: upNext,
+                        ),
+                      ),
+                    ),
+                  )
+                : const SizedBox.shrink(),
           ),
         ],
       ),
