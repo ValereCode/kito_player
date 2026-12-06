@@ -1,76 +1,25 @@
-## Non publié
+## 0.1.0
 
-- Vidéos verticales façon Shorts, pour les apps de statuts et de vidéos courtes :
-  - `KitoPlayer.sideActions` empile des `KitoSideAction` (icône au-dessus d'un libellé, rond sombre, grisée sans `onPressed`) à droite de la vidéo, et `KitoPlayer.sideInfo` affiche un texte en bas à gauche : auteur, légende. `KitoControls` reçoit les mêmes paramètres, pour `controlsBuilder`.
-  - Ils apparaissent en plein écran portrait et dans tout lecteur plus haut que large, assez haut pour les commandes. Ils restent visibles quand les commandes s'effacent, s'effacent pendant qu'on glisse sur la barre, et rapetissent s'ils manquent de place. Les sous-titres passent au-dessus d'eux.
-  - En plein écran, ils suivent le format de la vidéo, pas celui d'un écran qui tourne encore.
-  - Jetons de `KitoPlayerTheme` : `sideActionBackground`, `sideActionIconSize`, `sideActionTextStyle` et `sideInfoTextStyle`. `minimal()` réduit les icônes, `cinematic()` rend les ronds translucides.
-  - La page plein écran suit les reconstructions du lecteur : de nouvelles actions, ou un libellé « Télécharger » devenu « Enregistré », y apparaissent sans la rouvrir. C'est aussi un `Scaffold` : les snack bars de l'app s'affichent par-dessus.
-  - Exemple : démo « Vidéos verticales », avec un extrait 9:16 de *Big Buck Bunny* en asset, en plein écran et dans une visionneuse pleine page.
-- Les commandes n'affichent plus les boutons ±10 s autour du bouton lecture, comme l'app YouTube : `KitoPlayerTheme.showSeekButtons` vaut désormais `false`, dans les trois presets. Le double-tap sur les côtés recule ou avance toujours de `seekStep`, et `showSeekButtons: true` remet les boutons (`KitoSeekButton`).
-- Performance et corrections avant la 0.1.0 :
-  - Android : `video_player` peut signaler une attente de données pendant que la vidéo joue. Le lecteur n'y croit plus que si rien n'est chargé au-delà de la position, si le lecteur natif s'arrête alors que la lecture est demandée, ou si la position reste immobile 0,5 s. L'indicateur de chargement ne tourne plus par-dessus une vidéo qui joue, et un vrai rechargement n'est plus pris pour une pause.
-  - L'ondulation du double-tap reste dans le lecteur : elle ne déborde plus sur la page sous un lecteur intégré.
-  - Les commandes masquées quittent l'arbre une fois le fondu terminé : plus rien en elles ne se reconstruit pendant la lecture.
-  - `KitoTimeLabel` se reconstruit une fois par seconde. `KitoSeekBar` et `KitoMiniProgressBar` ne se reconstruisent que lorsqu'elles avancent d'un pixel de l'écran ; `KitoSeekBar` aussi une fois par seconde, pour sa valeur annoncée par le lecteur d'écran. Tous trois peignent dans leur propre calque.
-- J5 · Thème, l10n et publication :
-  - Trois presets, chacun réglable par `copyWith` :
-    - `KitoPlayerTheme.youtube()`, le défaut ;
-    - `KitoPlayerTheme.minimal()` : barre fine, curseur visible au toucher seulement, icônes plus petites, accent blanc ;
-    - `KitoPlayerTheme.cinematic()` : menus translucides qui floutent la vidéo, bordure fine claire, accent néon.
-  - `KitoIcons` : les 31 icônes du lecteur, remplaçables par `KitoPlayerTheme.icons`. Lecture/pause garde son morphing avec les icônes par défaut, et passe en fondu enchaîné avec les vôtres.
-  - Nouveaux jetons de `KitoPlayerTheme` : `sheetBorder`, `sheetBlurSigma`, `showSeekButtons` et `icons`.
-  - Français intégré :
-    - `KitoPlayerStrings.fr` (vitesses à virgule, « 1,5x »), `KitoPlayerStrings.en`, `forLocale()` et `builtIn` ;
-    - sans `strings`, le lecteur suit la langue de l'app via `Localizations`, plein écran et menus compris.
-  - `KitoPlayerConfig.pauseInBackground`, vrai par défaut : la vidéo se met en pause quand l'app passe en arrière-plan (`AppLifecycleState.paused`).
-  - Dartdoc : un exemple de code sur chaque type public.
-  - README : fonctionnalités, installation Android et iOS, thème, langues, composition des commandes, comparaison avec chewie et better_player.
-  - Tests golden des trois presets (commandes en pause, menu de vitesse), générés et comparés sur la CI Linux. Le workflow « Goldens » régénère leurs références. La CI lance aussi les tests de l'exemple et pana.
-  - Exemple :
-    - démo « Thème et traductions » ;
-    - l'app suit la langue du téléphone, et les démos utilisent les textes intégrés.
-- J4 · Menus et médias :
-  - `VideoSource` accepte des `qualities` (`VideoQuality`, réseau), des `subtitles` (`SubtitleTrack`), des `chapters` (`Chapter`) et des `thumbnails` (`ThumbnailSprite`).
-  - Qualité : `setQuality()` et `KitoPlayerValue.quality`. Le changement garde la position, la vitesse, le volume, le sous-titre et l'état lecture/pause ; l'ancienne version reste affichée, en `buffering`, jusqu'à ce que la nouvelle soit prête, et reste en place si la nouvelle échoue. Événement `KitoQualityChangeEvent`.
-  - Sous-titres : `SubtitleTrack.network`, `.asset`, `.file` et `.memory` ; parseurs SRT et WebVTT écrits dans le package (`SubtitleCue.parse`, balises retirées) ; `setSubtitle()`, `KitoPlayerValue.subtitle` et `subtitleCue` ; rendu `KitoSubtitleView`, au-dessus de la barre quand les commandes s'affichent. Une piste illisible s'éteint avec un `KitoErrorEvent` portant une `KitoSubtitleException`.
-  - Menus maison, sans localisations Material (ADR 0006) : carte arrondie flottante, avec une poignée qui la ferme d'un glissement vers le bas.
-    - `KitoSettingsButton` et `KitoSettingsSheet` : qualité « Auto (720p) », vitesse et sous-titres, en sous-menus qui glissent latéralement.
-    - La vitesse suit le menu de YouTube : la vitesse en grand, un curseur fin de 0,25 à 2 au pas de 0,05 entre des boutons − et +, et les raccourcis de `KitoPlayerConfig.speeds` (0,25, 1, 1,25, 1,5 et 2 par défaut), « Normal » sous 1.
-    - `KitoChaptersSheet`, `KitoSubtitleButton` (« CC »), et `KitoSheetRow`, `KitoSheetHeader` et `showKitoSheet` pour des menus au même style.
-  - Chapitres : barre segmentée (`chapterGap`), `KitoChapterLabel` « • Titre › » à côté du temps, qui ouvre la liste.
-  - Vignettes : `KitoThumbnail`, depuis un sprite (`ThumbnailSprite.tileAt`) ou `KitoPlayer.thumbnailBuilder`, dans la bulle au-dessus du doigt sur la barre (avec temps et chapitre, gardée dans les bords) et dans l'aperçu du glisser horizontal.
-  - Fin de vidéo : `KitoPlayer.onNext` montre la carte `KitoUpNext`, compte à rebours circulaire de `KitoPlayerConfig.nextCountdown` (5 s) annulable ; `KitoPlayer.endScreenBuilder` remplace les commandes à la fin.
-  - Thème : `sheetBackground`, `sheetBarrierColor`, `sheetControlColor`, `sheetRadius`, `sheetMaxWidth`, `sheetHandleSize`, `sheetTextStyle`, `sheetValueTextStyle`, `sheetHeadlineTextStyle`, `subtitleTextStyle`, `subtitleBackgroundColor`, `subtitlePadding`, `subtitleRadius`, `chapterGap`, `thumbnailWidth`, `thumbnailBorderColor`, `thumbnailBorderWidth` et `thumbnailRadius`. Textes des menus et de la carte dans `KitoPlayerStrings`.
-  - Exemple : démos « Menus », « Sous-titres » et « Reprise et vidéo suivante », chapitres et vignettes dans « Barre de progression ».
-- J3 · Gestes, par la nouvelle pièce publique `KitoGestureLayer`, placée sous les boutons de `KitoControls` :
-  - Double-tap à gauche ou à droite : −/+ `seekStep`, cumulable (20 s, 30 s…) pendant `KitoPlayerConfig.doubleTapWindow` (600 ms), avec ondulation en demi-cercle, trois chevrons en cascade et « +10 s ». Un tap simple attend `kDoubleTapTimeout` pour ne jamais être confondu avec un double-tap.
-  - Appui long pendant la lecture : vitesse `longPressSpeed` (×2) tant que le doigt reste posé, pastille « 2x » et retour haptique.
-  - Glisser horizontal : recherche avec le temps cible et l'écart (« +0:45 »), sur `dragSeekRange` (90 s) pour toute la largeur ; le seek part au relâchement.
-  - Glisser vertical sur le tiers gauche : luminosité, sur le tiers droit : volume, avec une jauge ; en plein écran seulement, sauf `volumeBrightnessInline`. La luminosité revient au réglage système en quittant le plein écran.
-  - Glisser vers le haut : plein écran ; vers le bas en plein écran : la vidéo suit le doigt, puis sort ou revient selon `swipeFullscreenThreshold` (`swipeToToggleFullscreen`).
-  - Pincer en plein écran : la vidéo remplit l'écran ou y tient entière, avec un toast ; `zoomToFill()` et `zoomToFit()` sur le contrôleur, `KitoPlayerValue.isZoomed`, remis à zéro en quittant le plein écran.
-  - Les glissements démarrent au-delà de `dragStartDistance` (12 px) ; `enableGestures: false` ne garde que le tap.
-  - `KitoSystemControls` gère aussi la luminosité, le volume (sans panneau système) et le retour haptique, et `KitoPlayerScope` le transmet aux pièces.
-  - `KitoPlayerTheme` : `rippleColor`, `gaugeLength`, `gaugeThickness`, `gestureLabelStyle` et `toastDuration`. `KitoPlayerStrings` : `seekSeconds`, `speedValue`, `zoomToFill` et `zoomToFit`.
-  - Le dégradé, le titre et le temps des commandes laissent passer les touchers vers les gestes.
-- J2 · Overlay et barre de progression :
-  - Commandes par défaut `KitoControls` : dégradés noirs, auto-masquage après 3 s de lecture (jamais en pause ni avec un lecteur d'écran), toucher pour afficher ou masquer, ligne de progression fine quand elles sont masquées.
-  - Pièces publiques pour recomposer son propre lecteur : `KitoPlayButton` (icône lecture/pause animée, spinner pendant l'attente, « Revoir » à la fin), `KitoSeekButton` (±10 s), `KitoSeekBar` (buffer, glisser avec seek au relâchement, curseur accessible), `KitoTimeLabel`, `KitoMiniProgressBar`, `KitoFullscreenButton`, `KitoLoadingIndicator` et `KitoErrorView`.
-  - Plein écran : `enterFullscreen()`, `exitFullscreen()` et `toggleFullscreen()` sur le contrôleur, `KitoPlayerValue.isFullscreen` ; orientation selon le format de la vidéo, mode immersif, puis orientation et barres système restaurées (`KitoPlayerConfig.orientationsAfterFullscreen` et `systemUiModeAfterFullscreen`).
-  - Écran maintenu allumé pendant la lecture (`KitoPlayerConfig.keepScreenOn`, via `wakelock_plus`).
-  - `KitoPlayer` : `controlsBuilder`, `topBarActions`, `bottomBarActions` et `systemControls` (`KitoSystemControls`).
-  - `KitoPlayerTheme` : jetons de la barre, du dégradé, des styles de texte, des durées et de la courbe ; `KitoPlayerConfig.seekStep` et `showMiniProgress`.
-  - L'overlay minimal temporaire du J1 est retiré.
-- J1 · Fondations du lecteur :
-  - `KitoPlayerController`, état immuable `KitoPlayerValue` exposé en `ValueListenable`, et flux `KitoPlayerEvent` pour l'analytique (lecture, recherche, fin, erreur, temps de buffering).
-  - `VideoSource` : réseau (MP4, HLS) avec en-têtes HTTP, fichier local et asset.
-  - Moteur interchangeable `PlayerEngine`, avec `VideoPlayerEngine` basé sur `video_player`.
-  - Erreurs typées : `KitoNetworkException`, `KitoSourceNotFoundException`, `KitoUnsupportedFormatException`, `KitoPlaybackException`, et `retry()` qui reprend à la dernière position.
-  - Reprise de position via `KitoPositionStore`, avec `KitoMemoryPositionStore`.
-  - Widget `KitoPlayer` avec un overlay minimal temporaire, `KitoVideoView`, et premières versions de `KitoPlayerTheme`, `KitoPlayerStrings` et `KitoPlayerScope`.
-- Material passe par le package `material_ui` (ADR 0006) : Flutter 3.50 déprécie `package:flutter/material.dart`. `KitoPlayerTheme` s'enregistre donc dans le `ThemeData` de `material_ui` ; une app restée sur l'ancien Material lui passe son thème par `KitoPlayer(theme: …)`.
+First public release: a YouTube-style video player in one line, `KitoPlayer(source: VideoSource.network(url))`.
+
+- **Sources**: network MP4 and HLS with HTTP headers, local files and assets (`VideoSource`). Qualities (`VideoQuality`), subtitles (`SubtitleTrack`), chapters (`Chapter`) and thumbnails (`ThumbnailSprite`) come with the source.
+- **Controls** (`KitoControls`): black gradients, an animated play/pause alone in the middle, auto-hide after 3 s of playback (never while paused or with a screen reader), and a thin progress line while hidden. ±10 s buttons on demand with `KitoPlayerTheme.showSeekButtons`.
+- **Gestures** (`KitoGestureLayer`): double-tap left or right to seek 10 s, adding up (20 s, 30 s…) with a ripple and chevrons; long press for 2× with a haptic tick; horizontal drag to seek with the target time, the offset and a thumbnail; in full screen, vertical swipes for brightness (left) and volume (right), and pinch to fill the screen; swipe up for full screen, down to leave it.
+- **Progress bar** (`KitoSeekBar`): buffered range, a track that thickens under the finger, chapters as segments, and a bubble above the finger with a thumbnail, the time and the chapter. Playback moves when the finger lifts.
+- **Menus**: a YouTube-style settings sheet (`KitoSettingsSheet`) for quality ("Auto (720p)"), speed (presets and a fine slider from 0.25× to 2× in steps of 0.05) and subtitles, and a chapters list (`KitoChaptersSheet`). Switching quality keeps the position, the speed, the volume, the subtitles and whether the video plays.
+- **Full screen** with a rotation chosen from the video's ratio and immersive mode; the orientation and the system bars are restored on exit.
+- **Vertical videos**, as in YouTube Shorts: `KitoPlayer.sideActions` stacks buttons on the right (`KitoSideAction`: an icon above its label) and `KitoPlayer.sideInfo` shows a caption at the bottom left, for the repost, share or download of a status saver. They show in portrait full screen and in any player taller than wide, stay while the controls fade, step aside while the progress bar is dragged, and follow your rebuilds; your snack bars show over full screen. Styled by `sideActionBackground`, `sideActionIconSize`, `sideActionTextStyle` and `sideInfoTextStyle`.
+- **Subtitles**: SRT and WebVTT, parsed in Dart (`SubtitleCue.parse`), from the network, an asset, a file or memory, and styled by the theme (`KitoSubtitleView`).
+- **End of video**: a replay button, or an "Up next" card (`KitoUpNext`) with a 5 s circular countdown you can cancel (`KitoPlayer.onNext`); `endScreenBuilder` replaces both.
+- **Resume**: `KitoPositionStore` saves the position in your own storage, and playback resumes there (`KitoMemoryPositionStore` for demos and tests).
+- **Theme**: `KitoPlayerTheme` holds every color, size, text style, duration and curve, with three presets — `youtube()` (the default), `minimal()` and `cinematic()` (glassy, blurred menus) — and `KitoIcons` for every icon. It is also a `ThemeExtension` of the `ThemeData` of `material_ui`; apps still on `package:flutter/material.dart` pass it with `KitoPlayer(theme: …)`.
+- **Languages**: English and French built in (`KitoPlayerStrings.en`, `KitoPlayerStrings.fr`), following the app's locale; every text can be replaced.
+- **Controller and state**: `KitoPlayerController` with an immutable `KitoPlayerValue` exposed as a `ValueListenable`, a stream of typed `KitoPlayerEvent`s for analytics, and typed errors (`KitoNetworkException`, `KitoSourceNotFoundException`, `KitoUnsupportedFormatException`, `KitoPlaybackException`, `KitoSubtitleException`); `retry()` resumes at the last position.
+- **Build your own UI**: every piece of the default controls is public, and `controlsBuilder`, `loadingBuilder`, `errorBuilder` and `endScreenBuilder` replace whole states. Playback goes through a `PlayerEngine` interface; `VideoPlayerEngine`, built on `video_player`, is the default.
+- **Light while playing**: only the progress bar and the time follow the position, rebuilding at most once per device pixel or per second; hidden controls leave the tree; the video paints in its own layer. On Android, buffering that `video_player` reports while the video plays is ignored, so no spinner turns over a playing video.
+- The screen stays on while the video plays, and playback pauses when the app goes to the background (`KitoPlayerConfig.keepScreenOn`, `KitoPlayerConfig.pauseInBackground`).
+- Supports Android 7.0+ (API 24) and iOS 13+.
 
 ## 0.0.1
 
-- Mise en place initiale du dépôt.
+- Initial repository setup.
