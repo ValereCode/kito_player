@@ -42,9 +42,12 @@ typedef KitoPlayerWidgetBuilder = Widget Function(
 /// ```dart
 /// KitoPlayer(
 ///   source: source,
-///   fullscreenBuilder: (context, page) => Stack(
-///     fit: StackFit.expand,
-///     children: [page, const ChannelLogo()],
+///   fullscreenBuilder: (context, page) => Material(
+///     type: MaterialType.transparency,
+///     child: Stack(
+///       fit: StackFit.expand,
+///       children: [page, const ChannelLogo()],
+///     ),
 ///   ),
 /// );
 /// ```
@@ -237,6 +240,10 @@ class KitoPlayer extends StatefulWidget {
   /// ```
   ///
   /// It can also lay your own widgets over full screen, such as a logo.
+  /// They sit outside the page's `Scaffold`: put them in a
+  /// `Material(type: MaterialType.transparency)`, as in the example of
+  /// [KitoFullscreenBuilder], or their texts take Flutter's fallback style,
+  /// underlined in yellow.
   final KitoFullscreenBuilder? fullscreenBuilder;
 
   /// Keeps the screen on, drives full screen, and changes the brightness

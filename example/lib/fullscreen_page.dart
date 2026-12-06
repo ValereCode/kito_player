@@ -42,9 +42,17 @@ class _FullscreenPageState extends State<FullscreenPage> {
         children: [
           KitoPlayer(
             controller: _controller,
-            // Un logo par-dessus le plein écran, comme celui d'une chaîne.
-            fullscreenBuilder: (context, page) =>
-                Stack(fit: StackFit.expand, children: [page, const _Logo()]),
+            // Un logo par-dessus le plein écran, comme celui d'une chaîne. Il
+            // est hors du Scaffold de la page : le Material transparent donne
+            // à son texte le style du thème, et non celui de secours de
+            // Flutter, souligné de jaune.
+            fullscreenBuilder: (context, page) => Material(
+              type: MaterialType.transparency,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [page, const _Logo()],
+              ),
+            ),
           ),
           Padding(
             padding: const EdgeInsets.all(16),
