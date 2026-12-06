@@ -4,7 +4,8 @@ name: Goldens
 # (test/goldens/), puis les commite sur la branche lancée. À déclencher à la
 # main depuis l'onglet Actions : une première fois, puis après chaque
 # changement visuel voulu. Un commit poussé par ce workflow ne relance pas
-# la CI : relance-la ensuite, ou laisse le prochain push s'en charger.
+# la CI : relance-la ensuite (Actions › CI › Run workflow), ou laisse le
+# prochain push s'en charger.
 on:
   workflow_dispatch:
 
@@ -25,6 +26,11 @@ jobs:
 
       - name: Dépendances
         run: flutter pub get
+
+      # Les goldens dessinent avec Roboto et les icônes Material du SDK, que
+      # flutter test ne télécharge pas.
+      - name: Polices Material
+        run: flutter precache --universal
 
       - name: Goldens
         run: flutter test --tags golden --update-goldens

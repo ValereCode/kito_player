@@ -3,6 +3,9 @@ name: CI
 on:
   push:
   pull_request:
+  # À relancer à la main après un commit du workflow « Goldens », qui ne la
+  # déclenche pas.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -31,6 +34,11 @@ jobs:
 
       - name: Tests
         run: flutter test --exclude-tags golden
+
+      # Les goldens dessinent avec Roboto et les icônes Material du SDK, que
+      # flutter test ne télécharge pas.
+      - name: Polices Material
+        run: flutter precache --universal
 
       # La CI Linux fait foi pour les goldens. Leurs références se
       # régénèrent avec le workflow « Goldens », lancé à la main.

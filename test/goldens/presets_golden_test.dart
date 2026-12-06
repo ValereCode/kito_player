@@ -80,11 +80,18 @@ class _Scene extends StatelessWidget {
 }
 
 /// Les polices Material du SDK, rangées près de flutter_tester :
-/// `bin/cache/artifacts/engine/<plateforme>/flutter_tester`.
+/// `bin/cache/artifacts/engine/<plateforme>/flutter_tester`. flutter test ne
+/// les télécharge pas : `flutter precache --universal` s'en charge.
 Future<void> _loadMaterialFonts() async {
   final artifacts = File(Platform.resolvedExecutable).parent.parent.parent;
   final separator = Platform.pathSeparator;
   final fonts = '${artifacts.path}${separator}material_fonts$separator';
+  if (!Directory(fonts).existsSync()) {
+    throw StateError(
+      'Polices Material absentes de $fonts : lancer '
+      '« flutter precache --universal » avant les tests golden.',
+    );
+  }
   Future<ByteData> read(String name) async =>
       ByteData.sublistView(await File('$fonts$name').readAsBytes());
   await (FontLoader('Roboto')
