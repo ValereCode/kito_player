@@ -80,8 +80,8 @@ class _Scene extends StatelessWidget {
 }
 
 /// Les polices Material du SDK, rangées près de flutter_tester :
-/// `bin/cache/artifacts/engine/<plateforme>/flutter_tester`. flutter test ne
-/// les télécharge pas : `flutter precache --universal` s'en charge.
+/// `bin/cache/artifacts/engine/<plateforme>/flutter_tester`. Un SDK cloné
+/// avec git ne les a qu'après `flutter precache --universal`.
 Future<void> _loadMaterialFonts() async {
   final artifacts = File(Platform.resolvedExecutable).parent.parent.parent;
   final separator = Platform.pathSeparator;
@@ -94,14 +94,15 @@ Future<void> _loadMaterialFonts() async {
   }
   Future<ByteData> read(String name) async =>
       ByteData.sublistView(await File('$fonts$name').readAsBytes());
+  // Les noms gardent leur casse : Linux, qui fait foi, la respecte.
   await (FontLoader('Roboto')
-        ..addFont(read('roboto-regular.ttf'))
-        ..addFont(read('roboto-medium.ttf'))
-        ..addFont(read('roboto-bold.ttf')))
+        ..addFont(read('Roboto-Regular.ttf'))
+        ..addFont(read('Roboto-Medium.ttf'))
+        ..addFont(read('Roboto-Bold.ttf')))
       .load();
   await (FontLoader(
     'MaterialIcons',
-  )..addFont(read('materialicons-regular.otf'))).load();
+  )..addFont(read('MaterialIcons-Regular.otf'))).load();
 }
 
 void main() {

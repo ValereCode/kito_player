@@ -35,8 +35,8 @@ jobs:
       - name: Tests
         run: flutter test --exclude-tags golden
 
-      # Les goldens dessinent avec Roboto et les icônes Material du SDK, que
-      # flutter test ne télécharge pas.
+      # Les goldens dessinent avec Roboto et les icônes Material du SDK :
+      # s'assurer qu'elles sont dans son cache, même pour un SDK cloné.
       - name: Polices Material
         run: flutter precache --universal
 
