@@ -98,7 +98,8 @@ class _VerticalPageState extends State<VerticalPage> with _StatusActions {
               'Ils n’apparaissent que si le lecteur est plus haut que large : '
               'pas dans le lecteur 16:9 ci-dessus, mais dans la visionneuse, '
               'pleine page et sans plein écran, comme dans une app de '
-              'statuts.\n\n'
+              'statuts. On y passe d’un statut au suivant en balayant vers '
+              'le haut, chacun avec son lecteur : l’écran reste allumé.\n\n'
               'Republier et Télécharger changent d’icône une fois touchés, '
               'et chaque action affiche une snack bar, plein écran compris.',
             ),
@@ -109,16 +110,31 @@ class _VerticalPageState extends State<VerticalPage> with _StatusActions {
   }
 }
 
-/// La visionneuse d'une app de statuts : un lecteur plus haut que large qui
-/// remplit la page, sans plein écran.
-class _ViewerPage extends StatefulWidget {
+/// Un statut de la visionneuse : sa vidéo, son auteur et sa légende.
+typedef _Status = ({VideoSource source, String author, String caption});
+
+/// Les statuts de la visionneuse, dans l'ordre où on les fait défiler.
+const List<_Status> _statuses = [
+  (
+    source: _bunny,
+    author: '@blender',
+    caption:
+        'Un oiseau chante sur sa branche. Big Buck Bunny, recadré en 9:16.',
+  ),
+  (
+    source: VideoSource.asset('assets/butterfly.mp4', title: 'Papillon'),
+    author: '@flutter',
+    caption: 'Un papillon sur un chardon, filmé en 16:9.',
+  ),
+];
+
+/// La visionneuse d'une app de statuts : un lecteur plus haut que large par
+/// page, sans plein écran, et un balayage vers le haut pour passer au statut
+/// suivant. En quittant un statut qui joue, son lecteur disparaît pendant
+/// que le suivant joue déjà : l'écran doit rester allumé.
+class _ViewerPage extends StatelessWidget {
   const new();
 
-  @override
-  State<_ViewerPage> createState() => _ViewerPageState();
-}
-
-class _ViewerPageState extends State<_ViewerPage> with _StatusActions {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -129,12 +145,47 @@ class _ViewerPageState extends State<_ViewerPage> with _StatusActions {
       ),
       body: SafeArea(
         top: false,
-        child: KitoPlayer(
-          source: _bunny,
-          config: _config,
-          sideActions: statusActions,
-          sideInfo: _info,
+        child: PageView.builder(
+          scrollDirection: Axis.vertical,
+          itemCount: _statuses.length,
+          itemBuilder: (context, index) =>
+              _StatusView(status: _statuses[index], index: index),
         ),
+      ),
+    );
+  }
+}
+
+/// Un statut en pleine page, avec ses propres actions.
+class _StatusView extends StatefulWidget {
+  const new({required this.status, required this.index});
+
+  final _Status status;
+  final int index;
+
+  @override
+  State<_StatusView> createState() => _StatusViewState();
+}
+
+class _StatusViewState extends State<_StatusView> with _StatusActions {
+  @override
+  Widget build(BuildContext context) {
+    final status = widget.status;
+    return KitoPlayer(
+      source: status.source,
+      config: _config,
+      sideActions: statusActions,
+      sideInfo: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 2,
+        children: [
+          Text(
+            '${status.author} · ${widget.index + 1}/${_statuses.length}',
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          Text(status.caption, maxLines: 2, overflow: TextOverflow.ellipsis),
+        ],
       ),
     );
   }
