@@ -701,25 +701,33 @@ class _SeekRipple extends StatelessWidget {
       child: FractionallySizedBox(
         widthFactor: 0.5,
         heightFactor: 1,
-        child: ClipPath(
-          clipper: _HalfOvalClipper(forward: forward),
-          child: ColoredBox(
-            color: theme.rippleColor,
-            child: CustomPaint(
-              painter: _RipplePainter(
-                center: center,
-                progress: ripple,
-                color: theme.rippleColor,
-                curve: theme.curve,
-              ),
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: theme.spacing / 2,
-                  children: [
-                    _Chevrons(forward: forward, cycle: chevrons, theme: theme),
-                    Text(label, style: theme.gestureLabelStyle),
-                  ],
+        // The oval overflows the player above and below, for a gentle
+        // curve: the rectangle keeps the ripple inside the player.
+        child: ClipRect(
+          child: ClipPath(
+            clipper: _HalfOvalClipper(forward: forward),
+            child: ColoredBox(
+              color: theme.rippleColor,
+              child: CustomPaint(
+                painter: _RipplePainter(
+                  center: center,
+                  progress: ripple,
+                  color: theme.rippleColor,
+                  curve: theme.curve,
+                ),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: theme.spacing / 2,
+                    children: [
+                      _Chevrons(
+                        forward: forward,
+                        cycle: chevrons,
+                        theme: theme,
+                      ),
+                      Text(label, style: theme.gestureLabelStyle),
+                    ],
+                  ),
                 ),
               ),
             ),

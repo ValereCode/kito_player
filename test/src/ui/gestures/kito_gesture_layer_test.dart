@@ -159,6 +159,28 @@ void main() {
       expect(taps, 0);
     });
 
+    testWidgets('l’ondulation reste dans le lecteur, sans déborder dessus ni '
+        'dessous', (tester) async {
+      await pumpLayer(tester);
+
+      await doubleTap(tester, rightHalf(tester));
+
+      // L'ovale déborde exprès : le rectangle le plus proche le borne.
+      final oval = find.descendant(
+        of: find.byType(KitoGestureLayer),
+        matching: find.byType(ClipPath),
+      );
+      final bound = tester.getRect(
+        find.ancestor(of: oval, matching: find.byType(ClipRect)).first,
+      );
+      final player = area(tester);
+      expect(bound.top, greaterThanOrEqualTo(player.top));
+      expect(bound.bottom, lessThanOrEqualTo(player.bottom));
+      expect(bound.left, greaterThanOrEqualTo(player.center.dx));
+
+      await endWindow(tester);
+    });
+
     testWidgets('les taps suivants se cumulent : −10 s, −20 s, −30 s', (
       tester,
     ) async {

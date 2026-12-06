@@ -19,8 +19,9 @@ import 'package:video_player/video_player.dart';
 ///
 /// Like `video_player`, it pauses when the app goes to the background and
 /// resumes when it comes back. On Android, where `video_player` can report
-/// buffering while the video plays, it only reports a stall once nothing is
-/// loaded ahead or the position stands still.
+/// buffering while the video plays, it reports a stall only when nothing is
+/// loaded ahead, when the native player stops although playback is wanted,
+/// or when the position stands still.
 ///
 /// ```dart
 /// KitoPlayerController(
@@ -45,6 +46,10 @@ class VideoPlayerEngine extends PlayerEngine {
   final Stopwatch _clock = Stopwatch()..start();
   Duration _lastPosition = Duration.zero;
   Duration _lastAdvance = Duration.zero;
+
+  /// Whether the controller asked to play: during a stall, the native player
+  /// reports that it does not play.
+  bool _wantsToPlay = false;
 
   /// Looks again at a buffering report that playback seems to ignore: a
   /// real stall sends no position update.
@@ -87,11 +92,13 @@ class VideoPlayerEngine extends PlayerEngine {
 
   @override
   Future<void> play() async {
+    _wantsToPlay = true;
     await _activeController?.play();
   }
 
   @override
   Future<void> pause() async {
+    _wantsToPlay = false;
     await _activeController?.pause();
   }
 
@@ -164,6 +171,7 @@ class VideoPlayerEngine extends PlayerEngine {
     final bufferedEnd = _bufferedEnd(value.buffered, value.position);
     final buffering = isWaitingForData(
       reported: value.isBuffering,
+      wantsToPlay: _wantsToPlay,
       isPlaying: value.isPlaying,
       position: value.position,
       duration: value.duration,
