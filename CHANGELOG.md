@@ -1,4 +1,4 @@
-## Unreleased
+## 0.1.2
 
 - **`KitoPlayer.fullscreenBuilder`** wraps the full-screen page (type `KitoFullscreenBuilder`). In an app still on `package:flutter/material.dart`, wrap it in the framework's `Scaffold`, `(context, page) => Scaffold(body: page)`, and the app's snack bars show over full screen too. It can also lay your own widgets over full screen, such as a logo.
 
