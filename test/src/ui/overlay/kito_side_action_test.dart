@@ -122,6 +122,36 @@ void main() {
     expect(tester.getSize(find.text(label)).width, lessThanOrEqualTo(72));
   });
 
+  testWidgets('garde la même largeur quel que soit son libellé', (
+    tester,
+  ) async {
+    await tester.pumpApp(
+      const Center(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            KitoSideAction(
+              icon: Icon(Icons.download),
+              label: 'Télécharger',
+              onPressed: null,
+            ),
+            KitoSideAction(
+              icon: Icon(Icons.check),
+              label: 'OK',
+              onPressed: null,
+            ),
+          ],
+        ),
+      ),
+    );
+
+    final download = tester.getSize(find.byType(KitoSideAction).first);
+    final ok = tester.getSize(find.byType(KitoSideAction).last);
+    // Le rond de 48 px et un espacement de chaque côté.
+    expect(download.width, 72);
+    expect(ok.width, download.width);
+  });
+
   testWidgets('les lecteurs d’écran l’annoncent une seule fois, comme un '
       'bouton nommé par son libellé', (tester) async {
     final semantics = tester.ensureSemantics();

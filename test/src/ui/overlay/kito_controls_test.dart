@@ -568,6 +568,45 @@ void main() {
       expect(sideOpacity(tester), 1);
     });
 
+    testWidgets('un libellé qui change ne déplace aucun bouton', (
+      tester,
+    ) async {
+      final label = ValueNotifier('Télécharger');
+      addTearDown(label.dispose);
+      await pumpControls(
+        tester,
+        size: tall,
+        sideActions: [
+          // Un libellé court : seul celui qui change pourrait élargir la
+          // colonne.
+          KitoSideAction(
+            icon: const Icon(Icons.share),
+            label: 'Go',
+            onPressed: () {},
+          ),
+          ValueListenableBuilder<String>(
+            valueListenable: label,
+            builder: (context, text, _) => KitoSideAction(
+              icon: const Icon(Icons.download),
+              label: text,
+              onPressed: () {},
+            ),
+          ),
+        ],
+        sideInfo: info,
+      );
+      final share = tester.getRect(find.byIcon(Icons.share));
+      final download = tester.getRect(find.byIcon(Icons.download));
+      final text = tester.getRect(find.text(author));
+
+      label.value = 'OK';
+      await tester.pump();
+
+      expect(tester.getRect(find.byIcon(Icons.share)), share);
+      expect(tester.getRect(find.byIcon(Icons.download)), download);
+      expect(tester.getRect(find.text(author)), text);
+    });
+
     testWidgets('trop nombreuses pour la hauteur, elles rapetissent sans '
         'déborder ni couvrir la barre du haut', (tester) async {
       await pumpControls(tester, size: tall, sideActions: actions(count: 8));

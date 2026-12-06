@@ -30,7 +30,10 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Its look comes from [KitoPlayerTheme.sideActionBackground],
 /// [KitoPlayerTheme.sideActionIconSize] and
-/// [KitoPlayerTheme.sideActionTextStyle].
+/// [KitoPlayerTheme.sideActionTextStyle]. Every side action has the same
+/// width, the round background and [KitoPlayerTheme.spacing] on each side:
+/// the column keeps its place when a label changes, such as « Download »
+/// turning into « Saved », and a longer label ends with an ellipsis.
 class KitoSideAction extends StatelessWidget {
   /// Creates a side button showing [icon] above [label].
   const new({
@@ -64,27 +67,29 @@ class KitoSideAction extends StatelessWidget {
     final labelStyle = onPressed == null
         ? theme.sideActionTextStyle.copyWith(color: theme.trackColor)
         : theme.sideActionTextStyle;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      spacing: theme.spacing / 3,
-      children: [
-        IconButton(
-          onPressed: onPressed,
-          tooltip: label,
-          iconSize: theme.sideActionIconSize,
-          color: theme.iconColor,
-          disabledColor: theme.trackColor,
-          padding: theme.buttonPadding,
-          style: IconButton.styleFrom(
-            backgroundColor: theme.sideActionBackground,
-            disabledBackgroundColor: theme.sideActionBackground,
+    // The same width whatever the label: the buttons never move under the
+    // finger when one of them changes its label.
+    return SizedBox(
+      width: diameter + 2 * theme.spacing,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: theme.spacing / 3,
+        children: [
+          IconButton(
+            onPressed: onPressed,
+            tooltip: label,
+            iconSize: theme.sideActionIconSize,
+            color: theme.iconColor,
+            disabledColor: theme.trackColor,
+            padding: theme.buttonPadding,
+            style: IconButton.styleFrom(
+              backgroundColor: theme.sideActionBackground,
+              disabledBackgroundColor: theme.sideActionBackground,
+            ),
+            icon: icon,
           ),
-          icon: icon,
-        ),
-        // The button already bears the label for screen readers.
-        ExcludeSemantics(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: diameter + 2 * theme.spacing),
+          // The button already bears the label for screen readers.
+          ExcludeSemantics(
             child: Text(
               label,
               style: labelStyle,
@@ -93,8 +98,8 @@ class KitoSideAction extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
