@@ -393,6 +393,57 @@ void main() {
     });
   });
 
+  // La limite que documente KitoPlayerConfig.enableGestures.
+  group('dans un PageView', () {
+    Future<PageController> swipeUp(
+      WidgetTester tester, {
+      required bool gestures,
+    }) async {
+      final pages = PageController();
+      addTearDown(pages.dispose);
+      final config = KitoPlayerConfig(
+        enableGestures: gestures,
+        swipeToToggleFullscreen: false,
+      );
+      await tester.pumpApp(
+        PageView(
+          controller: pages,
+          scrollDirection: Axis.vertical,
+          children: [
+            player(config: config),
+            player(source: _other, config: config),
+          ],
+        ),
+      );
+      await tester.pump();
+      // Sur la vidéo, loin des boutons du centre et des barres.
+      final video = tester.getRect(find.byType(PageView));
+      await tester.dragFrom(
+        video.center - Offset(video.width / 4, 0),
+        Offset(0, -video.height * 2 / 3),
+      );
+      await tester.pumpAndSettle();
+      return pages;
+    }
+
+    testWidgets('avec les gestes, un glissement parti de la vidéo ne change '
+        'pas de page, même quand aucun geste ne s’en sert', (tester) async {
+      final pages = await swipeUp(tester, gestures: true);
+
+      expect(pages.page, 0);
+      expect(
+        system.calls.where((call) => call.startsWith('enterFullscreen')),
+        isEmpty,
+      );
+    });
+
+    testWidgets('sans les gestes, il passe à la page suivante', (tester) async {
+      final pages = await swipeUp(tester, gestures: false);
+
+      expect(pages.page, 1);
+    });
+  });
+
   group('langue, presets et icônes', () {
     testWidgets('parle la langue de l’app, jusque dans le plein écran', (
       tester,

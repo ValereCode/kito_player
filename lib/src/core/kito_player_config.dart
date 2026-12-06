@@ -90,6 +90,25 @@ class KitoPlayerConfig {
 
   /// Turns on the gestures on the video: double tap, long press, swipes and
   /// pinch. A single tap shows or hides the controls either way.
+  ///
+  /// With gestures on, the player takes every drag that starts on the video,
+  /// in any direction, even one that no gesture uses: a `PageView`, a list
+  /// or any other scrollable around it does not move when the drag starts on
+  /// the video. Turn them off for a player that fills a page you swipe, as
+  /// in a feed of videos or a status viewer:
+  ///
+  /// ```dart
+  /// PageView.builder(
+  ///   scrollDirection: Axis.vertical,
+  ///   itemBuilder: (context, index) => KitoPlayer(
+  ///     source: statuses[index],
+  ///     config: const KitoPlayerConfig(
+  ///       autoPlay: true,
+  ///       enableGestures: false,
+  ///     ),
+  ///   ),
+  /// );
+  /// ```
   final bool enableGestures;
 
   /// After a double tap, each tap on the same side within this window adds
@@ -114,6 +133,9 @@ class KitoPlayerConfig {
 
   /// Swiping up on the video enters full screen; swiping down in full screen
   /// leaves it, the video following the finger.
+  ///
+  /// Turning it off does not give vertical drags back to a scrollable around
+  /// the player: see [enableGestures].
   final bool swipeToToggleFullscreen;
 
   /// Share of the player's height a vertical swipe must cover to enter or

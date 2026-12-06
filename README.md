@@ -204,6 +204,8 @@ KitoPlayer(
 
 They show in portrait full screen and in any player taller than wide, such as a viewer that fills the page, but not in a 16:9 player. They stay while the other controls fade, step aside while the progress bar is dragged, and follow your rebuilds, full screen included: a `setState` that turns « Download » into « Saved » updates the full-screen page too. In an app built on `material_ui`, your snack bars also show over full screen; in an app still on `package:flutter/material.dart`, they show on the page underneath, hidden until full screen closes. Style them with `sideActionBackground`, `sideActionIconSize`, `sideActionTextStyle` and `sideInfoTextStyle`. With `controlsBuilder`, pass them to `KitoControls`.
 
+In a feed or a status viewer where each page of a `PageView` holds a player, turn the player's gestures off with `KitoPlayerConfig(enableGestures: false)`. With gestures on, the player takes every drag that starts on the video, in any direction, and the pages would not move. A tap still shows the controls.
+
 ## Theming
 
 Three presets, each tunable with `copyWith`:

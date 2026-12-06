@@ -34,8 +34,11 @@ import 'package:material_ui/material_ui.dart';
 /// of the nearest `KitoPlayerScope`. The brightness goes back to the system
 /// setting when the layer goes away, as when full screen closes.
 ///
-/// The layer takes every touch in its area: put buttons above it.
-/// `KitoControls` includes one; add it under your own controls:
+/// The layer takes every touch in its area: put buttons above it. It also
+/// takes every drag that starts there, in any direction, before a
+/// scrollable around it can: in a `PageView` of players, turn
+/// `KitoPlayerConfig.enableGestures` off, or the pages will not move from
+/// the video. `KitoControls` includes one; add it under your own controls:
 ///
 /// ```dart
 /// Stack(
