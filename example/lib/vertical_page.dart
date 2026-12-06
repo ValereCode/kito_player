@@ -30,6 +30,15 @@ const _config = KitoPlayerConfig(
   orientationsAfterFullscreen: [DeviceOrientation.portraitUp],
 );
 
+/// Les statuts de la visionneuse, sans les gestes du lecteur : il capterait
+/// sinon tout glissement sur la vidéo (recherche, plein écran), et le
+/// balayage n'atteindrait plus la page. Un toucher affiche les commandes.
+const _statusConfig = KitoPlayerConfig(
+  autoPlay: true,
+  orientationsAfterFullscreen: [DeviceOrientation.portraitUp],
+  enableGestures: false,
+);
+
 /// Démo « Vidéos verticales » : en plein écran, une vidéo 9:16 reste en
 /// portrait, avec des actions à droite et un texte en bas à gauche, comme
 /// les Shorts de YouTube ou une app de statuts.
@@ -173,7 +182,7 @@ class _StatusViewState extends State<_StatusView> with _StatusActions {
     final status = widget.status;
     return KitoPlayer(
       source: status.source,
-      config: _config,
+      config: _statusConfig,
       sideActions: statusActions,
       sideInfo: Column(
         mainAxisSize: MainAxisSize.min,
