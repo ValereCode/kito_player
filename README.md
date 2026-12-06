@@ -202,7 +202,7 @@ KitoPlayer(
 );
 ```
 
-They show in portrait full screen and in any player taller than wide, such as a viewer that fills the page, but not in a 16:9 player. They stay while the other controls fade, step aside while the progress bar is dragged, and follow your rebuilds, full screen included: a `setState` that turns « Download » into « Saved » updates the full-screen page too, and your snack bars show over it. Style them with `sideActionBackground`, `sideActionIconSize`, `sideActionTextStyle` and `sideInfoTextStyle`. With `controlsBuilder`, pass them to `KitoControls`.
+They show in portrait full screen and in any player taller than wide, such as a viewer that fills the page, but not in a 16:9 player. They stay while the other controls fade, step aside while the progress bar is dragged, and follow your rebuilds, full screen included: a `setState` that turns « Download » into « Saved » updates the full-screen page too. In an app built on `material_ui`, your snack bars also show over full screen; in an app still on `package:flutter/material.dart`, they show on the page underneath, hidden until full screen closes. Style them with `sideActionBackground`, `sideActionIconSize`, `sideActionTextStyle` and `sideInfoTextStyle`. With `controlsBuilder`, pass them to `KitoControls`.
 
 ## Theming
 

@@ -18,8 +18,12 @@ import 'package:material_ui/material_ui.dart';
 /// `KitoPlayerConfig.swipeFullscreenThreshold`, it slides out and full
 /// screen closes; otherwise it goes back in place.
 ///
-/// The page is a [Scaffold]: the snack bars of the app, such as the one a
-/// side action shows, appear over full screen too.
+/// The page is a `material_ui` [Scaffold], which registers with the
+/// `ScaffoldMessenger` of `material_ui`. In an app built on `material_ui`,
+/// the app's snack bars, such as the one a side action shows, appear over
+/// full screen too. In an app still on `package:flutter/material.dart`, the
+/// framework's messenger knows nothing of this page: snack bars show on the
+/// page underneath, hidden until full screen closes.
 class KitoFullscreenPage extends StatefulWidget {
   /// Creates the full-screen page of [controller].
   const new({
@@ -134,8 +138,9 @@ class _KitoFullscreenPageState extends State<KitoFullscreenPage>
       theme: theme,
       strings: widget.strings,
       systemControls: widget.systemControls,
-      // A Scaffold of its own, on which the app's snack bars show: the page
-      // hides those of the app's pages.
+      // A Scaffold of its own, on which the snack bars of a material_ui app
+      // show, since the page hides those of the app's pages. The framework's
+      // ScaffoldMessenger does not know it: see the class documentation.
       child: Scaffold(
         backgroundColor: theme.backgroundColor,
         body: KitoFullscreenDragScope(

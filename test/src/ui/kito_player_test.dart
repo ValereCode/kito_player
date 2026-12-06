@@ -573,8 +573,10 @@ void main() {
         expect(engines.engines, hasLength(1));
       });
 
-      testWidgets('les snack bars de l’app s’affichent par-dessus le plein '
-          'écran', (tester) async {
+      // pumpApp monte une MaterialApp de material_ui : avec celle du
+      // framework, la snack bar resterait sous la page plein écran.
+      testWidgets('dans une app material_ui, les snack bars de l’app '
+          's’affichent par-dessus le plein écran', (tester) async {
         await tester.pumpApp(
           Builder(
             builder: (context) => player(
