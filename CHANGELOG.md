@@ -1,3 +1,7 @@
+## Unreleased
+
+- **`KitoPlayer.fullscreenBuilder`** wraps the full-screen page (type `KitoFullscreenBuilder`). In an app still on `package:flutter/material.dart`, wrap it in the framework's `Scaffold`, `(context, page) => Scaffold(body: page)`, and the app's snack bars show over full screen too. It can also lay your own widgets over full screen, such as a logo.
+
 ## 0.1.1
 
 - **Screen kept on with several players**: players now share the screen lock, counted per `KitoSystemControls`. In a feed of pages, swiping from a video that plays to the next one no longer lets the screen sleep while the new one plays: the screen may sleep once the last player stops or leaves.

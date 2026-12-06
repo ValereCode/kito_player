@@ -37,6 +37,22 @@ typedef KitoPlayerWidgetBuilder = Widget Function(
   KitoPlayerController controller,
 );
 
+/// Wraps the full-screen page of a player: see [KitoPlayer.fullscreenBuilder].
+///
+/// ```dart
+/// KitoPlayer(
+///   source: source,
+///   fullscreenBuilder: (context, page) => Stack(
+///     fit: StackFit.expand,
+///     children: [page, const ChannelLogo()],
+///   ),
+/// );
+/// ```
+typedef KitoFullscreenBuilder = Widget Function(
+  BuildContext context,
+  Widget page,
+);
+
 /// A complete video player, in one line:
 ///
 /// ```dart
@@ -85,6 +101,7 @@ class KitoPlayer extends StatefulWidget {
     this.sideInfo,
     this.onNext,
     this.thumbnailBuilder,
+    this.fullscreenBuilder,
     this.systemControls = KitoSystemControls.platform,
   }) : assert(
          (source == null) != (controller == null),
@@ -201,6 +218,26 @@ class KitoPlayer extends StatefulWidget {
   /// Builds the preview image of a time while seeking, instead of the
   /// source's `thumbnails` sprite.
   final KitoThumbnailBuilder? thumbnailBuilder;
+
+  /// Wraps the page that full screen shows, given as `page`. It runs each
+  /// time the page builds, with this player's current parameters.
+  ///
+  /// The page is a `material_ui` `Scaffold`, which only the
+  /// `ScaffoldMessenger` of `material_ui` knows. In an app still on
+  /// `package:flutter/material.dart`, the app's snack bars therefore stay
+  /// hidden under full screen: wrap the page in a `Scaffold` of the
+  /// framework, and they show over it.
+  ///
+  /// ```dart
+  /// // In an app on package:flutter/material.dart, with its own Scaffold.
+  /// KitoPlayer(
+  ///   source: source,
+  ///   fullscreenBuilder: (context, page) => Scaffold(body: page),
+  /// );
+  /// ```
+  ///
+  /// It can also lay your own widgets over full screen, such as a logo.
+  final KitoFullscreenBuilder? fullscreenBuilder;
 
   /// Keeps the screen on, drives full screen, and changes the brightness
   /// and volume for the gestures. The default uses the platform; replace it
@@ -349,23 +386,25 @@ class _KitoPlayerState extends State<KitoPlayer> {
       transitionDuration: theme.fadeDuration,
       reverseTransitionDuration: theme.fadeDuration,
       // Reads this player's parameters each time the page builds.
-      pageBuilder: (context, animation, secondaryAnimation) =>
-          KitoFullscreenPage(
-            controller: controller,
-            theme: theme,
-            strings: strings,
-            systemControls: widget.systemControls,
-            loadingBuilder: widget.loadingBuilder,
-            errorBuilder: widget.errorBuilder,
-            controlsBuilder: widget.controlsBuilder,
-            endScreenBuilder: widget.endScreenBuilder,
-            topBarActions: widget.topBarActions,
-            bottomBarActions: widget.bottomBarActions,
-            sideActions: widget.sideActions,
-            sideInfo: widget.sideInfo,
-            onNext: widget.onNext,
-            thumbnailBuilder: widget.thumbnailBuilder,
-          ),
+      pageBuilder: (context, animation, secondaryAnimation) {
+        final page = KitoFullscreenPage(
+          controller: controller,
+          theme: theme,
+          strings: strings,
+          systemControls: widget.systemControls,
+          loadingBuilder: widget.loadingBuilder,
+          errorBuilder: widget.errorBuilder,
+          controlsBuilder: widget.controlsBuilder,
+          endScreenBuilder: widget.endScreenBuilder,
+          topBarActions: widget.topBarActions,
+          bottomBarActions: widget.bottomBarActions,
+          sideActions: widget.sideActions,
+          sideInfo: widget.sideInfo,
+          onNext: widget.onNext,
+          thumbnailBuilder: widget.thumbnailBuilder,
+        );
+        return widget.fullscreenBuilder?.call(context, page) ?? page;
+      },
       transitionsBuilder: (context, animation, secondaryAnimation, child) =>
           FadeTransition(opacity: animation, child: child),
     );

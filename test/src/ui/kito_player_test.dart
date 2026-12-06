@@ -33,6 +33,7 @@ void main() {
     VoidCallback? onNext,
     List<Widget> sideActions = const <Widget>[],
     Widget? sideInfo,
+    KitoFullscreenBuilder? fullscreenBuilder,
   }) => KitoPlayer(
     source: source,
     config: config,
@@ -45,6 +46,7 @@ void main() {
     onNext: onNext,
     sideActions: sideActions,
     sideInfo: sideInfo,
+    fullscreenBuilder: fullscreenBuilder,
     systemControls: system,
   );
 
@@ -554,6 +556,105 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(system.calls, contains('enterFullscreen(portrait)'));
+    });
+
+    group('fullscreenBuilder', () {
+      const wrapper = Key('wrapper');
+
+      testWidgets('enveloppe la page plein écran, et elle seule', (
+        tester,
+      ) async {
+        await tester.pumpApp(
+          player(
+            fullscreenBuilder: (context, page) =>
+                KeyedSubtree(key: wrapper, child: page),
+          ),
+        );
+        await tester.pump();
+        expect(find.byKey(wrapper), findsNothing);
+
+        await tester.tap(find.byTooltip('Full screen'));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.descendant(
+            of: find.byKey(wrapper),
+            matching: find.byType(KitoFullscreenPage),
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('dans le Scaffold de l’enveloppe, les snack bars de l’app '
+          's’affichent par-dessus le plein écran', (tester) async {
+        late BuildContext appContext;
+        await tester.pumpApp(
+          Builder(
+            builder: (context) {
+              appContext = context;
+              return player(
+                fullscreenBuilder: (context, page) =>
+                    Scaffold(key: wrapper, body: page),
+              );
+            },
+          ),
+        );
+        await tester.pump();
+        await tester.tap(find.byTooltip('Full screen'));
+        await tester.pumpAndSettle();
+
+        ScaffoldMessenger.of(
+          appContext,
+        ).showSnackBar(const SnackBar(content: Text('Saved to the gallery')));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.descendant(
+            of: find.byKey(wrapper),
+            matching: find.text('Saved to the gallery'),
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('reconstruire le lecteur avec une autre enveloppe met à '
+          'jour la page ouverte', (tester) async {
+        var key = const Key('first');
+        await tester.pumpApp(
+          StatefulBuilder(
+            builder: (context, setState) => Column(
+              children: [
+                TextButton(
+                  onPressed: () => setState(() => key = const Key('second')),
+                  child: const Text('Changer'),
+                ),
+                Expanded(
+                  child: player(
+                    fullscreenBuilder: (context, page) =>
+                        KeyedSubtree(key: key, child: page),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.tap(find.byTooltip('Full screen'));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('first')), findsOneWidget);
+
+        // Le bouton est sous la page plein écran, hors champ : on le touche
+        // par le code.
+        tester
+            .widget<TextButton>(find.byType(TextButton, skipOffstage: false))
+            .onPressed!();
+        await tester.pump();
+        await tester.pump();
+
+        expect(find.byKey(const Key('first')), findsNothing);
+        expect(find.byKey(const Key('second')), findsOneWidget);
+        expect(engines.engines, hasLength(1));
+      });
     });
 
     group('vidéo verticale et actions latérales', () {

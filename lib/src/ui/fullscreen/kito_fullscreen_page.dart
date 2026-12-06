@@ -23,7 +23,8 @@ import 'package:material_ui/material_ui.dart';
 /// the app's snack bars, such as the one a side action shows, appear over
 /// full screen too. In an app still on `package:flutter/material.dart`, the
 /// framework's messenger knows nothing of this page: snack bars show on the
-/// page underneath, hidden until full screen closes.
+/// page underneath, hidden until full screen closes, unless
+/// `KitoPlayer.fullscreenBuilder` wraps this page in a framework `Scaffold`.
 class KitoFullscreenPage extends StatefulWidget {
   /// Creates the full-screen page of [controller].
   const new({
