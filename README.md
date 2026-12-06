@@ -12,13 +12,13 @@ KitoPlayer(source: VideoSource.network('https://example.com/video.m3u8'))
 
 One line gives you a complete player: animated controls that hide by themselves, double-tap to seek, long press for 2×, a progress bar with chapters and thumbnail previews, settings menus, full screen with rotation, subtitles, and texts in English or French.
 
-<!--
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ValereCode/kito_player/main/doc/images/double_tap.gif" width="250" alt="Double-tap on the right to skip 10 seconds">
-  <img src="https://raw.githubusercontent.com/ValereCode/kito_player/main/doc/images/long_press.gif" width="250" alt="Long press to play at 2x">
-  <img src="https://raw.githubusercontent.com/ValereCode/kito_player/main/doc/images/seek_preview.gif" width="250" alt="Drag to seek with a thumbnail preview">
+  <img src="https://raw.githubusercontent.com/ValereCode/kito_player/main/doc/images/double_tap.gif" width="250" alt="Double-tap on the right side: the seek adds up, +10 s then +20 s">
+  <img src="https://raw.githubusercontent.com/ValereCode/kito_player/main/doc/images/long_press.gif" width="250" alt="Long press: playback at 2x while the finger stays down">
+  <img src="https://raw.githubusercontent.com/ValereCode/kito_player/main/doc/images/seek_preview.gif" width="250" alt="Drag on the video to seek, with a thumbnail, the target time and the offset">
 </p>
--->
+
+<p align="center"><sub>Recorded on a Pixel 6 with the example app. Video: <i>Big Buck Bunny</i>, © Blender Foundation, CC BY 3.0.</sub></p>
 
 ## Features
 

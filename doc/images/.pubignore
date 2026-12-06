@@ -1,0 +1,3 @@
+# The README loads these GIFs from GitHub: they stay out of the package
+# archive that every `pub get` downloads.
+*.gif
