@@ -446,9 +446,17 @@ class _SideLayer extends StatelessWidget {
                           Expanded(
                             child: info == null
                                 ? const SizedBox.shrink()
-                                : DefaultTextStyle.merge(
-                                    style: theme.sideInfoTextStyle,
-                                    child: info,
+                                // At its own height, beside the actions,
+                                // even a Column that would fill the space;
+                                // cut at the top if too tall.
+                                : UnconstrainedBox(
+                                    constrainedAxis: Axis.horizontal,
+                                    alignment: AlignmentDirectional.bottomStart,
+                                    clipBehavior: Clip.hardEdge,
+                                    child: DefaultTextStyle.merge(
+                                      style: theme.sideInfoTextStyle,
+                                      child: info,
+                                    ),
                                   ),
                           ),
                           if (actions.isNotEmpty)

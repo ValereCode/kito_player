@@ -487,6 +487,43 @@ void main() {
       expect(find.byType(KitoSideAction), findsNothing);
     });
 
+    testWidgets('un texte en Column reste en bas, à côté des actions ; trop '
+        'haut, il est coupé sans erreur', (tester) async {
+      // Une Column par défaut prend toute la hauteur qu'on lui donne.
+      await pumpControls(
+        tester,
+        size: tall,
+        sideActions: actions(),
+        sideInfo: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [Text(author), Text('Légende')],
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      final caption = tester.getRect(find.text('Légende'));
+      final lastAction = tester.getRect(find.byType(KitoSideAction).last);
+      expect(caption.bottom, closeTo(lastAction.bottom, 1));
+      expect(
+        tester.getRect(find.text(author)).top,
+        greaterThan(controlsRect(tester).center.dy),
+      );
+
+      await pumpControls(
+        tester,
+        size: tall,
+        sideActions: actions(),
+        sideInfo: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [for (var i = 0; i < 40; i++) Text('Ligne $i')],
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getRect(find.text('Ligne 39')).bottom,
+        lessThan(tester.getRect(find.byType(KitoTimeLabel)).top),
+      );
+    });
+
     testWidgets('restent là et répondent quand les commandes s’effacent ; '
         'les toucher ne ramène pas les commandes', (tester) async {
       var shares = 0;

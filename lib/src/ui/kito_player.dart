@@ -174,6 +174,10 @@ class KitoPlayer extends StatefulWidget {
   /// Shown at the bottom left of the video when the player is taller than
   /// wide, beside [sideActions]: an author, a caption, a date. Its texts take
   /// `KitoPlayerTheme.sideInfoTextStyle` unless styled otherwise.
+  ///
+  /// It keeps its own height, even as a `Column`, and is cut at the top when
+  /// taller than the room above the bottom bar: give long captions a
+  /// `maxLines`.
   final Widget? sideInfo;
 
   /// Starts the next video. When set, the end of the video shows an
