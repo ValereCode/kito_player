@@ -21,9 +21,11 @@ void main() {
     sheetBorder: BorderSide(color: Color(0xFF777777), width: 2),
     subtitleBackgroundColor: Color(0x80000000),
     thumbnailBorderColor: Color(0xFFEEEEEE),
+    sideActionBackground: Color(0x88888888),
     iconSize: 20,
     centerIconSize: 64,
     seekIconSize: 40,
+    sideActionIconSize: 36,
     trackHeight: 4,
     trackHeightActive: 8,
     thumbRadius: 5,
@@ -52,6 +54,8 @@ void main() {
     sheetValueTextStyle: TextStyle(fontSize: 13),
     sheetHeadlineTextStyle: TextStyle(fontSize: 30),
     subtitleTextStyle: TextStyle(fontSize: 20),
+    sideActionTextStyle: TextStyle(fontSize: 14),
+    sideInfoTextStyle: TextStyle(fontSize: 18),
     fadeDuration: Duration(milliseconds: 300),
     autoHideDelay: Duration(seconds: 5),
     toastDuration: Duration(seconds: 2),
@@ -98,6 +102,14 @@ void main() {
     expect(theme.sheetBorder, BorderSide.none);
     expect(theme.showSeekButtons, isFalse);
     expect(theme.icons, const KitoIcons());
+    // Actions latérales : le rond du bouton central, et des textes ombrés
+    // pour rester lisibles sur une image claire.
+    expect(theme.sideActionBackground, theme.centerButtonColor);
+    expect(theme.sideActionIconSize, 28);
+    expect(theme.sideActionTextStyle.color, const Color(0xFFFFFFFF));
+    expect(theme.sideActionTextStyle.shadows, isNotEmpty);
+    expect(theme.sideInfoTextStyle.color, const Color(0xFFFFFFFF));
+    expect(theme.sideInfoTextStyle.shadows, isNotEmpty);
   });
 
   group('presets', () {
@@ -119,6 +131,7 @@ void main() {
       expect(theme.thumbRadius, 0);
       expect(theme.thumbRadiusActive, greaterThan(0));
       expect(theme.centerIconSize, lessThan(youtube.centerIconSize));
+      expect(theme.sideActionIconSize, lessThan(youtube.sideActionIconSize));
       expect(theme.accent, const Color(0xFFFFFFFF));
       expect(
         const KitoPlayerTheme.minimal(accent: Color(0xFFFF0000)).accent,
@@ -136,6 +149,8 @@ void main() {
       expect(theme.accent, const Color(0xFF00E5FF));
       expect(theme.thumbnailBorderColor, theme.accent);
       expect(theme.showSeekButtons, isFalse);
+      // Boutons latéraux translucides, comme le bouton central.
+      expect(theme.sideActionBackground, theme.centerButtonColor);
 
       const pink = KitoPlayerTheme.cinematic(accent: Color(0xFFFF2BD6));
       expect(pink.accent, const Color(0xFFFF2BD6));
@@ -168,9 +183,11 @@ void main() {
       sheetBorder: custom.sheetBorder,
       subtitleBackgroundColor: custom.subtitleBackgroundColor,
       thumbnailBorderColor: custom.thumbnailBorderColor,
+      sideActionBackground: custom.sideActionBackground,
       iconSize: custom.iconSize,
       centerIconSize: custom.centerIconSize,
       seekIconSize: custom.seekIconSize,
+      sideActionIconSize: custom.sideActionIconSize,
       trackHeight: custom.trackHeight,
       trackHeightActive: custom.trackHeightActive,
       thumbRadius: custom.thumbRadius,
@@ -199,6 +216,8 @@ void main() {
       sheetValueTextStyle: custom.sheetValueTextStyle,
       sheetHeadlineTextStyle: custom.sheetHeadlineTextStyle,
       subtitleTextStyle: custom.subtitleTextStyle,
+      sideActionTextStyle: custom.sideActionTextStyle,
+      sideInfoTextStyle: custom.sideInfoTextStyle,
       fadeDuration: custom.fadeDuration,
       autoHideDelay: custom.autoHideDelay,
       toastDuration: custom.toastDuration,
@@ -231,9 +250,11 @@ void main() {
       custom.copyWith(sheetBorder: BorderSide.none),
       custom.copyWith(subtitleBackgroundColor: color),
       custom.copyWith(thumbnailBorderColor: color),
+      custom.copyWith(sideActionBackground: color),
       custom.copyWith(iconSize: 1),
       custom.copyWith(centerIconSize: 1),
       custom.copyWith(seekIconSize: 1),
+      custom.copyWith(sideActionIconSize: 1),
       custom.copyWith(trackHeight: 1),
       custom.copyWith(trackHeightActive: 1),
       custom.copyWith(thumbRadius: 1),
@@ -262,6 +283,8 @@ void main() {
       custom.copyWith(sheetValueTextStyle: const TextStyle(fontSize: 1)),
       custom.copyWith(sheetHeadlineTextStyle: const TextStyle(fontSize: 1)),
       custom.copyWith(subtitleTextStyle: const TextStyle(fontSize: 1)),
+      custom.copyWith(sideActionTextStyle: const TextStyle(fontSize: 1)),
+      custom.copyWith(sideInfoTextStyle: const TextStyle(fontSize: 1)),
       custom.copyWith(fadeDuration: Duration.zero),
       custom.copyWith(autoHideDelay: Duration.zero),
       custom.copyWith(toastDuration: Duration.zero),
@@ -292,6 +315,13 @@ void main() {
     expect(middle.thumbnailWidth, 180);
     expect(middle.subtitleTextStyle.fontSize, 18);
     expect(middle.subtitlePadding, isNot(base.subtitlePadding));
+    expect(middle.sideActionIconSize, 32);
+    expect(middle.sideActionTextStyle.fontSize, 13);
+    expect(middle.sideInfoTextStyle.fontSize, 16);
+    expect(
+      middle.sideActionBackground,
+      Color.lerp(base.sideActionBackground, custom.sideActionBackground, 0.5),
+    );
     expect(base.lerp(custom, 0.4).fadeDuration, base.fadeDuration);
     expect(base.lerp(custom, 0.4).toastDuration, base.toastDuration);
     expect(middle.fadeDuration, custom.fadeDuration);

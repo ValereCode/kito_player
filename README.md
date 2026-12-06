@@ -30,6 +30,7 @@ One line gives you a complete player: animated controls that hide by themselves,
 | Progress bar | Buffered range, a track that thickens under the finger, chapters as segments, a 16:9 thumbnail bubble with time and chapter |
 | Menus | YouTube-style settings sheet: quality « Auto (720p) », speed with presets and a fine slider from 0.25× to 2× in steps of 0.05, subtitles; a chapters list |
 | Full screen | Landscape or portrait from the video's ratio, immersive mode, system bars and orientation restored on exit |
+| Vertical videos | Shorts-style actions — repost, share, download… — stacked on the right, and a caption at the bottom left, in portrait full screen or any player taller than wide; they stay while the controls fade |
 | Subtitles | SRT and WebVTT, parsed in Dart, from the network, an asset, a file or memory, fully styled by the theme |
 | End of video | Replay button, or an « Up next » card with a 5 s circular countdown you can cancel |
 | Resume | Playback resumes where it was left, through your own storage (`KitoPositionStore`) |
@@ -173,6 +174,36 @@ controller.events.listen((event) {
 
 Errors are typed — `KitoNetworkException`, `KitoSourceNotFoundException`, `KitoUnsupportedFormatException`, `KitoPlaybackException` — and the error screen's « Retry » button resumes at the last position.
 
+### Vertical videos and side actions
+
+A video taller than wide opens full screen in portrait. Give it actions on the right and a caption at the bottom left, as in YouTube Shorts — for a status saver or a short-video app:
+
+```dart
+KitoPlayer(
+  source: VideoSource.file(status.path),
+  sideActions: [
+    KitoSideAction(
+      icon: const Icon(Icons.repeat_rounded),
+      label: 'Repost',
+      onPressed: repost,
+    ),
+    KitoSideAction(
+      icon: const Icon(Icons.share_rounded),
+      label: 'Share',
+      onPressed: share,
+    ),
+    KitoSideAction(
+      icon: Icon(saved ? Icons.download_done_rounded : Icons.download_rounded),
+      label: saved ? 'Saved' : 'Download',
+      onPressed: saved ? null : download,
+    ),
+  ],
+  sideInfo: const Text('@kito · 2 h ago\nSunset over the lagoon'),
+);
+```
+
+They show in portrait full screen and in any player taller than wide, such as a viewer that fills the page, but not in a 16:9 player. They stay while the other controls fade, step aside while the progress bar is dragged, and follow your rebuilds, full screen included: a `setState` that turns « Download » into « Saved » updates the full-screen page too, and your snack bars show over it. Style them with `sideActionBackground`, `sideActionIconSize`, `sideActionTextStyle` and `sideInfoTextStyle`. With `controlsBuilder`, pass them to `KitoControls`.
+
 ## Theming
 
 Three presets, each tunable with `copyWith`:
@@ -304,7 +335,7 @@ Choose **chewie** for a proven, community-maintained wrapper around `video_playe
 
 ## Example app
 
-[`example/`](https://github.com/ValereCode/kito_player/tree/main/example) has one screen per feature: sources, controls, gestures, progress bar, menus, full screen, subtitles, resume and up next, themes and languages.
+[`example/`](https://github.com/ValereCode/kito_player/tree/main/example) has one screen per feature: sources, controls, gestures, progress bar, menus, full screen, vertical videos, subtitles, resume and up next, themes and languages.
 
 ```sh
 cd example
@@ -313,7 +344,7 @@ flutter run
 
 ## Not in 0.1
 
-Picture-in-picture and background playback (planned for 1.1), disk cache and offline downloads, Chromecast and AirPlay, DRM, ads, and a vertical feed (a separate package, later). Web and desktop compile but are not tested.
+Picture-in-picture and background playback (planned for 1.1), disk cache and offline downloads, Chromecast and AirPlay, DRM, ads, and a vertical feed that swipes from one video to the next (a separate package, later). Web and desktop compile but are not tested.
 
 ## License
 

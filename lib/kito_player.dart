@@ -37,6 +37,7 @@ export 'package:kito_player/src/ui/menus/kito_subtitle_button.dart';
 export 'package:kito_player/src/ui/overlay/kito_controls.dart';
 export 'package:kito_player/src/ui/overlay/kito_play_button.dart';
 export 'package:kito_player/src/ui/overlay/kito_seek_button.dart';
+export 'package:kito_player/src/ui/overlay/kito_side_action.dart';
 export 'package:kito_player/src/ui/overlay/kito_state_views.dart';
 export 'package:kito_player/src/ui/overlay/kito_time_label.dart';
 export 'package:kito_player/src/ui/overlay/kito_up_next.dart';

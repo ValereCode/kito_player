@@ -17,6 +17,9 @@ import 'package:material_ui/material_ui.dart';
 /// A swipe down moves the video with the finger: past
 /// `KitoPlayerConfig.swipeFullscreenThreshold`, it slides out and full
 /// screen closes; otherwise it goes back in place.
+///
+/// The page is a [Scaffold]: the snack bars of the app, such as the one a
+/// side action shows, appear over full screen too.
 class KitoFullscreenPage extends StatefulWidget {
   /// Creates the full-screen page of [controller].
   const new({
@@ -30,6 +33,8 @@ class KitoFullscreenPage extends StatefulWidget {
     this.endScreenBuilder,
     this.topBarActions = const <Widget>[],
     this.bottomBarActions = const <Widget>[],
+    this.sideActions = const <Widget>[],
+    this.sideInfo,
     this.onNext,
     this.thumbnailBuilder,
     super.key,
@@ -70,6 +75,12 @@ class KitoFullscreenPage extends StatefulWidget {
 
   /// See `KitoPlayer.bottomBarActions`.
   final List<Widget> bottomBarActions;
+
+  /// See `KitoPlayer.sideActions`.
+  final List<Widget> sideActions;
+
+  /// See `KitoPlayer.sideInfo`.
+  final Widget? sideInfo;
 
   @override
   State<KitoFullscreenPage> createState() => _KitoFullscreenPageState();
@@ -123,26 +134,33 @@ class _KitoFullscreenPageState extends State<KitoFullscreenPage>
       theme: theme,
       strings: widget.strings,
       systemControls: widget.systemControls,
-      child: KitoFullscreenDragScope(
-        drag: this,
-        child: ColoredBox(
-          color: theme.backgroundColor,
-          child: AnimatedBuilder(
-            animation: _offset,
-            builder: (context, child) => Transform.translate(
-              offset: Offset(0, _offset.value),
-              child: child,
-            ),
-            child: KitoPlayerBody(
-              controller: widget.controller,
-              loadingBuilder: widget.loadingBuilder,
-              errorBuilder: widget.errorBuilder,
-              controlsBuilder: widget.controlsBuilder,
-              endScreenBuilder: widget.endScreenBuilder,
-              topBarActions: widget.topBarActions,
-              bottomBarActions: widget.bottomBarActions,
-              onNext: widget.onNext,
-              thumbnailBuilder: widget.thumbnailBuilder,
+      // A Scaffold of its own, on which the app's snack bars show: the page
+      // hides those of the app's pages.
+      child: Scaffold(
+        backgroundColor: theme.backgroundColor,
+        body: KitoFullscreenDragScope(
+          drag: this,
+          child: ColoredBox(
+            color: theme.backgroundColor,
+            child: AnimatedBuilder(
+              animation: _offset,
+              builder: (context, child) => Transform.translate(
+                offset: Offset(0, _offset.value),
+                child: child,
+              ),
+              child: KitoPlayerBody(
+                controller: widget.controller,
+                loadingBuilder: widget.loadingBuilder,
+                errorBuilder: widget.errorBuilder,
+                controlsBuilder: widget.controlsBuilder,
+                endScreenBuilder: widget.endScreenBuilder,
+                topBarActions: widget.topBarActions,
+                bottomBarActions: widget.bottomBarActions,
+                sideActions: widget.sideActions,
+                sideInfo: widget.sideInfo,
+                onNext: widget.onNext,
+                thumbnailBuilder: widget.thumbnailBuilder,
+              ),
             ),
           ),
         ),

@@ -9,6 +9,7 @@ import 'package:kito_player/src/core/video_source.dart';
 import 'package:kito_player/src/engine/player_engine.dart';
 import 'package:kito_player/src/l10n/kito_player_strings.dart';
 import 'package:kito_player/src/theme/kito_player_theme.dart';
+import 'package:kito_player/src/ui/fullscreen/kito_fullscreen_orientation.dart';
 import 'package:kito_player/src/ui/fullscreen/kito_fullscreen_page.dart';
 import 'package:kito_player/src/ui/kito_player_body.dart';
 import 'package:kito_player/src/ui/kito_player_scope.dart';
@@ -78,6 +79,8 @@ class KitoPlayer extends StatefulWidget {
     this.endScreenBuilder,
     this.topBarActions = const <Widget>[],
     this.bottomBarActions = const <Widget>[],
+    this.sideActions = const <Widget>[],
+    this.sideInfo,
     this.onNext,
     this.thumbnailBuilder,
     this.systemControls = KitoSystemControls.platform,
@@ -136,6 +139,43 @@ class KitoPlayer extends StatefulWidget {
   /// Buttons added to the bottom bar of the default controls.
   final List<Widget> bottomBarActions;
 
+  /// Buttons stacked on the right of the video, as in YouTube Shorts, when
+  /// the player is taller than wide: in full screen for a vertical video, or
+  /// a tall player in your page. Usually `KitoSideAction`s, for actions such
+  /// as repost, share or download:
+  ///
+  /// ```dart
+  /// KitoPlayer(
+  ///   source: VideoSource.file(status.path),
+  ///   sideActions: [
+  ///     KitoSideAction(
+  ///       icon: const Icon(Icons.repeat_rounded),
+  ///       label: 'Repost',
+  ///       onPressed: () => repost(status),
+  ///     ),
+  ///     KitoSideAction(
+  ///       icon: const Icon(Icons.download_rounded),
+  ///       label: 'Download',
+  ///       onPressed: () => download(status),
+  ///     ),
+  ///   ],
+  ///   sideInfo: Text(status.author),
+  /// );
+  /// ```
+  ///
+  /// They stay on screen while the video plays and the other controls fade
+  /// out, and make way for the preview while the progress bar is dragged.
+  /// Rebuild the player with new ones to show a state, such as a check once
+  /// the video is saved: the full-screen page follows. The default controls
+  /// show them; pass them to `KitoControls` if you wrap it with
+  /// [controlsBuilder].
+  final List<Widget> sideActions;
+
+  /// Shown at the bottom left of the video when the player is taller than
+  /// wide, beside [sideActions]: an author, a caption, a date. Its texts take
+  /// `KitoPlayerTheme.sideInfoTextStyle` unless styled otherwise.
+  final Widget? sideInfo;
+
   /// Starts the next video. When set, the end of the video shows an
   /// « Up next » countdown of `KitoPlayerConfig.nextCountdown` that calls
   /// it, unless the user cancels it.
@@ -172,7 +212,7 @@ class _KitoPlayerState extends State<KitoPlayer> {
   bool _playing = false;
   bool _fullscreen = false;
   bool _screenKeptOn = false;
-  Route<void>? _fullscreenRoute;
+  _FullscreenRoute? _fullscreenRoute;
 
   @override
   void initState() {
@@ -190,6 +230,11 @@ class _KitoPlayerState extends State<KitoPlayer> {
     if (controllerChanged || sourceChanged) {
       _detach();
       _attach();
+    } else if (_fullscreenRoute case final route?) {
+      // The full-screen page shows this player's actions and builders:
+      // rebuild it with the new ones. It is no child of this player, so
+      // after this frame.
+      WidgetsBinding.instance.addPostFrameCallback((_) => route.refresh());
     }
   }
 
@@ -277,14 +322,18 @@ class _KitoPlayerState extends State<KitoPlayer> {
     final controller = _controller;
     final theme = widget.theme ?? KitoPlayerTheme.of(context);
     final strings = widget.strings ?? KitoPlayerStrings.of(context);
-    final aspectRatio =
-        controller.value.aspectRatio ?? controller.config.aspectRatio;
     unawaited(
-      widget.systemControls.enterFullscreen(landscape: aspectRatio > 1),
+      widget.systemControls.enterFullscreen(
+        landscape: kitoFullscreenIsLandscape(
+          controller.value,
+          controller.config,
+        ),
+      ),
     );
-    final route = PageRouteBuilder<void>(
+    final route = _FullscreenRoute(
       transitionDuration: theme.fadeDuration,
       reverseTransitionDuration: theme.fadeDuration,
+      // Reads this player's parameters each time the page builds.
       pageBuilder: (context, animation, secondaryAnimation) =>
           KitoFullscreenPage(
             controller: controller,
@@ -297,6 +346,8 @@ class _KitoPlayerState extends State<KitoPlayer> {
             endScreenBuilder: widget.endScreenBuilder,
             topBarActions: widget.topBarActions,
             bottomBarActions: widget.bottomBarActions,
+            sideActions: widget.sideActions,
+            sideInfo: widget.sideInfo,
             onNext: widget.onNext,
             thumbnailBuilder: widget.thumbnailBuilder,
           ),
@@ -356,10 +407,28 @@ class _KitoPlayerState extends State<KitoPlayer> {
           endScreenBuilder: widget.endScreenBuilder,
           topBarActions: widget.topBarActions,
           bottomBarActions: widget.bottomBarActions,
+          sideActions: widget.sideActions,
+          sideInfo: widget.sideInfo,
           onNext: widget.onNext,
           thumbnailBuilder: widget.thumbnailBuilder,
         ),
       ),
     );
+  }
+}
+
+/// Route of the full-screen page, which [refresh] rebuilds with the current
+/// parameters of the player that opened it.
+class _FullscreenRoute extends PageRouteBuilder<void> {
+  new({
+    required super.pageBuilder,
+    required super.transitionsBuilder,
+    required super.transitionDuration,
+    required super.reverseTransitionDuration,
+  });
+
+  /// Builds the page again, unless it has closed meanwhile.
+  void refresh() {
+    if (isActive) changedExternalState();
   }
 }

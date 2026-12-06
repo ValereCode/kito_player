@@ -138,6 +138,66 @@ void main() {
     await tester.pump();
   }
 
+  /// Une vidéo verticale en pause à 0:12, dans un lecteur haut de 360 × 640
+  /// comme le plein écran portrait, avec ses actions latérales et son texte.
+  Future<void> pumpVertical(WidgetTester tester, KitoPlayerTheme theme) async {
+    tester.view
+      ..physicalSize = const Size(360, 640)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final engine = _SceneEngine()..size = const Size(1080, 1920);
+    final controller = KitoPlayerController(
+      source: _source,
+      engineFactory: () => engine,
+    );
+    addTearDown(controller.dispose);
+    await controller.initialize();
+    engine.emitPosition(
+      const Duration(seconds: 12),
+      buffered: const Duration(seconds: 40),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamily: 'Roboto'),
+        home: Scaffold(
+          backgroundColor: const Color(0xFF000000),
+          body: KitoPlayer(
+            controller: controller,
+            theme: theme,
+            systemControls: FakeSystemControls(),
+            sideActions: [
+              KitoSideAction(
+                icon: const Icon(Icons.repeat_rounded),
+                label: 'Repost',
+                onPressed: () {},
+              ),
+              KitoSideAction(
+                icon: const Icon(Icons.share_rounded),
+                label: 'Share',
+                onPressed: () {},
+              ),
+              KitoSideAction(
+                icon: const Icon(Icons.download_rounded),
+                label: 'Download',
+                onPressed: () {},
+              ),
+            ],
+            sideInfo: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('@kito', style: TextStyle(fontWeight: FontWeight.w600)),
+                Text('Big Buck Bunny, filmed upright'),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+  }
+
   for (final MapEntry(key: name, value: theme) in _presets.entries) {
     testWidgets('$name : commandes en pause', (tester) async {
       await pumpPlayer(tester, theme);
@@ -158,6 +218,17 @@ void main() {
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile('sheet_${name}_speed.png'),
+      );
+    });
+
+    testWidgets('$name : vidéo verticale avec actions latérales', (
+      tester,
+    ) async {
+      await pumpVertical(tester, theme);
+
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('side_${name}_vertical.png'),
       );
     });
   }

@@ -7,6 +7,7 @@ import 'package:kito_player_example/progress_page.dart';
 import 'package:kito_player_example/sources_page.dart';
 import 'package:kito_player_example/subtitles_page.dart';
 import 'package:kito_player_example/theme_page.dart';
+import 'package:kito_player_example/vertical_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const KitoPlayerExampleApp());
@@ -94,6 +95,8 @@ Widget _progressPage(BuildContext context) => const ProgressPage();
 
 Widget _fullscreenPage(BuildContext context) => const FullscreenPage();
 
+Widget _verticalPage(BuildContext context) => const VerticalPage();
+
 Widget _menusPage(BuildContext context) => const MenusPage();
 
 Widget _subtitlesPage(BuildContext context) => const SubtitlesPage();
@@ -139,6 +142,12 @@ const _demos = <_Demo>[
     title: 'Plein écran',
     detail: 'Rotation, sortie par glissement vers le bas',
     page: _fullscreenPage,
+  ),
+  _Demo(
+    icon: Icons.smartphone,
+    title: 'Vidéos verticales',
+    detail: 'Plein écran portrait, actions et texte façon Shorts',
+    page: _verticalPage,
   ),
   _Demo(
     icon: Icons.closed_caption_outlined,

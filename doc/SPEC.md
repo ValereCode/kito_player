@@ -16,6 +16,7 @@ La v1 est un lecteur vidéo Flutter publié sur pub.dev dont les contrôles, les
 - Barre de progression avec buffer, chapitres et vignettes d'aperçu (sprite ou callback)
 - Menus en bottom sheet : qualité, vitesse, sous-titres
 - Plein écran avec rotation, sortie par glissement vers le bas
+- Vidéos verticales : plein écran portrait, actions latérales et texte façon Shorts (ajout du 06/12/2026, pour les apps de statuts)
 - Sous-titres SRT/WebVTT stylables
 - Reprise de position, écran « vidéo suivante » avec compte à rebours
 - Thème complet + traductions FR/EN intégrées
@@ -112,7 +113,7 @@ KitoPlayer(
 
 **Événements** : `Stream<KitoPlayerEvent>` pour l'analytique (lecture lancée, seek, changement de qualité, fin, erreur, temps de buffering). Le package n'envoie rien lui-même.
 
-**Points d'extension** : `controlsBuilder` remplace tout l'overlay ; `topBarActions` et `bottomBarActions` ajoutent des boutons ; `errorBuilder`, `loadingBuilder`, `endScreenBuilder` remplacent ces états ; `positionStore` (interface) permet la reprise de position avec le stockage de l'app.
+**Points d'extension** : `controlsBuilder` remplace tout l'overlay ; `topBarActions` et `bottomBarActions` ajoutent des boutons ; `errorBuilder`, `loadingBuilder`, `endScreenBuilder` remplacent ces états ; `sideActions` (des `KitoSideAction`) et `sideInfo` ajoutent des actions à droite et un texte en bas à gauche d'une vidéo verticale ; `positionStore` (interface) permet la reprise de position avec le stockage de l'app.
 
 ## Fonctionnalités UI style YouTube
 
@@ -136,6 +137,7 @@ La différence avec chewie ou better\_player se joue sur les détails : timings,
 | Menus | Vitesse | Valeurs prédéfinies + curseur fin 0,25–2,0 au pas de 0,05 |
 | Plein écran | Entrée/sortie | Rotation paysage auto selon le ratio, barres système masquées (immersive) ; sortie par glissement vers le bas ; entrée par glissement vers le haut |
 | Plein écran | Zoom | Pincer pour passer de « ajuster » à « remplir », toast « Zoom pour remplir » |
+| Plein écran | Vidéo verticale | Reste en portrait ; `sideActions` empilées à droite (icône au-dessus du libellé), `sideInfo` en bas à gauche ; visibles même quand l'overlay s'efface, effacées pendant le glisser sur la barre ; aussi dans tout lecteur plus haut que large |
 | États | Chargement | Spinner fin centré ; pendant le buffering, l'icône lecture est remplacée par le spinner |
 | États | Erreur | Message clair localisé + bouton « Réessayer » qui reprend à la dernière position |
 | États | Fin | Bouton « Revoir » ; si `onNext` est fourni, carte « Suivant » avec compte à rebours circulaire de 5 s annulable |

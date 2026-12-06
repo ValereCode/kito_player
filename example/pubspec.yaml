@@ -64,6 +64,7 @@ flutter:
   # sous-titres et sprite de vignettes des démos du J4.
   assets:
     - assets/butterfly.mp4
+    - assets/bunny_vertical.mp4
     - assets/subtitles/
     - assets/thumbnails/
 

@@ -1,5 +1,12 @@
 ## Non publié
 
+- Vidéos verticales façon Shorts, pour les apps de statuts et de vidéos courtes :
+  - `KitoPlayer.sideActions` empile des `KitoSideAction` (icône au-dessus d'un libellé, rond sombre, grisée sans `onPressed`) à droite de la vidéo, et `KitoPlayer.sideInfo` affiche un texte en bas à gauche : auteur, légende. `KitoControls` reçoit les mêmes paramètres, pour `controlsBuilder`.
+  - Ils apparaissent en plein écran portrait et dans tout lecteur plus haut que large, assez haut pour les commandes. Ils restent visibles quand les commandes s'effacent, s'effacent pendant qu'on glisse sur la barre, et rapetissent s'ils manquent de place. Les sous-titres passent au-dessus d'eux.
+  - En plein écran, ils suivent le format de la vidéo, pas celui d'un écran qui tourne encore.
+  - Jetons de `KitoPlayerTheme` : `sideActionBackground`, `sideActionIconSize`, `sideActionTextStyle` et `sideInfoTextStyle`. `minimal()` réduit les icônes, `cinematic()` rend les ronds translucides.
+  - La page plein écran suit les reconstructions du lecteur : de nouvelles actions, ou un libellé « Télécharger » devenu « Enregistré », y apparaissent sans la rouvrir. C'est aussi un `Scaffold` : les snack bars de l'app s'affichent par-dessus.
+  - Exemple : démo « Vidéos verticales », avec un extrait 9:16 de *Big Buck Bunny* en asset, en plein écran et dans une visionneuse pleine page.
 - Les commandes n'affichent plus les boutons ±10 s autour du bouton lecture, comme l'app YouTube : `KitoPlayerTheme.showSeekButtons` vaut désormais `false`, dans les trois presets. Le double-tap sur les côtés recule ou avance toujours de `seekStep`, et `showSeekButtons: true` remet les boutons (`KitoSeekButton`).
 - Performance et corrections avant la 0.1.0 :
   - Android : `video_player` peut signaler une attente de données pendant que la vidéo joue. Le lecteur n'y croit plus que si rien n'est chargé au-delà de la position, si le lecteur natif s'arrête alors que la lecture est demandée, ou si la position reste immobile 0,5 s. L'indicateur de chargement ne tourne plus par-dessus une vidéo qui joue, et un vrai rechargement n'est plus pris pour une pause.

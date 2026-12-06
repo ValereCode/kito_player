@@ -15,6 +15,8 @@ Application de démonstration de [kito_player](../README.md). Chaque fonctionnal
 | Fichier local | `VideoSource.file(chemin)`, avec l'asset copié dans le stockage de l'app |
 | Erreur réseau | Une adresse injoignable : message localisé et bouton « Réessayer » |
 
+**Vidéos verticales** : un extrait 9:16 de *Big Buck Bunny*, avec les actions d'une app de statuts (Republier, Partager, Télécharger) et un texte d'auteur, façon Shorts. Le lecteur 16:9 de la page ne les montre pas ; le bouton « Plein écran » ouvre la vidéo en portrait avec elles, et « Visionneuse » l'ouvre dans un lecteur pleine page, sans plein écran. Chaque action répond par une snack bar, et « Télécharger » devient « Enregistré ».
+
 ## Prérequis
 
 - Flutter 3.47.2 ou plus récent, canal stable.
@@ -44,3 +46,4 @@ flutter build apk --debug
 - `assets/butterfly.mp4` et le MP4 en réseau : vidéo de l'exemple du package [video_player](https://pub.dev/packages/video_player), © The Flutter Authors, licence BSD-3-Clause.
 - Flux HLS : *Big Buck Bunny*, © Blender Foundation, licence CC BY 3.0, servi par les flux de test publics de Mux.
 - `assets/thumbnails/bbb_sprite.jpg` : vignettes extraites de *Big Buck Bunny*, une toutes les 10 s, même licence.
+- `assets/bunny_vertical.mp4` : extrait de 12 s de *Big Buck Bunny*, recadré en 9:16, même licence.

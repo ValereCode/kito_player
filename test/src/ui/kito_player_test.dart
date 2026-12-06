@@ -31,6 +31,8 @@ void main() {
     KitoPlayerTheme? theme,
     KitoPlayerStrings? strings,
     VoidCallback? onNext,
+    List<Widget> sideActions = const <Widget>[],
+    Widget? sideInfo,
   }) => KitoPlayer(
     source: source,
     config: config,
@@ -41,6 +43,8 @@ void main() {
     theme: theme,
     strings: strings,
     onNext: onNext,
+    sideActions: sideActions,
+    sideInfo: sideInfo,
     systemControls: system,
   );
 
@@ -407,6 +411,102 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(system.calls, contains('enterFullscreen(portrait)'));
+    });
+
+    group('vidéo verticale et actions latérales', () {
+      setUp(
+        () => engines = FakeEngineFactory(
+          configure: (e) => e.size = const Size(1080, 1920),
+        ),
+      );
+
+      Finder inFullscreen(Finder finder) => find.descendant(
+        of: find.byType(KitoFullscreenPage),
+        matching: finder,
+      );
+
+      testWidgets('elles s’affichent en plein écran, pas dans le lecteur 16:9 '
+          'de la page', (tester) async {
+        await tester.pumpApp(
+          player(
+            sideActions: [
+              KitoSideAction(
+                icon: const Icon(Icons.share),
+                label: 'Share',
+                onPressed: () {},
+              ),
+            ],
+            sideInfo: const Text('@kito'),
+          ),
+        );
+        await tester.pump();
+        expect(find.byType(KitoSideAction), findsNothing);
+        expect(find.text('@kito'), findsNothing);
+
+        await tester.tap(find.byTooltip('Full screen'));
+        await tester.pumpAndSettle();
+
+        expect(inFullscreen(find.byTooltip('Share')), findsOneWidget);
+        expect(inFullscreen(find.text('@kito')), findsOneWidget);
+      });
+
+      testWidgets('reconstruire le lecteur met à jour la page plein écran', (
+        tester,
+      ) async {
+        var saved = false;
+        await tester.pumpApp(
+          StatefulBuilder(
+            builder: (context, setState) => player(
+              sideActions: [
+                KitoSideAction(
+                  icon: Icon(saved ? Icons.check : Icons.download),
+                  label: saved ? 'Saved' : 'Download',
+                  onPressed: () => setState(() => saved = true),
+                ),
+              ],
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.tap(find.byTooltip('Full screen'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byTooltip('Download'));
+        // Le lecteur se reconstruit, puis la page, à la frame suivante.
+        await tester.pump();
+        await tester.pump();
+
+        expect(inFullscreen(find.byTooltip('Saved')), findsOneWidget);
+        expect(inFullscreen(find.byIcon(Icons.check)), findsOneWidget);
+        expect(engines.engines, hasLength(1));
+      });
+
+      testWidgets('les snack bars de l’app s’affichent par-dessus le plein '
+          'écran', (tester) async {
+        await tester.pumpApp(
+          Builder(
+            builder: (context) => player(
+              sideActions: [
+                KitoSideAction(
+                  icon: const Icon(Icons.download),
+                  label: 'Download',
+                  onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Saved to the gallery')),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.tap(find.byTooltip('Full screen'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byTooltip('Download'));
+        await tester.pumpAndSettle();
+
+        expect(inFullscreen(find.text('Saved to the gallery')), findsOneWidget);
+      });
     });
 
     testWidgets('fermer la page du lecteur en plein écran ferme tout', (

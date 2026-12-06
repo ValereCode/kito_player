@@ -67,9 +67,11 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
     this.sheetBorder = BorderSide.none,
     this.subtitleBackgroundColor = const Color(0xBF000000),
     this.thumbnailBorderColor = const Color(0xFFFFFFFF),
+    this.sideActionBackground = const Color(0x66000000),
     this.iconSize = 24,
     this.centerIconSize = 48,
     this.seekIconSize = 32,
+    this.sideActionIconSize = 28,
     this.trackHeight = 3,
     this.trackHeightActive = 5,
     this.thumbRadius = 6,
@@ -129,6 +131,18 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       fontSize: 16,
       height: 1.3,
     ),
+    this.sideActionTextStyle = const TextStyle(
+      color: Color(0xFFFFFFFF),
+      fontSize: 12,
+      fontWeight: FontWeight.w500,
+      shadows: [Shadow(color: Color(0x99000000), blurRadius: 4)],
+    ),
+    this.sideInfoTextStyle = const TextStyle(
+      color: Color(0xFFFFFFFF),
+      fontSize: 14,
+      height: 1.3,
+      shadows: [Shadow(color: Color(0x99000000), blurRadius: 4)],
+    ),
     this.fadeDuration = const Duration(milliseconds: 200),
     this.autoHideDelay = const Duration(seconds: 3),
     this.toastDuration = const Duration(seconds: 1),
@@ -178,6 +192,7 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
         ),
         iconSize: 20,
         centerIconSize: 40,
+        sideActionIconSize: 24,
         trackHeight: 2,
         trackHeightActive: 4,
         thumbRadius: 0,
@@ -190,9 +205,9 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       );
 
   /// A glassy look with a neon [accent], cyan unless set: the menus blur the
-  /// video behind them and get a thin light border, the central button
-  /// turns translucent, deeper gradients frame the picture and the preview
-  /// images take the accent as border.
+  /// video behind them and get a thin light border, the central and side
+  /// buttons turn translucent, deeper gradients frame the picture and the
+  /// preview images take the accent as border.
   ///
   /// ```dart
   /// KitoPlayer(
@@ -221,6 +236,7 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
         sheetControlColor: const Color(0x1FFFFFFF),
         sheetBorder: const BorderSide(color: Color(0x40FFFFFF)),
         thumbnailBorderColor: accent,
+        sideActionBackground: const Color(0x33FFFFFF),
         sheetRadius: 24,
         sheetBlurSigma: 24,
         titleTextStyle: const TextStyle(
@@ -288,6 +304,10 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
   /// Border of the preview image above the progress bar.
   final Color thumbnailBorderColor;
 
+  /// Round background of the `KitoSideAction` buttons, so that they stay
+  /// readable over light frames.
+  final Color sideActionBackground;
+
   /// Size of the control icons.
   final double iconSize;
 
@@ -296,6 +316,9 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
 
   /// Size of the backward and forward icons.
   final double seekIconSize;
+
+  /// Size of the `KitoSideAction` icons.
+  final double sideActionIconSize;
 
   /// Height of the progress bar's track at rest.
   final double trackHeight;
@@ -387,6 +410,14 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
   /// Style of the subtitles.
   final TextStyle subtitleTextStyle;
 
+  /// Style of the labels under the `KitoSideAction` buttons. Its shadow
+  /// keeps them readable over light frames.
+  final TextStyle sideActionTextStyle;
+
+  /// Default style of the texts of `KitoPlayer.sideInfo`, at the bottom left
+  /// of a tall player. Its shadow keeps them readable over light frames.
+  final TextStyle sideInfoTextStyle;
+
   /// Duration of the controls' fade and of the progress bar's animations.
   final Duration fadeDuration;
 
@@ -426,9 +457,11 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
     BorderSide? sheetBorder,
     Color? subtitleBackgroundColor,
     Color? thumbnailBorderColor,
+    Color? sideActionBackground,
     double? iconSize,
     double? centerIconSize,
     double? seekIconSize,
+    double? sideActionIconSize,
     double? trackHeight,
     double? trackHeightActive,
     double? thumbRadius,
@@ -457,6 +490,8 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
     TextStyle? sheetValueTextStyle,
     TextStyle? sheetHeadlineTextStyle,
     TextStyle? subtitleTextStyle,
+    TextStyle? sideActionTextStyle,
+    TextStyle? sideInfoTextStyle,
     Duration? fadeDuration,
     Duration? autoHideDelay,
     Duration? toastDuration,
@@ -481,9 +516,11 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       subtitleBackgroundColor:
           subtitleBackgroundColor ?? this.subtitleBackgroundColor,
       thumbnailBorderColor: thumbnailBorderColor ?? this.thumbnailBorderColor,
+      sideActionBackground: sideActionBackground ?? this.sideActionBackground,
       iconSize: iconSize ?? this.iconSize,
       centerIconSize: centerIconSize ?? this.centerIconSize,
       seekIconSize: seekIconSize ?? this.seekIconSize,
+      sideActionIconSize: sideActionIconSize ?? this.sideActionIconSize,
       trackHeight: trackHeight ?? this.trackHeight,
       trackHeightActive: trackHeightActive ?? this.trackHeightActive,
       thumbRadius: thumbRadius ?? this.thumbRadius,
@@ -513,6 +550,8 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       sheetHeadlineTextStyle:
           sheetHeadlineTextStyle ?? this.sheetHeadlineTextStyle,
       subtitleTextStyle: subtitleTextStyle ?? this.subtitleTextStyle,
+      sideActionTextStyle: sideActionTextStyle ?? this.sideActionTextStyle,
+      sideInfoTextStyle: sideInfoTextStyle ?? this.sideInfoTextStyle,
       fadeDuration: fadeDuration ?? this.fadeDuration,
       autoHideDelay: autoHideDelay ?? this.autoHideDelay,
       toastDuration: toastDuration ?? this.toastDuration,
@@ -557,9 +596,14 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
         thumbnailBorderColor,
         other.thumbnailBorderColor,
       ),
+      sideActionBackground: color(
+        sideActionBackground,
+        other.sideActionBackground,
+      ),
       iconSize: size(iconSize, other.iconSize),
       centerIconSize: size(centerIconSize, other.centerIconSize),
       seekIconSize: size(seekIconSize, other.seekIconSize),
+      sideActionIconSize: size(sideActionIconSize, other.sideActionIconSize),
       trackHeight: size(trackHeight, other.trackHeight),
       trackHeightActive: size(trackHeightActive, other.trackHeightActive),
       thumbRadius: size(thumbRadius, other.thumbRadius),
@@ -617,6 +661,12 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       subtitleTextStyle:
           TextStyle.lerp(subtitleTextStyle, other.subtitleTextStyle, t) ??
           other.subtitleTextStyle,
+      sideActionTextStyle:
+          TextStyle.lerp(sideActionTextStyle, other.sideActionTextStyle, t) ??
+          other.sideActionTextStyle,
+      sideInfoTextStyle:
+          TextStyle.lerp(sideInfoTextStyle, other.sideInfoTextStyle, t) ??
+          other.sideInfoTextStyle,
       fadeDuration: second ? other.fadeDuration : fadeDuration,
       autoHideDelay: second ? other.autoHideDelay : autoHideDelay,
       toastDuration: second ? other.toastDuration : toastDuration,
@@ -644,9 +694,11 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       other.sheetBorder == sheetBorder &&
       other.subtitleBackgroundColor == subtitleBackgroundColor &&
       other.thumbnailBorderColor == thumbnailBorderColor &&
+      other.sideActionBackground == sideActionBackground &&
       other.iconSize == iconSize &&
       other.centerIconSize == centerIconSize &&
       other.seekIconSize == seekIconSize &&
+      other.sideActionIconSize == sideActionIconSize &&
       other.trackHeight == trackHeight &&
       other.trackHeightActive == trackHeightActive &&
       other.thumbRadius == thumbRadius &&
@@ -675,6 +727,8 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
       other.sheetValueTextStyle == sheetValueTextStyle &&
       other.sheetHeadlineTextStyle == sheetHeadlineTextStyle &&
       other.subtitleTextStyle == subtitleTextStyle &&
+      other.sideActionTextStyle == sideActionTextStyle &&
+      other.sideInfoTextStyle == sideInfoTextStyle &&
       other.fadeDuration == fadeDuration &&
       other.autoHideDelay == autoHideDelay &&
       other.toastDuration == toastDuration &&
@@ -699,9 +753,11 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
     sheetBorder,
     subtitleBackgroundColor,
     thumbnailBorderColor,
+    sideActionBackground,
     iconSize,
     centerIconSize,
     seekIconSize,
+    sideActionIconSize,
     trackHeight,
     trackHeightActive,
     thumbRadius,
@@ -730,6 +786,8 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
     sheetValueTextStyle,
     sheetHeadlineTextStyle,
     subtitleTextStyle,
+    sideActionTextStyle,
+    sideInfoTextStyle,
     fadeDuration,
     autoHideDelay,
     toastDuration,

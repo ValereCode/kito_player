@@ -26,6 +26,8 @@ class KitoPlayerBody extends StatelessWidget {
     this.endScreenBuilder,
     this.topBarActions = const <Widget>[],
     this.bottomBarActions = const <Widget>[],
+    this.sideActions = const <Widget>[],
+    this.sideInfo,
     this.onNext,
     this.thumbnailBuilder,
     super.key,
@@ -60,6 +62,12 @@ class KitoPlayerBody extends StatelessWidget {
 
   /// See `KitoPlayer.bottomBarActions`.
   final List<Widget> bottomBarActions;
+
+  /// See `KitoPlayer.sideActions`.
+  final List<Widget> sideActions;
+
+  /// See `KitoPlayer.sideInfo`.
+  final Widget? sideInfo;
 
   @override
   Widget build(BuildContext context) {
@@ -97,6 +105,8 @@ class KitoPlayerBody extends StatelessWidget {
                               controller: controller,
                               topBarActions: topBarActions,
                               bottomBarActions: bottomBarActions,
+                              sideActions: sideActions,
+                              sideInfo: sideInfo,
                               onNext: onNext,
                               thumbnailBuilder: thumbnailBuilder,
                             ),

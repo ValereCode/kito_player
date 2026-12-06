@@ -5,6 +5,8 @@ import 'package:kito_player/src/core/kito_player_value.dart';
 import 'package:kito_player/src/subtitles/kito_subtitle_view.dart';
 import 'package:kito_player/src/theme/kito_player_theme.dart';
 import 'package:kito_player/src/ui/fullscreen/kito_fullscreen_button.dart';
+import 'package:kito_player/src/ui/fullscreen/kito_fullscreen_drag.dart';
+import 'package:kito_player/src/ui/fullscreen/kito_fullscreen_orientation.dart';
 import 'package:kito_player/src/ui/gestures/kito_gesture_layer.dart';
 import 'package:kito_player/src/ui/kito_value_selector.dart';
 import 'package:kito_player/src/ui/menus/kito_chapters_sheet.dart';
@@ -39,6 +41,12 @@ import 'package:material_ui/material_ui.dart';
 /// end of the video, with [onNext], a `KitoUpNext` countdown replaces the
 /// play button until the user cancels it.
 ///
+/// In a player taller than wide, as for a vertical video in full screen,
+/// [sideActions] stack on the right above the bottom bar and [sideInfo]
+/// sits at their left, as in YouTube Shorts, with the subtitles above them.
+/// They stay while the controls fade out, and make way for the preview while
+/// the progress bar is dragged.
+///
 /// Wrap them to add your own layer, with `KitoPlayer.controlsBuilder`:
 ///
 /// ```dart
@@ -55,6 +63,8 @@ class KitoControls extends StatefulWidget {
     required this.controller,
     this.topBarActions = const <Widget>[],
     this.bottomBarActions = const <Widget>[],
+    this.sideActions = const <Widget>[],
+    this.sideInfo,
     this.onNext,
     this.thumbnailBuilder,
     super.key,
@@ -69,6 +79,14 @@ class KitoControls extends StatefulWidget {
   /// Buttons added at the right of the bottom bar, before the full-screen
   /// button.
   final List<Widget> bottomBarActions;
+
+  /// Buttons stacked on the right of a tall player, usually
+  /// `KitoSideAction`s. See `KitoPlayer.sideActions`.
+  final List<Widget> sideActions;
+
+  /// Shown at the bottom left of a tall player, beside [sideActions]. See
+  /// `KitoPlayer.sideInfo`.
+  final Widget? sideInfo;
 
   /// Starts the next video, at the end of a countdown once this one ends.
   final VoidCallback? onNext;
@@ -197,12 +215,14 @@ class _KitoControlsState extends State<KitoControls> {
   }
 
   void _onDragStart() {
-    _dragging = true;
     _hideTimer?.cancel();
+    // The side actions make way for the preview.
+    setState(() => _dragging = true);
   }
 
   void _onDragEnd() {
-    _dragging = false;
+    if (!mounted) return;
+    setState(() => _dragging = false);
     _scheduleHide();
   }
 
@@ -223,87 +243,235 @@ class _KitoControlsState extends State<KitoControls> {
         : null;
     return Listener(
       onPointerDown: _onPointerDown,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          // Under everything else: the buttons keep their touches, and the
-          // rest of the video belongs to the gestures.
-          KitoGestureLayer(
-            controller: controller,
-            onTap: _toggle,
-            onGestureStart: _hide,
-            thumbnailBuilder: widget.thumbnailBuilder,
-          ),
-          if (!_visible)
-            IgnorePointer(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  KitoValueSelector<KitoPlayerValue, bool>(
-                    listenable: controller,
-                    selector: (value) =>
-                        value.status == KitoPlayerStatus.buffering,
-                    builder: (context, buffering) => buffering
-                        ? const Center(child: KitoLoadingIndicator())
-                        : const SizedBox.shrink(),
-                  ),
-                  if (controller.config.showMiniProgress)
-                    Align(
-                      alignment: Alignment.bottomCenter,
-                      child: KitoMiniProgressBar(controller: controller),
+      child: _SideMode(
+        controller: controller,
+        enabled: widget.sideActions.isNotEmpty || widget.sideInfo != null,
+        builder: (context, side) => Stack(
+          fit: StackFit.expand,
+          children: [
+            // Under everything else: the buttons keep their touches, and the
+            // rest of the video belongs to the gestures.
+            KitoGestureLayer(
+              controller: controller,
+              onTap: _toggle,
+              onGestureStart: _hide,
+              thumbnailBuilder: widget.thumbnailBuilder,
+            ),
+            if (!_visible)
+              IgnorePointer(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    KitoValueSelector<KitoPlayerValue, bool>(
+                      listenable: controller,
+                      selector: (value) =>
+                          value.status == KitoPlayerStatus.buffering,
+                      builder: (context, buffering) => buffering
+                          ? const Center(child: KitoLoadingIndicator())
+                          : const SizedBox.shrink(),
                     ),
-                ],
+                    if (controller.config.showMiniProgress)
+                      Align(
+                        alignment: Alignment.bottomCenter,
+                        child: KitoMiniProgressBar(controller: controller),
+                      ),
+                  ],
+                ),
               ),
-            ),
-          // Above the bottom bar while the controls show, near the bottom
-          // edge otherwise.
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: AnimatedPadding(
-              duration: theme.fadeDuration,
-              curve: theme.curve,
-              padding: EdgeInsets.fromLTRB(
-                theme.spacing,
-                0,
-                theme.spacing,
-                _visible
-                    ? 2 * kMinInteractiveDimension + theme.spacing / 2
-                    : theme.spacing,
-              ),
-              child: SafeArea(
-                top: false,
-                child: KitoSubtitleView(controller: controller),
-              ),
-            ),
-          ),
-          AnimatedOpacity(
-            opacity: _visible ? 1 : 0,
-            duration: theme.fadeDuration,
-            curve: theme.curve,
-            onEnd: _onFadeEnd,
-            child: _visible || _layoutMounted
-                ? IgnorePointer(
-                    ignoring: !_visible,
-                    child: ExcludeSemantics(
-                      excluding: !_visible,
-                      // Fading out, the controls run no animation.
-                      child: TickerMode(
-                        enabled: _visible,
-                        child: _ControlsLayout(
-                          controller: controller,
-                          topBarActions: widget.topBarActions,
-                          bottomBarActions: widget.bottomBarActions,
-                          onDragStart: _onDragStart,
-                          onDragEnd: _onDragEnd,
-                          thumbnailBuilder: widget.thumbnailBuilder,
-                          center: upNext,
-                        ),
+            // Above the bottom bar while the controls show, near the bottom
+            // edge otherwise. Beside side actions, the side layer shows them.
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: side
+                  ? null
+                  : AnimatedPadding(
+                      duration: theme.fadeDuration,
+                      curve: theme.curve,
+                      padding: EdgeInsets.fromLTRB(
+                        theme.spacing,
+                        0,
+                        theme.spacing,
+                        _visible
+                            ? 2 * kMinInteractiveDimension + theme.spacing / 2
+                            : theme.spacing,
+                      ),
+                      child: SafeArea(
+                        top: false,
+                        child: KitoSubtitleView(controller: controller),
                       ),
                     ),
-                  )
-                : const SizedBox.shrink(),
+            ),
+            AnimatedOpacity(
+              opacity: _visible ? 1 : 0,
+              duration: theme.fadeDuration,
+              curve: theme.curve,
+              onEnd: _onFadeEnd,
+              child: _visible || _layoutMounted
+                  ? IgnorePointer(
+                      ignoring: !_visible,
+                      child: ExcludeSemantics(
+                        excluding: !_visible,
+                        // Fading out, the controls run no animation.
+                        child: TickerMode(
+                          enabled: _visible,
+                          child: _ControlsLayout(
+                            controller: controller,
+                            topBarActions: widget.topBarActions,
+                            bottomBarActions: widget.bottomBarActions,
+                            onDragStart: _onDragStart,
+                            onDragEnd: _onDragEnd,
+                            thumbnailBuilder: widget.thumbnailBuilder,
+                            center: upNext,
+                          ),
+                        ),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+            // Over the controls' gradient, which would darken it, and last
+            // in the stack, so that the controls keep their state when it
+            // comes and goes.
+            if (side)
+              _SideLayer(
+                controller: controller,
+                actions: widget.sideActions,
+                info: widget.sideInfo,
+                seeking: _dragging,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Height under which the controls shrink to fit: top bar, central button,
+/// bottom bar and progress bar.
+double _controlsMinHeight(KitoPlayerTheme theme) =>
+    kMinInteractiveDimension +
+    theme.centerIconSize +
+    theme.buttonPadding.vertical +
+    2 * kMinInteractiveDimension;
+
+/// Tells [builder] whether the controls show their side actions and info,
+/// when [enabled]: in a player taller than wide, where the controls keep
+/// their full size, and in full screen for a vertical video.
+class _SideMode extends StatelessWidget {
+  const new({
+    required this.controller,
+    required this.enabled,
+    required this.builder,
+  });
+
+  final KitoPlayerController controller;
+  final bool enabled;
+  final Widget Function(BuildContext context, bool side) builder;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!enabled) return builder(context, false);
+    final theme = KitoPlayerTheme.of(context);
+    final config = controller.config;
+    final fullscreen = KitoFullscreenDrag.maybeOf(context) != null;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final tall =
+            constraints.maxHeight > constraints.maxWidth &&
+            constraints.maxHeight >= _controlsMinHeight(theme);
+        return KitoValueSelector<KitoPlayerValue, bool>(
+          listenable: controller,
+          // In full screen, the device turns to suit the video: follow the
+          // video rather than a screen that may still be turning.
+          selector: (value) =>
+              fullscreen ? !kitoFullscreenIsLandscape(value, config) : tall,
+          builder: builder,
+        );
+      },
+    );
+  }
+}
+
+/// The side actions on the right and the side info on their left, above the
+/// bottom bar, with the subtitles above them. They keep their place while
+/// the controls show or hide, and make way while the progress bar is
+/// dragged.
+class _SideLayer extends StatelessWidget {
+  const new({
+    required this.controller,
+    required this.actions,
+    required this.info,
+    required this.seeking,
+  });
+
+  final KitoPlayerController controller;
+  final List<Widget> actions;
+  final Widget? info;
+  final bool seeking;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = KitoPlayerTheme.of(context);
+    final info = this.info;
+    return SafeArea(
+      child: Padding(
+        // Between the top bar and the bottom bar, whose places stay free
+        // while the controls hide: the buttons never move under the finger.
+        padding: EdgeInsets.only(
+          top: kMinInteractiveDimension,
+          bottom: 2 * kMinInteractiveDimension + theme.spacing / 2,
+        ),
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: theme.spacing,
+            children: [
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: theme.spacing),
+                child: KitoSubtitleView(controller: controller),
+              ),
+              Flexible(
+                child: IgnorePointer(
+                  ignoring: seeking,
+                  child: AnimatedOpacity(
+                    opacity: seeking ? 0 : 1,
+                    duration: theme.fadeDuration,
+                    curve: theme.curve,
+                    child: Padding(
+                      padding: theme.barPadding,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        spacing: theme.spacing,
+                        children: [
+                          Expanded(
+                            child: info == null
+                                ? const SizedBox.shrink()
+                                : DefaultTextStyle.merge(
+                                    style: theme.sideInfoTextStyle,
+                                    child: info,
+                                  ),
+                          ),
+                          if (actions.isNotEmpty)
+                            // Smaller rather than cut, if a short player
+                            // lacks room for all of them.
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.bottomEnd,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                spacing: theme.spacing,
+                                children: actions,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -414,11 +582,7 @@ class _ControlsLayout extends StatelessWidget {
         ),
       ],
     );
-    final minHeight =
-        kMinInteractiveDimension +
-        theme.centerIconSize +
-        theme.buttonPadding.vertical +
-        2 * kMinInteractiveDimension;
+    final minHeight = _controlsMinHeight(theme);
     // Only the buttons and the bar take touches: the gradient and the texts
     // let them through to the gestures below.
     return Stack(

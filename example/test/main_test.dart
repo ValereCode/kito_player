@@ -25,6 +25,7 @@ void main() {
       ('Barre de progression', true),
       ('Menus', true),
       ('Plein écran', true),
+      ('Vidéos verticales', true),
       ('Sous-titres', true),
       ('Reprise et vidéo suivante', true),
       ('Thème et traductions', true),
