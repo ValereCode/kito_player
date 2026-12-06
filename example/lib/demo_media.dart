@@ -57,10 +57,10 @@ const bigBuckBunnyChapters = [
   Chapter(title: 'Générique', start: Duration(minutes: 9, seconds: 40)),
 ];
 
-/// Sprite de démonstration, généré : chaque vignette affiche son horodatage,
-/// une toutes les 10 s.
+/// Vignettes du film, une toutes les 10 s, extraites du flux 480p avec
+/// ffmpeg : 10 colonnes de 160 × 90.
 const bigBuckBunnySprite = ThumbnailSprite.asset(
-  'assets/thumbnails/bbb_sprite.png',
+  'assets/thumbnails/bbb_sprite.jpg',
   columns: 10,
   interval: Duration(seconds: 10),
 );

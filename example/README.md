@@ -43,3 +43,4 @@ flutter build apk --debug
 
 - `assets/butterfly.mp4` et le MP4 en réseau : vidéo de l'exemple du package [video_player](https://pub.dev/packages/video_player), © The Flutter Authors, licence BSD-3-Clause.
 - Flux HLS : *Big Buck Bunny*, © Blender Foundation, licence CC BY 3.0, servi par les flux de test publics de Mux.
+- `assets/thumbnails/bbb_sprite.jpg` : vignettes extraites de *Big Buck Bunny*, une toutes les 10 s, même licence.

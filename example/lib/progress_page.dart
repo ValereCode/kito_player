@@ -93,8 +93,8 @@ class _ProgressPageState extends State<ProgressPage> {
                   'une bulle montre la vignette, le temps et le chapitre visés, '
                   'et la vidéo ne saute qu’au relâchement. Le titre du chapitre, '
                   'à côté du temps, ouvre la liste des chapitres.\n\n'
-                  'Les vignettes viennent d’un sprite de démonstration, généré : '
-                  'chacune affiche son horodatage.',
+                  'Les vignettes viennent d’un sprite du film : une image '
+                  'toutes les 10 s.',
                 ),
               ),
             ],
