@@ -21,10 +21,11 @@ import 'package:kito_player/src/ui/seek_bar/kito_thumbnail.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The default controls of `KitoPlayer`, assembled from the public pieces:
-/// title, actions, subtitles and settings buttons at the top, play and
-/// ±10 s buttons in the middle, time, chapter, full-screen button and
-/// progress bar at the bottom, over black gradients. Subtitles show above
-/// the bottom bar.
+/// title, actions, subtitles and settings buttons at the top, the play
+/// button in the middle, time, chapter, full-screen button and progress bar
+/// at the bottom, over black gradients. Subtitles show above the bottom
+/// bar. With `KitoPlayerTheme.showSeekButtons`, ±10 s buttons surround the
+/// play button.
 ///
 /// A tap on the video shows or hides them; during playback they fade out
 /// after `KitoPlayerTheme.autoHideDelay` without a touch, and they stay

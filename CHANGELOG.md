@@ -1,5 +1,6 @@
 ## Non publié
 
+- Les commandes n'affichent plus les boutons ±10 s autour du bouton lecture, comme l'app YouTube : `KitoPlayerTheme.showSeekButtons` vaut désormais `false`, dans les trois presets. Le double-tap sur les côtés recule ou avance toujours de `seekStep`, et `showSeekButtons: true` remet les boutons (`KitoSeekButton`).
 - Performance et corrections avant la 0.1.0 :
   - Android : `video_player` peut signaler une attente de données pendant que la vidéo joue. Le lecteur n'y croit plus que si rien n'est chargé au-delà de la position, ou si la position reste immobile 0,5 s pendant la lecture. L'indicateur de chargement ne tourne plus par-dessus une vidéo qui joue.
   - Les commandes masquées quittent l'arbre une fois le fondu terminé : plus rien en elles ne se reconstruit pendant la lecture.
@@ -7,7 +8,7 @@
 - J5 · Thème, l10n et publication :
   - Trois presets, chacun réglable par `copyWith` :
     - `KitoPlayerTheme.youtube()`, le défaut ;
-    - `KitoPlayerTheme.minimal()` : sans boutons ±10 s, barre fine, curseur visible au toucher seulement, accent blanc ;
+    - `KitoPlayerTheme.minimal()` : barre fine, curseur visible au toucher seulement, icônes plus petites, accent blanc ;
     - `KitoPlayerTheme.cinematic()` : menus translucides qui floutent la vidéo, bordure fine claire, accent néon.
   - `KitoIcons` : les 31 icônes du lecteur, remplaçables par `KitoPlayerTheme.icons`. Lecture/pause garde son morphing avec les icônes par défaut, et passe en fondu enchaîné avec les vôtres.
   - Nouveaux jetons de `KitoPlayerTheme` : `sheetBorder`, `sheetBlurSigma`, `showSeekButtons` et `icons`.

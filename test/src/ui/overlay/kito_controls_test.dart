@@ -144,7 +144,14 @@ void main() {
   testWidgets('toucher un bouton relance le délai sans les masquer', (
     tester,
   ) async {
-    final controller = await pumpControls(tester);
+    // Le bouton +10 s ne change ni l'état ni la page : on l'affiche ici.
+    final controller = await pumpControls(
+      tester,
+      wrap: (controls) => KitoPlayerScope(
+        theme: const KitoPlayerTheme(showSeekButtons: true),
+        child: controls,
+      ),
+    );
     await controller.play();
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));

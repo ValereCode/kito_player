@@ -25,7 +25,7 @@ One line gives you a complete player: animated controls that hide by themselves,
 | Area | What you get |
 | --- | --- |
 | Sources | Network MP4 and HLS with HTTP headers, local files, assets |
-| Controls | Black gradients instead of a flat veil, play/pause morph, ±10 s buttons, auto-hide after 3 s of playback, thin progress line while hidden |
+| Controls | Black gradients instead of a flat veil, play/pause morph, auto-hide after 3 s of playback, thin progress line while hidden, optional ±10 s buttons |
 | Gestures | Double-tap ±10 s that adds up (20 s, 30 s…) with a ripple and chevrons · long press for 2× with a haptic tick · drag to seek with the target time, the offset and a thumbnail · in full screen, vertical swipes for brightness (left) and volume (right) · swipe up for full screen, down to leave it · pinch in full screen to fill the screen |
 | Progress bar | Buffered range, a track that thickens under the finger, chapters as segments, a 16:9 thumbnail bubble with time and chapter |
 | Menus | YouTube-style settings sheet: quality « Auto (720p) », speed with presets and a fine slider from 0.25× to 2× in steps of 0.05, subtitles; a chapters list |
@@ -180,7 +180,7 @@ Three presets, each tunable with `copyWith`:
 | Preset | Look |
 | --- | --- |
 | `KitoPlayerTheme.youtube()` | The default: red accent, white rounded icons, black gradients |
-| `KitoPlayerTheme.minimal()` | For players in a list: no ±10 s buttons, a thinner bar, the thumb only under the finger |
+| `KitoPlayerTheme.minimal()` | For players in a list: a thinner bar, the thumb only under the finger, smaller icons |
 | `KitoPlayerTheme.cinematic()` | Glassmorphism: menus blur the video behind them, a thin light border, a neon accent |
 
 ```dart
@@ -213,6 +213,8 @@ const KitoPlayerTheme.youtube().copyWith(
   ),
 );
 ```
+
+No preset shows ±10 s buttons around the play button: as in the YouTube app, a double-tap on either side seeks. Turn them on with `copyWith(showSeekButtons: true)`.
 
 ## Languages
 

@@ -56,7 +56,7 @@ void main() {
     autoHideDelay: Duration(seconds: 5),
     toastDuration: Duration(seconds: 2),
     curve: Curves.linear,
-    showSeekButtons: false,
+    showSeekButtons: true,
     icons: KitoIcons(play: Icons.play_circle_rounded),
   );
 
@@ -92,10 +92,11 @@ void main() {
     expect(theme.chapterGap, 2);
     expect(theme.subtitleBackgroundColor, const Color(0xBF000000));
     expect(theme.subtitleTextStyle.color, const Color(0xFFFFFFFF));
-    // Rien de flouté ni de bordé, boutons ±10 s affichés, icônes Material.
+    // Rien de flouté ni de bordé, pas de boutons ±10 s (comme dans l'app
+    // YouTube), icônes Material.
     expect(theme.sheetBlurSigma, 0);
     expect(theme.sheetBorder, BorderSide.none);
-    expect(theme.showSeekButtons, isTrue);
+    expect(theme.showSeekButtons, isFalse);
     expect(theme.icons, const KitoIcons());
   });
 
@@ -134,7 +135,7 @@ void main() {
       expect(theme.sheetBorder.width, greaterThan(0));
       expect(theme.accent, const Color(0xFF00E5FF));
       expect(theme.thumbnailBorderColor, theme.accent);
-      expect(theme.showSeekButtons, isTrue);
+      expect(theme.showSeekButtons, isFalse);
 
       const pink = KitoPlayerTheme.cinematic(accent: Color(0xFFFF2BD6));
       expect(pink.accent, const Color(0xFFFF2BD6));
@@ -265,7 +266,7 @@ void main() {
       custom.copyWith(autoHideDelay: Duration.zero),
       custom.copyWith(toastDuration: Duration.zero),
       custom.copyWith(curve: Curves.easeIn),
-      custom.copyWith(showSeekButtons: true),
+      custom.copyWith(showSeekButtons: false),
       custom.copyWith(icons: const KitoIcons()),
     ];
     for (final variant in variants) {
@@ -299,9 +300,9 @@ void main() {
     // Flou et bordure s'interpolent ; boutons et icônes basculent.
     expect(middle.sheetBlurSigma, 6);
     expect(middle.sheetBorder.width, 1);
-    expect(base.lerp(custom, 0.4).showSeekButtons, isTrue);
+    expect(base.lerp(custom, 0.4).showSeekButtons, isFalse);
     expect(base.lerp(custom, 0.4).icons, const KitoIcons());
-    expect(middle.showSeekButtons, isFalse);
+    expect(middle.showSeekButtons, isTrue);
     expect(middle.icons, custom.icons);
   });
 

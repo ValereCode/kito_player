@@ -133,13 +133,13 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
     this.autoHideDelay = const Duration(seconds: 3),
     this.toastDuration = const Duration(seconds: 1),
     this.curve = Curves.easeOutCubic,
-    this.showSeekButtons = true,
+    this.showSeekButtons = false,
     this.icons = const KitoIcons(),
   });
 
   /// The YouTube look, and the default: white rounded icons, black gradients
-  /// over the video, backward and forward buttons around the play button,
-  /// and an [accent], red unless set, on the progress bar.
+  /// over the video, the play button alone in the middle, and an [accent],
+  /// red unless set, on the progress bar.
   ///
   /// ```dart
   /// KitoPlayer(
@@ -150,10 +150,9 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
   const new youtube({Color accent = const Color(0xFFFF0000)})
     : this(accent: accent);
 
-  /// A light look for players embedded in lists and feeds: no backward and
-  /// forward buttons, a thin progress bar whose thumb shows only while it is
-  /// touched, smaller icons and softer gradients. The [accent] is white
-  /// unless set.
+  /// A light look for players embedded in lists and feeds: a thin progress
+  /// bar whose thumb shows only while it is touched, smaller icons and softer
+  /// gradients. The [accent] is white unless set.
   ///
   /// ```dart
   /// ListView(
@@ -188,7 +187,6 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
           fontSize: 14,
           fontWeight: FontWeight.w500,
         ),
-        showSeekButtons: false,
       );
 
   /// A glassy look with a neon [accent], cyan unless set: the menus blur the
@@ -402,8 +400,10 @@ class KitoPlayerTheme extends ThemeExtension<KitoPlayerTheme> {
   /// Easing curve of the player's animations.
   final Curve curve;
 
-  /// Whether the controls show the backward and forward buttons around the
-  /// play button. Double taps still seek without them.
+  /// Whether the controls show backward and forward buttons, two
+  /// `KitoSeekButton`s, around the play button. Off by default, as in the
+  /// YouTube app, where a double tap on either side seeks instead; turn them
+  /// on with `copyWith(showSeekButtons: true)`.
   final bool showSeekButtons;
 
   /// Icons of the player.

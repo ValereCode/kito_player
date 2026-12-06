@@ -16,11 +16,12 @@ enum _Look { youtube, minimal, cinematic, custom }
 
 enum _Language { auto, english, french }
 
-/// Un thème à soi : un preset ajusté par `copyWith`, avec ses propres
-/// icônes.
+/// Un thème à soi : un preset ajusté par `copyWith`, avec les boutons ±10 s
+/// remis et ses propres icônes.
 final _custom = const KitoPlayerTheme.youtube(accent: Color(0xFF3EA6FF))
     .copyWith(
       sheetRadius: 28,
+      showSeekButtons: true,
       icons: const KitoIcons(
         play: Icons.play_circle_fill_rounded,
         pause: Icons.pause_circle_filled_rounded,
@@ -65,8 +66,8 @@ class _ThemePageState extends State<ThemePage> {
     ),
     _Look.minimal => (
       'KitoPlayerTheme.minimal()',
-      'Pour les lecteurs dans une liste : sans boutons ±10 s, barre fine, '
-          'curseur visible au toucher seulement.',
+      'Pour les lecteurs dans une liste : barre fine, curseur visible au '
+          'toucher seulement, icônes plus petites.',
     ),
     _Look.cinematic => (
       'KitoPlayerTheme.cinematic()',
@@ -74,9 +75,14 @@ class _ThemePageState extends State<ThemePage> {
           'Ouvre ⚙ pour le voir.',
     ),
     _Look.custom => (
-      'KitoPlayerTheme.youtube(accent: …)\n  .copyWith(icons: KitoIcons(…))',
-      'Un preset ajusté : accent bleu, menus plus arrondis, et ses propres '
-          'icônes de lecture, de plein écran et de réglages.',
+      'KitoPlayerTheme.youtube(accent: …)\n'
+          '  .copyWith(\n'
+          '    showSeekButtons: true,\n'
+          '    icons: KitoIcons(…),\n'
+          '  )',
+      'Un preset ajusté : accent bleu, menus plus arrondis, boutons ±10 s '
+          'remis, et ses propres icônes de lecture, de plein écran et de '
+          'réglages.',
     ),
   };
 

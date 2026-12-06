@@ -33,6 +33,9 @@ enum KitoSeekDirection {
 /// Moves playback backward or forward by `KitoPlayerConfig.seekStep`,
 /// 10 seconds by default.
 ///
+/// `KitoControls` shows a pair of them around the play button when
+/// `KitoPlayerTheme.showSeekButtons` is on; it is off by default.
+///
 /// ```dart
 /// KitoSeekButton(
 ///   controller: controller,

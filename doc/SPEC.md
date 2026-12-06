@@ -122,7 +122,7 @@ La différence avec chewie ou better\_player se joue sur les détails : timings,
 | --- | --- | --- |
 | Overlay | Tap simple = afficher/masquer | Fondu 200 ms ; auto-masquage après 3 s de lecture ; reste visible en pause |
 | Overlay | Fond | Dégradé noir en haut et en bas (pas un voile uniforme), pour lire les icônes sans assombrir l'image |
-| Centre | Lecture/pause | Icône animée (AnimatedIcon play\_pause) ; boutons ±10 s de part et d'autre |
+| Centre | Lecture/pause | Icône animée (AnimatedIcon play\_pause), seule au centre comme dans l'app YouTube ; boutons ±10 s de part et d'autre sur option (`showSeekButtons`) |
 | Gestes | Double-tap gauche/droite | Ondulation en demi-cercle côté tap, « −/+10 s » avec trois chevrons animés ; taps suivants cumulés (20 s, 30 s…) |
 | Gestes | Appui long | Vitesse ×2 tant que le doigt reste posé, pastille « 2x ▶▶ » en haut, retour haptique |
 | Gestes | Glisser vertical | Gauche = luminosité, droite = volume, jauge verticale translucide ; activé en plein écran seulement par défaut |
@@ -149,7 +149,7 @@ Un seul objet, `KitoPlayerTheme`, porte toute l'apparence. Il est récupérable 
 **Presets fournis**
 
 - `KitoPlayerTheme.youtube()` : accent rouge, icônes blanches arrondies, dégradés noirs (défaut)
-- `KitoPlayerTheme.minimal()` : sans icônes ±10 s, barre fine, pour les lecteurs intégrés dans des listes
+- `KitoPlayerTheme.minimal()` : barre fine, icônes plus petites, pour les lecteurs intégrés dans des listes
 - `KitoPlayerTheme.cinematic()` : glassmorphism (flou d'arrière-plan sur les menus), accent néon, pour coller à l'esthétique de tes apps
 
 **Jetons personnalisables**

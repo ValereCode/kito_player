@@ -321,12 +321,21 @@ void main() {
       expect(find.byTooltip('Quitter le plein écran'), findsOneWidget);
     });
 
-    testWidgets('le preset minimal retire les boutons ±10 s', (tester) async {
-      await tester.pumpApp(player(theme: const KitoPlayerTheme.minimal()));
+    testWidgets('sans boutons ±10 s, sauf avec showSeekButtons', (
+      tester,
+    ) async {
+      await tester.pumpApp(player());
       await tester.pump();
 
       expect(find.byType(KitoPlayButton), findsOneWidget);
       expect(find.byType(KitoSeekButton), findsNothing);
+
+      await tester.pumpApp(
+        player(theme: const KitoPlayerTheme(showSeekButtons: true)),
+      );
+      await tester.pump();
+
+      expect(find.byType(KitoSeekButton), findsNWidgets(2));
     });
 
     testWidgets('les icônes du thème remplacent celles par défaut', (
@@ -337,7 +346,11 @@ void main() {
         settings: Icons.tune_rounded,
         seekForward10: Icons.redo_rounded,
       );
-      await tester.pumpApp(player(theme: const KitoPlayerTheme(icons: icons)));
+      await tester.pumpApp(
+        player(
+          theme: const KitoPlayerTheme(icons: icons, showSeekButtons: true),
+        ),
+      );
       await tester.pump();
 
       expect(find.byIcon(Icons.open_in_full_rounded), findsOneWidget);
@@ -537,7 +550,13 @@ void main() {
   group('performance et cycle de vie', () {
     testWidgets('un tick de position ne reconstruit ni le lecteur, ni les '
         'commandes, ni la vidéo', (tester) async {
-      await tester.pumpApp(player(config: autoPlay));
+      // Avec les boutons ±10 s, pour vérifier qu'eux non plus ne bougent pas.
+      await tester.pumpApp(
+        player(
+          config: autoPlay,
+          theme: const KitoPlayerTheme(showSeekButtons: true),
+        ),
+      );
       await tester.pump();
       final videoBuilds = engines.last.viewBuildCount;
       final rebuilt = <Type>{};

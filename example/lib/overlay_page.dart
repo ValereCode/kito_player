@@ -38,9 +38,10 @@ class OverlayPage extends StatelessWidget {
               'Pendant la lecture, elles s’effacent après 3 secondes sans '
               'toucher et laissent une fine ligne de progression ; en pause, '
               'elles restent affichées.\n\n'
-              'Au centre : lecture/pause animée et ±10 s. En bas : le temps, '
-              'le plein écran et la barre de progression. En haut : le titre '
-              'de la vidéo et une action ajoutée par l’app (Partager).',
+              'Au centre : lecture/pause animée ; un double-tap sur un côté '
+              'recule ou avance de 10 s. En bas : le temps, le plein écran et '
+              'la barre de progression. En haut : le titre de la vidéo et une '
+              'action ajoutée par l’app (Partager).',
             ),
           ),
         ],
