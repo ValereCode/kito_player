@@ -1,3 +1,7 @@
+## 0.1.1
+
+- **Screen kept on with several players**: players now share the screen lock, counted per `KitoSystemControls`. In a feed of pages, swiping from a video that plays to the next one no longer lets the screen sleep while the new one plays: the screen may sleep once the last player stops or leaves.
+
 ## 0.1.0
 
 First public release: a YouTube-style video player in one line, `KitoPlayer(source: VideoSource.network(url))`.

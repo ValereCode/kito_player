@@ -53,10 +53,12 @@ typedef KitoPlayerWidgetBuilder = Widget Function(
 /// with [KitoPlayerConfig.aspectRatio]. The video keeps its own ratio
 /// inside, on the [KitoPlayerTheme.backgroundColor].
 ///
-/// It keeps the screen on while the video plays, pauses it when the app goes
-/// to the background, and shows the video full screen when its controller
-/// asks for it, turning the device to suit the video. See
-/// [KitoPlayerConfig.keepScreenOn] and [KitoPlayerConfig.pauseInBackground].
+/// It keeps the screen on while the video plays, and as long as any player
+/// plays: several players, as in a feed of pages, share the screen lock. It
+/// pauses the video when the app goes to the background, and shows it full
+/// screen when its controller asks for it, turning the device to suit the
+/// video. See [KitoPlayerConfig.keepScreenOn] and
+/// [KitoPlayerConfig.pauseInBackground].
 ///
 /// It speaks the language of the app's `Localizations`, English or French,
 /// unless given [strings]. Its look comes from [theme], or the theme in
@@ -215,8 +217,10 @@ class _KitoPlayerState extends State<KitoPlayer> {
   bool _ownsController = false;
   bool _playing = false;
   bool _fullscreen = false;
-  bool _screenKeptOn = false;
   _FullscreenRoute? _fullscreenRoute;
+
+  /// The controls this player keeps the screen on with, while it does.
+  KitoSystemControls? _screenOnControls;
 
   @override
   void initState() {
@@ -234,7 +238,14 @@ class _KitoPlayerState extends State<KitoPlayer> {
     if (controllerChanged || sourceChanged) {
       _detach();
       _attach();
-    } else if (_fullscreenRoute case final route?) {
+      return;
+    }
+    if (!identical(widget.systemControls, oldWidget.systemControls)) {
+      // Keep the screen on with the new controls from now on.
+      _keepScreenOn(enabled: false);
+      _updateScreen();
+    }
+    if (_fullscreenRoute case final route?) {
       // The full-screen page shows this player's actions and builders:
       // rebuild it with the new ones. It is no child of this player, so
       // after this frame.
@@ -316,9 +327,16 @@ class _KitoPlayerState extends State<KitoPlayer> {
       _keepScreenOn(enabled: _playing && _controller.config.keepScreenOn);
 
   void _keepScreenOn({required bool enabled}) {
-    if (enabled == _screenKeptOn) return;
-    _screenKeptOn = enabled;
-    unawaited(widget.systemControls.keepScreenOn(enabled: enabled));
+    final held = _screenOnControls;
+    if (enabled == (held != null)) return;
+    if (held != null) {
+      _screenOnControls = null;
+      _ScreenOnRequests.release(held);
+    } else {
+      final controls = widget.systemControls;
+      _screenOnControls = controls;
+      _ScreenOnRequests.acquire(controls);
+    }
   }
 
   void _openFullscreen() {
@@ -418,6 +436,32 @@ class _KitoPlayerState extends State<KitoPlayer> {
         ),
       ),
     );
+  }
+}
+
+/// The players that want the screen kept on, counted per
+/// [KitoSystemControls].
+///
+/// The screen lock belongs to the whole window, not to one player: when one
+/// player leaves while another one plays, as when swiping from a video to
+/// the next one, it must not let the screen sleep. Only the first request
+/// turns the lock on and only the last release turns it off. Each
+/// [KitoSystemControls] has its own count, so that custom controls, such as
+/// those of a test, do not share it with [KitoSystemControls.platform].
+abstract final class _ScreenOnRequests {
+  static final Expando<int> _counts = Expando<int>('kito screen-on requests');
+
+  static void acquire(KitoSystemControls controls) {
+    final count = _counts[controls] ?? 0;
+    _counts[controls] = count + 1;
+    if (count == 0) unawaited(controls.keepScreenOn(enabled: true));
+  }
+
+  static void release(KitoSystemControls controls) {
+    final count = _counts[controls] ?? 0;
+    if (count == 0) return;
+    _counts[controls] = count == 1 ? null : count - 1;
+    if (count == 1) unawaited(controls.keepScreenOn(enabled: false));
   }
 }
 

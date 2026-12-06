@@ -240,6 +240,98 @@ void main() {
       expect(system.screenKeptOn, isFalse);
     });
 
+    // Comme une vue en pages : on quitte une vidéo qui joue pour la suivante.
+    testWidgets('deux lecteurs partagent l’écran allumé : celui qui part '
+        'pendant que l’autre joue ne l’éteint pas', (tester) async {
+      Iterable<String> screenCalls() =>
+          system.calls.where((call) => call.startsWith('keepScreenOn'));
+      Widget players({required bool withFirst}) => Column(
+        children: [
+          if (withFirst)
+            Expanded(
+              key: const ValueKey('first'),
+              child: player(config: autoPlay),
+            ),
+          Expanded(
+            key: const ValueKey('second'),
+            child: player(source: _other, config: autoPlay),
+          ),
+        ],
+      );
+
+      await tester.pumpApp(players(withFirst: true));
+      await tester.pump();
+      expect(engines.engines.map((engine) => engine.current.isPlaying), [
+        true,
+        true,
+      ]);
+      expect(screenCalls(), ['keepScreenOn(true)']);
+
+      await tester.pumpApp(players(withFirst: false));
+      await tester.pump();
+      expect(engines.first.disposeCount, 1);
+      expect(screenCalls(), ['keepScreenOn(true)']);
+      expect(system.screenKeptOn, isTrue);
+
+      await tester.pumpWidget(const SizedBox());
+      expect(screenCalls(), ['keepScreenOn(true)', 'keepScreenOn(false)']);
+      expect(system.screenKeptOn, isFalse);
+    });
+
+    testWidgets('chaque KitoSystemControls compte ses lecteurs à part', (
+      tester,
+    ) async {
+      final other = FakeSystemControls();
+      await tester.pumpApp(
+        Column(
+          children: [
+            Expanded(child: player(config: autoPlay)),
+            Expanded(
+              child: KitoPlayer(
+                source: _other,
+                config: autoPlay,
+                engineFactory: engines.create,
+                systemControls: other,
+              ),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+      expect(system.calls, contains('keepScreenOn(true)'));
+      expect(other.calls, contains('keepScreenOn(true)'));
+
+      await tester.pumpWidget(const SizedBox());
+      expect(system.screenKeptOn, isFalse);
+      expect(other.screenKeptOn, isFalse);
+    });
+
+    testWidgets('d’autres systemControls en pleine lecture reprennent '
+        'l’écran allumé', (tester) async {
+      final other = FakeSystemControls();
+      Widget withControls(KitoSystemControls controls) => KitoPlayer(
+        source: _source,
+        config: autoPlay,
+        engineFactory: engines.create,
+        systemControls: controls,
+      );
+
+      await tester.pumpApp(withControls(system));
+      await tester.pump();
+      expect(system.screenKeptOn, isTrue);
+
+      await tester.pumpApp(withControls(other));
+      expect(engines.engines, hasLength(1));
+      expect(system.calls.last, 'keepScreenOn(false)');
+      expect(other.calls, ['keepScreenOn(true)']);
+
+      await tester.pumpWidget(const SizedBox());
+      expect(other.screenKeptOn, isFalse);
+      expect(system.calls.where((call) => call == 'keepScreenOn(true)'), [
+        'keepScreenOn(true)',
+      ]);
+    });
+
     testWidgets('keepScreenOn: false n’y touche jamais', (tester) async {
       await tester.pumpApp(
         player(

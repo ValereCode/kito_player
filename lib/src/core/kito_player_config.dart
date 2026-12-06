@@ -67,7 +67,8 @@ class KitoPlayerConfig {
   /// controls are hidden.
   final bool showMiniProgress;
 
-  /// Keeps the screen on while the video plays.
+  /// Keeps the screen on while the video plays. With several players on
+  /// screen, it stays on as long as any of them plays.
   final bool keepScreenOn;
 
   /// Pauses the video when the app goes to the background

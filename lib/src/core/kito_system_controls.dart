@@ -41,6 +41,10 @@ abstract class KitoSystemControls {
   static const KitoSystemControls platform = _PlatformSystemControls();
 
   /// Keeps the screen on while [enabled] is true, lets it sleep otherwise.
+  ///
+  /// `KitoPlayer` counts its players per instance of these controls: it
+  /// asks for the screen to stay on when the first one starts playing, and
+  /// lets it sleep when the last one stops or leaves.
   Future<void> keepScreenOn({required bool enabled});
 
   /// Turns the device for full screen, in landscape when [landscape] is
