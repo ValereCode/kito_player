@@ -137,7 +137,7 @@ KitoPlayer(
 );
 ```
 
-The controller plays, pauses, seeks and switches quality, speed, subtitles and full screen. Switching quality keeps the position, the speed, the subtitles and whether the video was playing.
+The controller plays, pauses, seeks and switches quality, speed, subtitles and full screen. Switching quality keeps the position, the speed, the subtitles and whether the video was playing. Once initialized, it pauses the video when the app goes to the background, with or without a `KitoPlayer` on screen, and leaves it paused when the app comes back: turn this off with `KitoPlayerConfig(pauseInBackground: false)`.
 
 ```dart
 await controller.seekBy(const Duration(seconds: 30));

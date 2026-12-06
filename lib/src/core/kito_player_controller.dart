@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:kito_player/src/core/kito_logger.dart';
 import 'package:kito_player/src/core/kito_player_config.dart';
 import 'package:kito_player/src/core/kito_player_event.dart';
@@ -39,6 +40,12 @@ import 'package:kito_player/src/subtitles/subtitle_track.dart';
 /// into a `ValueListenableBuilder` or into your own state management.
 /// Analytics events arrive on [events].
 ///
+/// Once initialized, it pauses the video when the app goes to the background,
+/// with or without a `KitoPlayer` on screen, unless
+/// [KitoPlayerConfig.pauseInBackground] is false. It then needs a Flutter
+/// binding, as `video_player` does: in a plain `test`, call
+/// `TestWidgetsFlutterBinding.ensureInitialized()` first.
+///
 /// A controller you create is yours to dispose. A `KitoPlayer` built with a
 /// `source` creates and disposes its own.
 class KitoPlayerController extends ChangeNotifier
@@ -76,6 +83,10 @@ class KitoPlayerController extends ChangeNotifier
   KitoPlayerValue _value = const KitoPlayerValue();
   PlayerEngine? _engine;
   Future<void>? _initialization;
+
+  /// Pauses in the background, from [initialize] to [dispose], when
+  /// [KitoPlayerConfig.pauseInBackground] is set.
+  AppLifecycleListener? _lifecycle;
   KitoPlayerException? _error;
   bool _disposed = false;
   bool _opening = false;
@@ -130,7 +141,17 @@ class KitoPlayerController extends ChangeNotifier
   /// the video: a failure shows up in [value] as [KitoPlayerStatus.error].
   Future<void> initialize() {
     if (_disposed) return Future<void>.value();
+    if (config.pauseInBackground) {
+      _lifecycle ??= AppLifecycleListener(onPause: _onAppPaused);
+    }
     return _initialization ??= _load();
+  }
+
+  /// Pauses in the background: the video stays paused when the app comes
+  /// back, until the user plays it again.
+  void _onAppPaused() {
+    _logger.log(() => 'App in the background: pausing');
+    unawaited(pause());
   }
 
   /// Starts or resumes playback; at the end of the video, starts over.
@@ -456,6 +477,8 @@ class KitoPlayerController extends ChangeNotifier
       _savePosition(_value.position);
     }
     _disposed = true;
+    _lifecycle?.dispose();
+    _lifecycle = null;
     final engine = _engine;
     _engine = null;
     if (engine != null) _release(engine);

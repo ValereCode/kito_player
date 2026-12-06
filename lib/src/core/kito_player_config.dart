@@ -72,8 +72,13 @@ class KitoPlayerConfig {
   final bool keepScreenOn;
 
   /// Pauses the video when the app goes to the background
-  /// (`AppLifecycleState.paused`), while a `KitoPlayer` shows it. It stays
-  /// paused when the app comes back.
+  /// (`AppLifecycleState.paused`), once the controller is initialized, with
+  /// or without a `KitoPlayer` on screen. It stays paused when the app comes
+  /// back, until the user plays it again.
+  ///
+  /// When false, nothing pauses the video: it plays on in the background as
+  /// far as the platform lets the app run there (on iOS, that takes the
+  /// `audio` background mode).
   final bool pauseInBackground;
 
   /// Orientations allowed after leaving full screen. The default, an empty

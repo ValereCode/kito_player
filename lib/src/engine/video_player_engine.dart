@@ -17,12 +17,17 @@ import 'package:video_player/video_player.dart';
 /// `KitoPlayerController` uses it unless it is given another
 /// `engineFactory`, so you rarely create one yourself.
 ///
-/// Like `video_player`, it pauses when the app goes to the background and
-/// resumes when it comes back. On Android, where `video_player` can report
-/// buffering while the video plays, it reports a stall only when nothing is
-/// loaded ahead, when the native player stops although playback is wanted,
-/// or when the position stands still. There too, [canSeekAfterEnd] is
-/// false: the controller starts over in a new engine.
+/// It leaves the app lifecycle to `KitoPlayerController`: unlike a bare
+/// `video_player`, it neither pauses when the app goes to the background nor
+/// resumes when it comes back. The controller pauses it in the background
+/// when `KitoPlayerConfig.pauseInBackground` asks for it, and the video
+/// stays paused when the app comes back.
+///
+/// On Android, where `video_player` can report buffering while the video
+/// plays, it reports a stall only when nothing is loaded ahead, when the
+/// native player stops although playback is wanted, or when the position
+/// stands still. There too, [canSeekAfterEnd] is false: the controller
+/// starts over in a new engine.
 ///
 /// ```dart
 /// KitoPlayerController(
@@ -149,12 +154,27 @@ class VideoPlayerEngine extends PlayerEngine {
       _disposed ? null : _controller;
 
   static VideoPlayerController _createController(VideoSource source) {
+    // Without allowBackgroundPlayback, video_player pauses the video in the
+    // background and plays it again when the app comes back, which
+    // KitoPlayerConfig.pauseInBackground must decide alone.
+    final options = VideoPlayerOptions(allowBackgroundPlayback: true);
     return switch (source) {
       NetworkVideoSource(:final url, :final headers) =>
-        VideoPlayerController.networkUrl(Uri.parse(url), httpHeaders: headers),
-      FileVideoSource(:final path) => VideoPlayerController.file(File(path)),
+        VideoPlayerController.networkUrl(
+          Uri.parse(url),
+          httpHeaders: headers,
+          videoPlayerOptions: options,
+        ),
+      FileVideoSource(:final path) => VideoPlayerController.file(
+        File(path),
+        videoPlayerOptions: options,
+      ),
       AssetVideoSource(:final name, :final package) =>
-        VideoPlayerController.asset(name, package: package),
+        VideoPlayerController.asset(
+          name,
+          package: package,
+          videoPlayerOptions: options,
+        ),
     };
   }
 

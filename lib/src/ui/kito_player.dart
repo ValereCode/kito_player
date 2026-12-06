@@ -54,10 +54,10 @@ typedef KitoPlayerWidgetBuilder = Widget Function(
 /// inside, on the [KitoPlayerTheme.backgroundColor].
 ///
 /// It keeps the screen on while the video plays, and as long as any player
-/// plays: several players, as in a feed of pages, share the screen lock. It
-/// pauses the video when the app goes to the background, and shows it full
-/// screen when its controller asks for it, turning the device to suit the
-/// video. See [KitoPlayerConfig.keepScreenOn] and
+/// plays: several players, as in a feed of pages, share the screen lock. Its
+/// controller pauses the video when the app goes to the background, and the
+/// player shows it full screen when the controller asks for it, turning the
+/// device to suit the video. See [KitoPlayerConfig.keepScreenOn] and
 /// [KitoPlayerConfig.pauseInBackground].
 ///
 /// It speaks the language of the app's `Localizations`, English or French,
@@ -213,7 +213,6 @@ class KitoPlayer extends StatefulWidget {
 
 class _KitoPlayerState extends State<KitoPlayer> {
   late KitoPlayerController _controller;
-  late final AppLifecycleListener _lifecycle;
   bool _ownsController = false;
   bool _playing = false;
   bool _fullscreen = false;
@@ -225,7 +224,6 @@ class _KitoPlayerState extends State<KitoPlayer> {
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onPause: _onAppPaused);
     _attach();
   }
 
@@ -255,13 +253,8 @@ class _KitoPlayerState extends State<KitoPlayer> {
 
   @override
   void dispose() {
-    _lifecycle.dispose();
     _detach();
     super.dispose();
-  }
-
-  void _onAppPaused() {
-    if (_controller.config.pauseInBackground) unawaited(_controller.pause());
   }
 
   void _attach() {

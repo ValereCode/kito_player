@@ -9,6 +9,9 @@ import '../../helpers/fake_player_engine.dart';
 const _source = VideoSource.network('https://example.com/video.mp4');
 
 void main() {
+  // Une fois initialisé, le contrôleur écoute le cycle de vie de l'app.
+  final binding = TestWidgetsFlutterBinding.ensureInitialized();
+
   late FakeEngineFactory engines;
   late List<KitoPlayerEvent> events;
 
@@ -425,6 +428,82 @@ void main() {
       await replaying;
 
       expect(engines.engines.map((engine) => engine.disposeCount), [1, 1]);
+    });
+  });
+
+  // Sans KitoPlayer, comme sous une interface maison avec KitoVideoView.
+  group('arrière-plan, sans KitoPlayer', () {
+    // AppLifecycleListener refuse les sauts d'état : on passe par chacun.
+    Future<void> goTo(List<AppLifecycleState> states) async {
+      for (final state in states) {
+        binding.handleAppLifecycleStateChanged(state);
+        await flushEvents();
+      }
+    }
+
+    const toBackground = [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ];
+    const toForeground = [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ];
+
+    setUp(
+      () => binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed),
+    );
+
+    test('le contrôleur met la vidéo en pause, et elle y reste au '
+        'retour', () async {
+      final controller = create(config: const KitoPlayerConfig(autoPlay: true));
+      await controller.initialize();
+      final engine = engines.last;
+      expect(controller.value.status, KitoPlayerStatus.playing);
+
+      await goTo(toBackground);
+      expect(engine.calls.last, 'pause');
+      expect(controller.value.status, KitoPlayerStatus.paused);
+
+      engine.calls.clear();
+      await goTo(toForeground);
+      expect(engine.calls, isEmpty);
+      expect(controller.value.status, KitoPlayerStatus.paused);
+    });
+
+    test('pauseInBackground: false laisse jouer la vidéo', () async {
+      final controller = create(
+        config: const KitoPlayerConfig(
+          autoPlay: true,
+          pauseInBackground: false,
+        ),
+      );
+      await controller.initialize();
+
+      await goTo(toBackground);
+      await goTo(toForeground);
+
+      expect(engines.last.calls, isNot(contains('pause')));
+      expect(controller.value.status, KitoPlayerStatus.playing);
+    });
+
+    test('en arrière-plan pendant le chargement, la vidéo ne démarre '
+        'pas', () async {
+      final gate = Completer<void>();
+      engines = FakeEngineFactory(configure: (e) => e.openGate = gate);
+      final controller = create(config: const KitoPlayerConfig(autoPlay: true));
+      final loading = controller.initialize();
+      await flushEvents();
+
+      await goTo(toBackground);
+      gate.complete();
+      await loading;
+      await goTo(toForeground);
+
+      expect(engines.last.calls, isNot(contains('play')));
+      expect(controller.value.status, KitoPlayerStatus.ready);
     });
   });
 
