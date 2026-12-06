@@ -268,9 +268,163 @@ void main() {
       await flushEvents();
 
       expect(engine.seekTargets.last, Duration.zero);
+      expect(engines.engines, hasLength(1));
       expect(controller.value.status, KitoPlayerStatus.playing);
       expect(events.whereType<KitoCompletedEvent>(), hasLength(1));
       expect(events.whereType<KitoPlayEvent>().last.isFirstPlay, isFalse);
+    });
+  });
+
+  // Comme video_player sur Android : une recherche après la fin peut y
+  // bloquer le décodeur vidéo, et le contrôleur rouvre la vidéo à la place.
+  group('après la fin, avec un moteur qui ne sait plus chercher', () {
+    /// Les moteurs après le premier attendent [gate] pour s'ouvrir, et
+    /// échouent avec [error] s'il est donné.
+    FakeEngineFactory stuckAtEnd({Completer<void>? gate, Object? error}) {
+      var created = 0;
+      return FakeEngineFactory(
+        configure: (engine) {
+          engine.canSeekAfterEnd = false;
+          if (created++ == 0) return;
+          engine
+            ..openGate = gate
+            ..openError = error;
+        },
+      );
+    }
+
+    /// Un contrôleur arrivé à la fin, à 1,5x et au volume 0,4.
+    Future<KitoPlayerController> ended() async {
+      final controller = create();
+      await controller.initialize();
+      await controller.setSpeed(1.5);
+      await controller.setVolume(0.4);
+      await controller.play();
+      engines.last.emitCompleted();
+      expect(controller.value.status, KitoPlayerStatus.completed);
+      return controller;
+    }
+
+    setUp(() => engines = stuckAtEnd());
+
+    test('Revoir repart du début dans un moteur neuf, à la même vitesse et '
+        'au même volume', () async {
+      final controller = await ended();
+      final first = engines.last;
+
+      await controller.play();
+      await flushEvents();
+
+      final next = engines.last;
+      expect(engines.engines, hasLength(2));
+      expect(first.seekTargets, isEmpty);
+      expect(first.disposeCount, 1);
+      expect(controller.engine, same(next));
+      expect(next.seekTargets, isEmpty);
+      expect(
+        next.calls,
+        containsAllInOrder(['open', 'setSpeed', 'setVolume', 'play']),
+      );
+      final value = controller.value;
+      expect(value.status, KitoPlayerStatus.playing);
+      expect(value.position, Duration.zero);
+      expect(value.speed, 1.5);
+      expect(value.volume, 0.4);
+      expect(events.whereType<KitoPlayEvent>().last.isFirstPlay, isFalse);
+    });
+
+    test('pendant le chargement, la dernière image reste à l’écran, en '
+        'attente, à 0:00', () async {
+      final gate = Completer<void>();
+      engines = stuckAtEnd(gate: gate);
+      final controller = await ended();
+      final first = engines.last;
+
+      final replaying = controller.play();
+      await flushEvents();
+      expect(controller.engine, same(first));
+      expect(controller.value.status, KitoPlayerStatus.buffering);
+      expect(controller.value.position, Duration.zero);
+
+      gate.complete();
+      await replaying;
+      expect(controller.engine, same(engines.last));
+      expect(controller.value.status, KitoPlayerStatus.playing);
+    });
+
+    test('une pause pendant le chargement laisse la vidéo en pause au '
+        'début', () async {
+      final gate = Completer<void>();
+      engines = stuckAtEnd(gate: gate);
+      final controller = await ended();
+
+      final replaying = controller.play();
+      await flushEvents();
+      await controller.pause();
+      gate.complete();
+      await replaying;
+
+      expect(engines.last.calls, isNot(contains('play')));
+      expect(controller.value.status, KitoPlayerStatus.paused);
+      expect(controller.value.position, Duration.zero);
+    });
+
+    test('chercher après la fin rouvre la vidéo à cette position, en '
+        'pause', () async {
+      final controller = await ended();
+      final first = engines.last;
+
+      await controller.seekTo(const Duration(seconds: 30));
+      await flushEvents();
+
+      final next = engines.last;
+      expect(engines.engines, hasLength(2));
+      expect(first.seekTargets, isEmpty);
+      expect(next.seekTargets, [const Duration(seconds: 30)]);
+      expect(next.calls, isNot(contains('play')));
+      expect(controller.value.status, KitoPlayerStatus.paused);
+      expect(controller.value.position, const Duration(seconds: 30));
+      expect(
+        events.whereType<KitoSeekEvent>().last.to,
+        const Duration(seconds: 30),
+      );
+    });
+
+    test('si la vidéo ne se rouvre pas, le moteur d’origine repart du '
+        'début', () async {
+      engines = stuckAtEnd(error: const KitoNetworkException('offline'));
+      final controller = await ended();
+      final first = engines.last;
+
+      await controller.play();
+      await flushEvents();
+
+      expect(engines.engines, hasLength(2));
+      expect(engines.last.disposeCount, 1);
+      expect(controller.engine, same(first));
+      expect(first.seekTargets, [Duration.zero]);
+      expect(first.calls.last, 'play');
+      expect(controller.value.status, KitoPlayerStatus.playing);
+      expect(controller.value.error, isNull);
+      expect(
+        events.whereType<KitoErrorEvent>().single.error,
+        isA<KitoNetworkException>(),
+      );
+    });
+
+    test('libérer le contrôleur pendant le chargement libère les deux '
+        'moteurs', () async {
+      final gate = Completer<void>();
+      engines = stuckAtEnd(gate: gate);
+      final controller = await ended();
+
+      final replaying = controller.play();
+      await flushEvents();
+      controller.dispose();
+      gate.complete();
+      await replaying;
+
+      expect(engines.engines.map((engine) => engine.disposeCount), [1, 1]);
     });
   });
 

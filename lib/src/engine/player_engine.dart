@@ -41,6 +41,14 @@ abstract class PlayerEngine {
   /// Moves playback to [position].
   Future<void> seekTo(Duration position);
 
+  /// Whether [seekTo] still works once the video has ended. True by default.
+  ///
+  /// When false, `KitoPlayerController` opens the source again in a new
+  /// engine to start over or to seek from the end, as for a quality change.
+  /// `VideoPlayerEngine` is false on Android, where a seek after the end can
+  /// leave the video decoder stuck for up to a minute on some devices.
+  bool get canSeekAfterEnd => true;
+
   /// Sets the playback speed, 1 being normal speed.
   Future<void> setSpeed(double speed);
 

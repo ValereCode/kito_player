@@ -21,7 +21,8 @@ import 'package:video_player/video_player.dart';
 /// resumes when it comes back. On Android, where `video_player` can report
 /// buffering while the video plays, it reports a stall only when nothing is
 /// loaded ahead, when the native player stops although playback is wanted,
-/// or when the position stands still.
+/// or when the position stands still. There too, [canSeekAfterEnd] is
+/// false: the controller starts over in a new engine.
 ///
 /// ```dart
 /// KitoPlayerController(
@@ -106,6 +107,12 @@ class VideoPlayerEngine extends PlayerEngine {
   Future<void> seekTo(Duration position) async {
     await _activeController?.seekTo(position);
   }
+
+  /// False on Android: once the video has ended, a seek can leave the video
+  /// decoder stuck for up to a minute on some devices, such as a Pixel 6,
+  /// with `video_player` alone too.
+  @override
+  bool get canSeekAfterEnd => defaultTargetPlatform != TargetPlatform.android;
 
   @override
   Future<void> setSpeed(double speed) async {

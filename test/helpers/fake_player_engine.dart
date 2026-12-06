@@ -34,6 +34,11 @@ class FakePlayerEngine extends PlayerEngine {
   /// vrai moteur.
   Object? openError;
 
+  /// Faux pour imiter `video_player` sur Android, qu'une recherche après la
+  /// fin peut bloquer.
+  @override
+  bool canSeekAfterEnd = true;
+
   final _CountingNotifier _state = _CountingNotifier();
 
   /// Méthodes appelées, dans l'ordre.
