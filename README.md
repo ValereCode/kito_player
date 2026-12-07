@@ -359,7 +359,7 @@ cd example
 flutter run
 ```
 
-## Not in 0.1
+## Not in 0.2
 
 Picture-in-picture and background playback (planned for 1.1), disk cache and offline downloads, Chromecast and AirPlay, DRM, ads, and a vertical feed that swipes from one video to the next (a separate package, later). Web and desktop compile but are not tested.
 
