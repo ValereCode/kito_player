@@ -96,6 +96,33 @@ void main() {
     );
   });
 
+  group('boucle', () {
+    late VideoPlayerPlatform original;
+    late FakeVideoPlayerPlatform platform;
+
+    setUp(() {
+      original = VideoPlayerPlatform.instance;
+      platform = FakeVideoPlayerPlatform();
+      VideoPlayerPlatform.instance = platform;
+    });
+
+    tearDown(() => VideoPlayerPlatform.instance = original);
+
+    testWidgets('setLooping passe à video_player, qui fait boucler le lecteur '
+        'natif', (tester) async {
+      final engine = VideoPlayerEngine();
+      await engine.open(const VideoSource.network('https://a.test/v.mp4'));
+      expect(platform.loopings, [false]);
+
+      await engine.setLooping(looping: true);
+
+      expect(platform.loopings, [false, true]);
+      // Libéré sans l'attendre : voir les tests des URI de contenu.
+      unawaited(engine.dispose());
+      await tester.pump();
+    });
+  });
+
   // Le vrai moteur, sur une plateforme video_player factice : sans réglage,
   // video_player met la vidéo en pause en arrière-plan puis la relance au
   // retour, ce que seul pauseInBackground doit décider.

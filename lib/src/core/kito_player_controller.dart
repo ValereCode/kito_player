@@ -390,6 +390,7 @@ class KitoPlayerController extends ChangeNotifier
       }
       if (_speed != 1) await next.setSpeed(_speed);
       if (_volume != 1) await next.setVolume(_volume);
+      if (config.loop) await next.setLooping(looping: true);
       if (stillPending() && _playIntent) await next.play();
       if (!stillPending()) return null;
     } on Object catch (error) {
@@ -532,6 +533,7 @@ class KitoPlayerController extends ChangeNotifier
       if (!_isCurrent(engine)) return;
       if (_speed != 1) await engine.setSpeed(_speed);
       if (_volume != 1) await engine.setVolume(_volume);
+      if (config.loop) await engine.setLooping(looping: true);
       final start =
           resumeAt ?? config.startAt ?? await _readSavedPosition(engine);
       if (!_isCurrent(engine)) return;

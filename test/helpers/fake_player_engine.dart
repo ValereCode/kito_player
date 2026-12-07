@@ -39,6 +39,9 @@ class FakePlayerEngine extends PlayerEngine {
   @override
   bool canSeekAfterEnd = true;
 
+  /// Dernier réglage reçu par [setLooping].
+  bool looping = false;
+
   final _CountingNotifier _state = _CountingNotifier();
 
   /// Méthodes appelées, dans l'ordre.
@@ -113,6 +116,12 @@ class FakePlayerEngine extends PlayerEngine {
   Future<void> setVolume(double volume) async {
     calls.add('setVolume');
     _state.value = current.copyWith(volume: volume);
+  }
+
+  @override
+  Future<void> setLooping({required bool looping}) async {
+    calls.add('setLooping');
+    this.looping = looping;
   }
 
   @override

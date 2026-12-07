@@ -152,7 +152,8 @@ class KitoPlayer extends StatefulWidget {
   final KitoPlayerWidgetBuilder? controlsBuilder;
 
   /// Replaces the controls once the video has ended, instead of the replay
-  /// button and the [onNext] countdown.
+  /// button and the [onNext] countdown. Never shown while
+  /// `KitoPlayerConfig.loop` plays the video in a loop.
   final KitoPlayerWidgetBuilder? endScreenBuilder;
 
   /// Buttons added to the top bar of the default controls.
@@ -205,6 +206,10 @@ class KitoPlayer extends StatefulWidget {
   /// Starts the next video. When set, the end of the video shows an
   /// « Up next » countdown of `KitoPlayerConfig.nextCountdown` that calls
   /// it, unless the user cancels it.
+  ///
+  /// A video that `KitoPlayerConfig.loop` plays in a loop never ends, so it
+  /// never calls it: the loop wins, as YouTube's « Loop video » turns
+  /// autoplay off.
   ///
   /// Typically, rebuild the player with the next source:
   ///

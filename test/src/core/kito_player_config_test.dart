@@ -6,6 +6,7 @@ void main() {
   const custom = KitoPlayerConfig(
     autoPlay: true,
     startAt: Duration(seconds: 42),
+    loop: true,
     aspectRatio: 4 / 3,
     positionSaveInterval: Duration(seconds: 10),
     seekStep: Duration(seconds: 15),
@@ -33,6 +34,7 @@ void main() {
 
     expect(config.autoPlay, isFalse);
     expect(config.startAt, isNull);
+    expect(config.loop, isFalse);
     expect(config.aspectRatio, 16 / 9);
     expect(config.positionSaveInterval, const Duration(seconds: 5));
     expect(config.seekStep, const Duration(seconds: 10));
@@ -70,6 +72,7 @@ void main() {
     final copy = const KitoPlayerConfig().copyWith(
       autoPlay: custom.autoPlay,
       startAt: custom.startAt,
+      loop: custom.loop,
       aspectRatio: custom.aspectRatio,
       positionSaveInterval: custom.positionSaveInterval,
       seekStep: custom.seekStep,
@@ -110,6 +113,7 @@ void main() {
     final variants = [
       custom.copyWith(autoPlay: false),
       custom.copyWith(startAt: Duration.zero),
+      custom.copyWith(loop: false),
       custom.copyWith(aspectRatio: 1),
       custom.copyWith(positionSaveInterval: Duration.zero),
       custom.copyWith(seekStep: const Duration(seconds: 5)),

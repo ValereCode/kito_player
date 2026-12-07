@@ -699,6 +699,75 @@ void main() {
     });
   });
 
+  group('boucle', () {
+    const looping = KitoPlayerConfig(autoPlay: true, loop: true);
+
+    test('loop fait boucler le moteur, une fois la vidéo ouverte', () async {
+      final controller = create(config: looping);
+      await controller.initialize();
+
+      final engine = engines.last;
+      expect(engine.looping, isTrue);
+      expect(engine.calls, containsAllInOrder(['open', 'setLooping', 'play']));
+    });
+
+    test('sans loop, le moteur ne reçoit aucun réglage de boucle', () async {
+      final controller = create(config: const KitoPlayerConfig(autoPlay: true));
+      await controller.initialize();
+
+      expect(engines.last.calls, isNot(contains('setLooping')));
+    });
+
+    test('chaque nouveau moteur boucle aussi : nouvelle qualité, nouvel '
+        'essai après une erreur', () async {
+      const sd = VideoQuality(label: '360p', url: 'https://example.com/360');
+      const source = VideoSource.network(
+        'https://example.com/master.m3u8',
+        qualities: [sd],
+      );
+      var created = 0;
+      engines = FakeEngineFactory(
+        configure: (engine) {
+          if (created++ == 0) {
+            engine.openError = const KitoNetworkException('offline');
+          }
+        },
+      );
+      final controller = create(source: source, config: looping);
+      await controller.initialize();
+      expect(controller.value.status, KitoPlayerStatus.error);
+
+      await controller.retry();
+      expect(engines.engines, hasLength(2));
+      expect(engines.last.looping, isTrue);
+
+      await controller.setQuality(sd);
+      await flushEvents();
+      expect(engines.engines, hasLength(3));
+      expect(engines.last.looping, isTrue);
+      expect(controller.value.status, KitoPlayerStatus.playing);
+    });
+
+    test('quand la vidéo repart du début, rien ne finit : ni completed, ni '
+        'événement de fin, et la position reste mémorisée', () async {
+      final store = KitoMemoryPositionStore();
+      final controller = create(config: looping, positionStore: store);
+      await controller.initialize();
+
+      engines.last
+        ..emitPosition(const Duration(minutes: 1, seconds: 59))
+        ..emitPosition(const Duration(milliseconds: 100));
+      await flushEvents();
+
+      expect(controller.value.status, KitoPlayerStatus.playing);
+      expect(events.whereType<KitoCompletedEvent>(), isEmpty);
+      expect(
+        store.positions[_source.resumeKey],
+        const Duration(milliseconds: 100),
+      );
+    });
+  });
+
   group('reprise de position', () {
     test('reprend à la position enregistrée', () async {
       final store = KitoMemoryPositionStore();

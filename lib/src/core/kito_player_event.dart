@@ -76,7 +76,8 @@ final class KitoSeekEvent extends KitoPlayerEvent {
   String toString() => 'KitoSeekEvent(from: $from, to: $to)';
 }
 
-/// Playback reached the end of the video.
+/// Playback reached the end of the video. Never sent while
+/// `KitoPlayerConfig.loop` plays it in a loop.
 ///
 /// ```dart
 /// controller.events.listen((event) {

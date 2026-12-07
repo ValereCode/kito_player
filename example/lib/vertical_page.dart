@@ -30,11 +30,13 @@ const _config = KitoPlayerConfig(
   orientationsAfterFullscreen: [DeviceOrientation.portraitUp],
 );
 
-/// Les statuts de la visionneuse, sans les gestes du lecteur : il capterait
-/// sinon tout glissement sur la vidéo (recherche, plein écran), et le
-/// balayage n'atteindrait plus la page. Un toucher affiche les commandes.
+/// Les statuts de la visionneuse tournent en boucle, comme des Shorts. Ils
+/// n'ont pas les gestes du lecteur : il capterait sinon tout glissement sur
+/// la vidéo (recherche, plein écran), et le balayage n'atteindrait plus la
+/// page. Un toucher affiche les commandes.
 const _statusConfig = KitoPlayerConfig(
   autoPlay: true,
+  loop: true,
   orientationsAfterFullscreen: [DeviceOrientation.portraitUp],
   enableGestures: false,
 );
@@ -108,7 +110,9 @@ class _VerticalPageState extends State<VerticalPage> with _StatusActions {
               'pas dans le lecteur 16:9 ci-dessus, mais dans la visionneuse, '
               'pleine page et sans plein écran, comme dans une app de '
               'statuts. On y passe d’un statut au suivant en balayant vers '
-              'le haut, chacun avec son lecteur : l’écran reste allumé.\n\n'
+              'le haut, chacun avec son lecteur : l’écran reste allumé. '
+              'Chaque statut y tourne en boucle (loop: true), sans écran '
+              'de fin.\n\n'
               'Republier et Télécharger changent d’icône une fois touchés, '
               'et chaque action affiche une snack bar, plein écran compris.',
             ),

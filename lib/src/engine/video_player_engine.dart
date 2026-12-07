@@ -142,6 +142,14 @@ class VideoPlayerEngine extends PlayerEngine {
     await _activeController?.setVolume(volume);
   }
 
+  /// Loops with `video_player`: on Android, ExoPlayer's repeat mode starts
+  /// over without ever reaching the end, hence without the stall that
+  /// [canSeekAfterEnd] avoids.
+  @override
+  Future<void> setLooping({required bool looping}) async {
+    await _activeController?.setLooping(looping);
+  }
+
   @override
   Widget buildView(BuildContext context) {
     final controller = _activeController;

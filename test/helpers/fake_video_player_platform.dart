@@ -16,6 +16,10 @@ class FakeVideoPlayerPlatform extends VideoPlayerPlatform {
   /// Options de chaque lecteur créé, avec sa source.
   final List<VideoCreationOptions> created = <VideoCreationOptions>[];
 
+  /// Réglages de boucle reçus, dans l'ordre : video_player envoie `false` à
+  /// l'initialisation de chaque lecteur, puis chaque valeur demandée.
+  final List<bool> loopings = <bool>[];
+
   final Map<int, StreamController<VideoEvent>> _events = {};
   int _nextPlayerId = 1;
 
@@ -45,7 +49,8 @@ class FakeVideoPlayerPlatform extends VideoPlayerPlatform {
   Future<void> setMixWithOthers(bool mixWithOthers) async {}
 
   @override
-  Future<void> setLooping(int playerId, bool looping) async {}
+  Future<void> setLooping(int playerId, bool looping) async =>
+      loopings.add(looping);
 
   @override
   Future<void> play(int playerId) async => calls.add('play');

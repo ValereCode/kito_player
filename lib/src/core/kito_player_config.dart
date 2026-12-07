@@ -18,6 +18,7 @@ class KitoPlayerConfig {
   const new({
     this.autoPlay = false,
     this.startAt,
+    this.loop = false,
     this.aspectRatio = 16 / 9,
     this.positionSaveInterval = const Duration(seconds: 5),
     this.seekStep = const Duration(seconds: 10),
@@ -47,6 +48,19 @@ class KitoPlayerConfig {
   ///
   /// Takes precedence over a position remembered by a `KitoPositionStore`.
   final Duration? startAt;
+
+  /// Plays the video in a loop: at the end, playback goes on from the start,
+  /// as for a short clip or a status.
+  ///
+  /// The video then never ends: no `KitoPlayerStatus.completed`, no
+  /// `KitoCompletedEvent`, no replay button, no end screen, and no « Up next »
+  /// countdown even when `KitoPlayer.onNext` is set. A `KitoPositionStore`
+  /// keeps the position as for a video left midway.
+  ///
+  /// The engine loops on its own: `VideoPlayerEngine` uses the repeat mode
+  /// of the native player. An engine that leaves `PlayerEngine.setLooping`
+  /// as it is plays the video to its end, as without this setting.
+  final bool loop;
 
   /// Width-to-height ratio of the player when its parent does not bound its
   /// height, as in a `Column`. The video keeps its own ratio inside.
@@ -162,6 +176,7 @@ class KitoPlayerConfig {
   KitoPlayerConfig copyWith({
     bool? autoPlay,
     Duration? startAt,
+    bool? loop,
     double? aspectRatio,
     Duration? positionSaveInterval,
     Duration? seekStep,
@@ -186,6 +201,7 @@ class KitoPlayerConfig {
     return KitoPlayerConfig(
       autoPlay: autoPlay ?? this.autoPlay,
       startAt: startAt ?? this.startAt,
+      loop: loop ?? this.loop,
       aspectRatio: aspectRatio ?? this.aspectRatio,
       positionSaveInterval: positionSaveInterval ?? this.positionSaveInterval,
       seekStep: seekStep ?? this.seekStep,
@@ -219,6 +235,7 @@ class KitoPlayerConfig {
       other is KitoPlayerConfig &&
       other.autoPlay == autoPlay &&
       other.startAt == startAt &&
+      other.loop == loop &&
       other.aspectRatio == aspectRatio &&
       other.positionSaveInterval == positionSaveInterval &&
       other.seekStep == seekStep &&
@@ -247,6 +264,7 @@ class KitoPlayerConfig {
   int get hashCode => Object.hashAll([
     autoPlay,
     startAt,
+    loop,
     aspectRatio,
     positionSaveInterval,
     seekStep,

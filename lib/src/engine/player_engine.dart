@@ -55,6 +55,14 @@ abstract class PlayerEngine {
   /// Sets the volume of the player, from 0 to 1.
   Future<void> setVolume(double volume);
 
+  /// Plays the video in a loop while [looping] is true: at the end, playback
+  /// goes on from the start, and [state] never reports the video completed.
+  ///
+  /// `KitoPlayerController` calls it once the video is open, when
+  /// `KitoPlayerConfig.loop` is set. The default does nothing: an engine
+  /// that cannot loop plays the video to its end.
+  Future<void> setLooping({required bool looping}) async {}
+
   /// Builds the widget that displays the video frames, at the size its
   /// parent gives it. Only called once [open] has completed.
   Widget buildView(BuildContext context);

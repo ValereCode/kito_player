@@ -19,6 +19,7 @@ La v1 est un lecteur vidéo Flutter publié sur pub.dev dont les contrôles, les
 - Vidéos verticales : plein écran portrait, actions latérales et texte façon Shorts (ajout du 06/12/2026, pour les apps de statuts)
 - Sous-titres SRT/WebVTT stylables
 - Reprise de position, écran « vidéo suivante » avec compte à rebours
+- Lecture en boucle (`KitoPlayerConfig.loop`), sans fin de vidéo (ajout du 07/12/2026, pour les statuts et les clips courts)
 - Thème complet + traductions FR/EN intégrées
 
 **Exclu de la v1** (v1.x ou v2)

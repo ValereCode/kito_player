@@ -32,7 +32,7 @@ One line gives you a complete player: animated controls that hide by themselves,
 | Full screen | Landscape or portrait from the video's ratio, immersive mode, system bars and orientation restored on exit |
 | Vertical videos | Shorts-style actions — repost, share, download… — stacked on the right, and a caption at the bottom left, in portrait full screen or any player taller than wide; they stay while the controls fade |
 | Subtitles | SRT and WebVTT, parsed in Dart, from the network, an asset, a file or memory, fully styled by the theme |
-| End of video | Replay button, or an « Up next » card with a 5 s circular countdown you can cancel |
+| End of video | Replay button, or an « Up next » card with a 5 s circular countdown you can cancel; or no end at all, with `loop` |
 | Resume | Playback resumes where it was left, through your own storage (`KitoPositionStore`) |
 | Theme | Three presets — `youtube`, `minimal`, `cinematic` — and every color, size, duration and icon in `KitoPlayerTheme` |
 | Languages | English and French built in, following the app's locale; any text can be replaced |
@@ -218,6 +218,8 @@ KitoPlayer(
 They show in portrait full screen and in any player taller than wide, such as a viewer that fills the page, but not in a 16:9 player. They stay while the other controls fade, step aside while the progress bar is dragged, and follow your rebuilds, full screen included: a `setState` that turns « Download » into « Saved » updates the full-screen page too. In an app built on `material_ui`, your snack bars also show over full screen; in an app still on `package:flutter/material.dart`, they show on the page underneath, hidden until full screen closes. To show them over full screen there too, wrap the page in your own `Scaffold`: `fullscreenBuilder: (context, page) => Scaffold(body: page)`. Style them with `sideActionBackground`, `sideActionIconSize`, `sideActionTextStyle` and `sideInfoTextStyle`. With `controlsBuilder`, pass them to `KitoControls`.
 
 In a feed or a status viewer where each page of a `PageView` holds a player, turn the player's gestures off with `KitoPlayerConfig(enableGestures: false)`. With gestures on, the player takes every drag that starts on the video, in any direction, and the pages would not move. A tap still shows the controls.
+
+Statuses and short clips can play in a loop, as in Shorts, with `KitoPlayerConfig(loop: true)`. The video then never ends: no replay button, no end screen, no « Up next » countdown even with `onNext`, and no `KitoCompletedEvent`. A `KitoPositionStore` keeps its position as for a video left midway.
 
 ## Theming
 
