@@ -20,6 +20,9 @@ class FakeVideoPlayerPlatform extends VideoPlayerPlatform {
   /// l'initialisation de chaque lecteur, puis chaque valeur demandée.
   final List<bool> loopings = <bool>[];
 
+  /// Position que video_player relève, toutes les 100 ms pendant la lecture.
+  Duration position = Duration.zero;
+
   final Map<int, StreamController<VideoEvent>> _events = {};
   int _nextPlayerId = 1;
 
@@ -69,7 +72,7 @@ class FakeVideoPlayerPlatform extends VideoPlayerPlatform {
       calls.add('seekTo');
 
   @override
-  Future<Duration> getPosition(int playerId) async => Duration.zero;
+  Future<Duration> getPosition(int playerId) async => position;
 
   @override
   Widget buildViewWithOptions(VideoViewOptions options) =>

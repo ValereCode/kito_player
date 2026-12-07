@@ -145,6 +145,10 @@ class VideoPlayerEngine extends PlayerEngine {
   /// Loops with `video_player`: on Android, ExoPlayer's repeat mode starts
   /// over without ever reaching the end, hence without the stall that
   /// [canSeekAfterEnd] avoids.
+  ///
+  /// While it loops, [state] never reports the video completed, not even
+  /// for the position update that falls on the end as the loop starts over,
+  /// which `video_player` reports as completed.
   @override
   Future<void> setLooping({required bool looping}) async {
     await _activeController?.setLooping(looping);
@@ -245,7 +249,9 @@ class VideoPlayerEngine extends PlayerEngine {
         isInitialized: value.isInitialized,
         isPlaying: value.isPlaying,
         isBuffering: buffering,
-        isCompleted: value.isCompleted,
+        // video_player says the video is completed whenever a position update
+        // falls on its end, even as a loop starts over.
+        isCompleted: value.isCompleted && !value.isLooping,
         position: value.position,
         duration: value.duration,
         buffered: bufferedEnd,

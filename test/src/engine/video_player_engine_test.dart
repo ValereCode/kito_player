@@ -121,6 +121,73 @@ void main() {
       unawaited(engine.dispose());
       await tester.pump();
     });
+
+    // Mesuré sur un Pixel 6 : quand la boucle repart, ExoPlayer donne parfois
+    // une position au-delà de la fin, que video_player ramène à la durée en
+    // disant la vidéo terminée, le temps d'un relevé.
+    const pastTheEnd = Duration(seconds: 31);
+
+    testWidgets('en boucle, une position relevée à la fin ne termine pas la '
+        'vidéo', (tester) async {
+      final engine = VideoPlayerEngine();
+      await engine.open(const VideoSource.network('https://a.test/v.mp4'));
+      await engine.setLooping(looping: true);
+      await engine.play();
+
+      platform.position = pastTheEnd;
+      await tester.pump(const Duration(milliseconds: 100));
+
+      final state = engine.state.value;
+      expect(state.position, const Duration(seconds: 30));
+      expect(state.isPlaying, isTrue);
+      expect(state.isCompleted, isFalse);
+      unawaited(engine.dispose());
+      await tester.pump();
+    });
+
+    testWidgets('sans boucle, la même position termine la vidéo', (
+      tester,
+    ) async {
+      final engine = VideoPlayerEngine();
+      await engine.open(const VideoSource.network('https://a.test/v.mp4'));
+      await engine.play();
+
+      platform.position = pastTheEnd;
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(engine.state.value.isCompleted, isTrue);
+      unawaited(engine.dispose());
+      await tester.pump();
+    });
+
+    testWidgets('avec le contrôleur, la vidéo en boucle reste en lecture, sans '
+        'KitoCompletedEvent ni oubli de la position', (tester) async {
+      final store = _MemoryPositionStore();
+      final controller = KitoPlayerController(
+        source: const VideoSource.network('https://a.test/v.mp4'),
+        config: const KitoPlayerConfig(autoPlay: true, loop: true),
+        positionStore: store,
+      );
+      // Sans garder l'abonnement : le flux se ferme avec le contrôleur, et
+      // attendre son annulation, un futur de la zone racine, figerait le
+      // test.
+      final events = <KitoPlayerEvent>[];
+      controller.events.listen(events.add);
+      await controller.initialize();
+      await tester.pump();
+      expect(platform.loopings, [false, true]);
+      expect(controller.value.isPlaying, isTrue);
+
+      platform.position = pastTheEnd;
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(controller.value.position, const Duration(seconds: 30));
+      expect(controller.value.status, KitoPlayerStatus.playing);
+      expect(events.whereType<KitoCompletedEvent>(), isEmpty);
+      expect(store.removed, isEmpty);
+      controller.dispose();
+      await tester.pump();
+    });
   });
 
   // Le vrai moteur, sur une plateforme video_player factice : sans réglage,
@@ -222,4 +289,15 @@ void main() {
       await release(tester, controller);
     });
   });
+}
+
+/// Un [KitoMemoryPositionStore] qui note chaque clé oubliée.
+class _MemoryPositionStore extends KitoMemoryPositionStore {
+  final List<String> removed = <String>[];
+
+  @override
+  Future<void> remove(String key) async {
+    removed.add(key);
+    await super.remove(key);
+  }
 }
