@@ -24,7 +24,7 @@ One line gives you a complete player: animated controls that hide by themselves,
 
 | Area | What you get |
 | --- | --- |
-| Sources | Network MP4 and HLS with HTTP headers, local files, assets |
+| Sources | Network MP4 and HLS with HTTP headers, local files, assets, Android content URIs |
 | Controls | Black gradients instead of a flat veil, play/pause morph, auto-hide after 3 s of playback, thin progress line while hidden, optional ±10 s buttons |
 | Gestures | Double-tap ±10 s that adds up (20 s, 30 s…) with a ripple and chevrons · long press for 2× with a haptic tick · drag to seek with the target time, the offset and a thumbnail · in full screen, vertical swipes for brightness (left) and volume (right) · swipe up for full screen, down to leave it · pinch in full screen to fill the screen |
 | Progress bar | Buffered range, a track that thickens under the finger, chapters as segments, a 16:9 thumbnail bubble with time and chapter |
@@ -90,6 +90,19 @@ Full screen turns the device to landscape: keep the landscape orientations in `U
 ```dart
 KitoPlayer(source: VideoSource.network('https://example.com/video.m3u8'))
 ```
+
+### Sources
+
+A `VideoSource` says where the video comes from:
+
+| Source | Plays |
+| --- | --- |
+| `VideoSource.network(url)` | Progressive MP4 or HLS over HTTP(S), with optional `headers` and `qualities` |
+| `VideoSource.file(path)` | A video file on the device |
+| `VideoSource.asset('assets/intro.mp4')` | A Flutter asset of the app, or of a `package` |
+| `VideoSource.contentUri(uri)` | Android only: a `content://` URI, such as a document picked with the Storage Access Framework or a MediaStore entry |
+
+Each one also takes a `title`, `subtitles`, `chapters`, preview `thumbnails` and an `id` under which the playback position is remembered. On a platform other than Android, a content URI fails to load with a `KitoUnsupportedFormatException`.
 
 ### With your own controller
 

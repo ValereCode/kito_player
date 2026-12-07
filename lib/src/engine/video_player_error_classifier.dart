@@ -30,10 +30,10 @@ KitoPlayerException classifyVideoPlayerError(
   if (text.contains('source error')) {
     return switch (source) {
       NetworkVideoSource() => KitoNetworkException(description, cause: cause),
-      FileVideoSource() || AssetVideoSource() => KitoSourceNotFoundException(
-        description,
-        cause: cause,
-      ),
+      // A content URI is a document on the device: removed, or its
+      // permission revoked, it is gone rather than out of reach.
+      FileVideoSource() || AssetVideoSource() || ContentUriVideoSource() =>
+        KitoSourceNotFoundException(description, cause: cause),
     };
   }
   return KitoPlaybackException(description, cause: cause);

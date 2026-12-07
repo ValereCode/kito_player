@@ -4,12 +4,13 @@ import 'package:kito_player/src/core/thumbnail_sprite.dart';
 import 'package:kito_player/src/core/video_quality.dart';
 import 'package:kito_player/src/subtitles/subtitle_track.dart';
 
-/// Where a video comes from: the network, a file on the device or an asset,
-/// with what goes along: subtitles, chapters and preview images.
+/// Where a video comes from: the network, a file on the device, an asset, or
+/// an Android content provider, with what goes along: subtitles, chapters and
+/// preview images.
 ///
-/// Create one with [VideoSource.network], [VideoSource.file] or
-/// [VideoSource.asset], then hand it to a `KitoPlayer` or a
-/// `KitoPlayerController`:
+/// Create one with [VideoSource.network], [VideoSource.file],
+/// [VideoSource.asset] or [VideoSource.contentUri], then hand it to a
+/// `KitoPlayer` or a `KitoPlayerController`:
 ///
 /// ```dart
 /// KitoPlayer(source: VideoSource.network('https://example.com/video.m3u8'));
@@ -66,6 +67,23 @@ sealed class VideoSource {
     String? title,
     String? id,
   }) = AssetVideoSource;
+
+  /// A video that an Android content provider serves at a `content://`
+  /// [uri], such as a document picked with the Storage Access Framework or
+  /// an entry of the MediaStore.
+  ///
+  /// Android only. The default `VideoPlayerEngine` reads it with
+  /// `video_player`, which supports content URIs on Android alone; on other
+  /// platforms, the web included, loading fails with a
+  /// `KitoUnsupportedFormatException`.
+  const factory contentUri(
+    String uri, {
+    List<SubtitleTrack> subtitles,
+    List<Chapter> chapters,
+    ThumbnailSprite? thumbnails,
+    String? title,
+    String? id,
+  }) = ContentUriVideoSource;
 
   /// Title of the video, shown by the player.
   final String? title;
@@ -242,4 +260,47 @@ final class AssetVideoSource extends VideoSource {
   String toString() => package == null
       ? 'VideoSource.asset($name)'
       : 'VideoSource.asset($name, package: $package)';
+}
+
+/// A [VideoSource] that an Android content provider serves. See
+/// [VideoSource.contentUri].
+///
+/// ```dart
+/// // A status the user picked with the Storage Access Framework.
+/// final source = VideoSource.contentUri(document.uri, title: 'Status');
+/// ```
+final class ContentUriVideoSource extends VideoSource {
+  /// Creates a source for the video at the content [uri].
+  const new(
+    this.uri, {
+    super.subtitles,
+    super.chapters,
+    super.thumbnails,
+    super.title,
+    super.id,
+  }) : super._();
+
+  /// The `content://` URI of the video.
+  final String uri;
+
+  @override
+  String get resumeKey => id ?? uri;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ContentUriVideoSource && other.uri == uri && _sameExtras(other);
+
+  @override
+  int get hashCode => Object.hash(uri, _extrasHash);
+
+  // Only the scheme and the provider: the rest of the URI names the user's
+  // documents.
+  @override
+  String toString() {
+    final parsed = Uri.tryParse(uri);
+    final shape = parsed == null || !parsed.hasScheme || parsed.host.isEmpty
+        ? '...'
+        : '${parsed.scheme}://${parsed.host}/...';
+    return 'VideoSource.contentUri($shape)';
+  }
 }

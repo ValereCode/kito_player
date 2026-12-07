@@ -26,6 +26,18 @@ void main() {
     );
   });
 
+  test('une URI de contenu en erreur de source est introuvable, pas un '
+      'souci de réseau', () {
+    const contentUri = VideoSource.contentUri(
+      'content://media/external/video/media/42',
+    );
+
+    expect(
+      classifyVideoPlayerError(androidSourceError, contentUri),
+      isA<KitoSourceNotFoundException>(),
+    );
+  });
+
   test('reconnaît les messages connus d’Android et d’iOS', () {
     const expectations = <String, Type>{
       'Video player had error androidx.media3.exoplayer.ExoPlaybackException: '

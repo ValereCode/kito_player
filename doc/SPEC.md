@@ -10,7 +10,7 @@ La v1 est un lecteur vidéo Flutter publié sur pub.dev dont les contrôles, les
 
 **Inclus en v1**
 
-- Lecture réseau (MP4, HLS), fichier local et asset
+- Lecture réseau (MP4, HLS), fichier local et asset ; sur Android, URI de contenu `content://` (ajout du 07/12/2026, pour les documents du Storage Access Framework)
 - Overlay de contrôles style YouTube, auto-masqué, animé
 - Gestes : double-tap ±10 s avec ondulation, appui long ×2, glisser vertical luminosité/volume, glisser horizontal pour chercher
 - Barre de progression avec buffer, chapitres et vignettes d'aperçu (sprite ou callback)

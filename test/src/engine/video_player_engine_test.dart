@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,6 +27,73 @@ void main() {
         );
       }
     });
+  });
+
+  group('URI de contenu', () {
+    const uri = 'content://media/external/video/media/42';
+    const source = VideoSource.contentUri(uri);
+    late VideoPlayerPlatform original;
+    late FakeVideoPlayerPlatform platform;
+
+    setUp(() {
+      original = VideoPlayerPlatform.instance;
+      platform = FakeVideoPlayerPlatform();
+      VideoPlayerPlatform.instance = platform;
+    });
+
+    tearDown(() => VideoPlayerPlatform.instance = original);
+
+    // Libéré sans l'attendre, comme dans les tests du cycle de vie : en se
+    // libérant, video_player attend l'annulation de son abonnement, un futur
+    // de la zone racine que le temps simulé ne fait pas avancer.
+    testWidgets(
+      'sur Android, video_player la reçoit comme une URI de contenu',
+      (tester) async {
+        final engine = VideoPlayerEngine();
+
+        await engine.open(source);
+
+        final options = platform.created.single;
+        expect(options.dataSource.sourceType, DataSourceType.contentUri);
+        expect(options.dataSource.uri, uri);
+        expect(options.videoPlayerOptions?.allowBackgroundPlayback, isTrue);
+        expect(engine.state.value.isInitialized, isTrue);
+
+        unawaited(engine.dispose());
+        await tester.pump();
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.android),
+    );
+
+    testWidgets(
+      'ailleurs, l’ouverture échoue d’emblée avec une erreur lisible, sans '
+      'toucher à video_player',
+      (tester) async {
+        final engine = VideoPlayerEngine();
+
+        await expectLater(
+          engine.open(source),
+          throwsA(
+            isA<KitoUnsupportedFormatException>().having(
+              (error) => error.message,
+              'message',
+              contains('Android'),
+            ),
+          ),
+        );
+        expect(platform.calls, isEmpty);
+        expect(engine.state.value.error, isA<KitoUnsupportedFormatException>());
+        await engine.dispose();
+
+        // Le contrôleur la montre comme toute erreur de chargement.
+        final controller = KitoPlayerController(source: source);
+        addTearDown(controller.dispose);
+        await controller.initialize();
+        expect(controller.value.status, KitoPlayerStatus.error);
+        expect(controller.value.error, isA<KitoUnsupportedFormatException>());
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
   });
 
   // Le vrai moteur, sur une plateforme video_player factice : sans réglage,

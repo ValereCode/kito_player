@@ -13,6 +13,9 @@ class FakeVideoPlayerPlatform extends VideoPlayerPlatform {
   /// `dispose`.
   final List<String> calls = <String>[];
 
+  /// Options de chaque lecteur créé, avec sa source.
+  final List<VideoCreationOptions> created = <VideoCreationOptions>[];
+
   final Map<int, StreamController<VideoEvent>> _events = {};
   int _nextPlayerId = 1;
 
@@ -22,6 +25,7 @@ class FakeVideoPlayerPlatform extends VideoPlayerPlatform {
   @override
   Future<int?> createWithOptions(VideoCreationOptions options) async {
     calls.add('create');
+    created.add(options);
     final playerId = _nextPlayerId++;
     _events[playerId] = StreamController<VideoEvent>()
       ..add(

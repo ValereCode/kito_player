@@ -29,6 +29,10 @@ import 'package:video_player/video_player.dart';
 /// stands still. There too, [canSeekAfterEnd] is false: the controller
 /// starts over in a new engine.
 ///
+/// It reads `VideoSource.contentUri` on Android only, as `video_player`
+/// does. Elsewhere, the web included, [open] fails at once with a
+/// [KitoUnsupportedFormatException] that says so.
+///
 /// ```dart
 /// KitoPlayerController(
 ///   source: VideoSource.network(url),
@@ -70,6 +74,15 @@ class VideoPlayerEngine extends PlayerEngine {
       throw StateError('A VideoPlayerEngine opens a single source, once.');
     }
     _source = source;
+    if (source is ContentUriVideoSource && !_readsContentUris) {
+      // Before video_player, which asserts the platform in debug and fails
+      // obscurely in release.
+      throw _fail(
+        const KitoUnsupportedFormatException(
+          'Content URIs play on Android only.',
+        ),
+      );
+    }
     final VideoPlayerController controller;
     try {
       controller = _createController(source);
@@ -175,8 +188,17 @@ class VideoPlayerEngine extends PlayerEngine {
           package: package,
           videoPlayerOptions: options,
         ),
+      ContentUriVideoSource(:final uri) => VideoPlayerController.contentUri(
+        Uri.parse(uri),
+        videoPlayerOptions: options,
+      ),
     };
   }
+
+  /// Whether `video_player` reads content URIs here: on Android, not in a
+  /// browser, even an Android one.
+  static bool get _readsContentUris =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
   KitoPlayerException _fail(KitoPlayerException error, {String? description}) {
     _error = error;

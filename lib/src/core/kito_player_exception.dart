@@ -48,7 +48,8 @@ final class KitoNetworkException extends KitoPlayerException {
   String toString() => 'KitoNetworkException: $message';
 }
 
-/// The video does not exist: missing file or asset, unknown URL, or an
+/// The video does not exist: missing file or asset, unknown URL, a content
+/// URI whose document was removed or whose permission was revoked, or an
 /// invalid address.
 ///
 /// ```dart
@@ -65,7 +66,8 @@ final class KitoSourceNotFoundException extends KitoPlayerException {
 }
 
 /// The video was found but its container or codec cannot be decoded on this
-/// device.
+/// device, or this platform cannot read the kind of source at all, such as a
+/// content URI outside Android.
 ///
 /// ```dart
 /// if (controller.value.error is KitoUnsupportedFormatException) {

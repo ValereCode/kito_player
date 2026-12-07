@@ -1,5 +1,7 @@
 ## Unreleased
 
+- **BREAKING: a fourth kind of `VideoSource`.** Migration: a `switch` over `VideoSource` now needs a `ContentUriVideoSource()` case.
+- **`VideoSource.contentUri(uri)`** plays a `content://` URI on Android, such as a document picked with the Storage Access Framework or a MediaStore entry, with the same subtitles, chapters, thumbnails, `title` and `id` as the other sources. `VideoPlayerEngine` reads it with `VideoPlayerController.contentUri`. A removed document or a revoked permission is reported as a `KitoSourceNotFoundException`, not as a network error. On other platforms, the web included, loading fails at once with a `KitoUnsupportedFormatException` that says content URIs play on Android only. Its `toString` shows the provider, never the document.
 - **Docs: widgets over full screen**: widgets that `KitoPlayer.fullscreenBuilder` lays next to the page sit outside its `Scaffold`, so their texts took Flutter's fallback style, underlined in yellow. The documentation of `fullscreenBuilder` and `KitoFullscreenBuilder` now puts them in a transparent `Material`, as the example app does.
 
 ## 0.1.2
